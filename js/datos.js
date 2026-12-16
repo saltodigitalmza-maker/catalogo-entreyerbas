@@ -107,11 +107,10 @@
     } finally { URL.revokeObjectURL(url); }
   }
 
-  function portadaEjemplo(w, h, linea) {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><rect width="${w}" height="${h}" fill="#989f75"/><g fill="none" stroke="#f1e8d7" stroke-opacity=".35" stroke-width="${w / 300}"><circle cx="${w * 0.85}" cy="${h * 0.2}" r="${h * 0.45}"/><circle cx="${w * 0.1}" cy="${h * 0.95}" r="${h * 0.35}"/></g><rect x="${w * 0.04}" y="${h * 0.06}" width="${w * 0.92}" height="${h * 0.88}" rx="${h * 0.04}" fill="none" stroke="#f1e8d7" stroke-width="${w / 360}" stroke-dasharray="${w / 60} ${w / 90}"/><text x="50%" y="46%" text-anchor="middle" font-family="Georgia,serif" font-size="${h * 0.11}" fill="#f1e8d7">Tu imagen de portada</text><text x="50%" y="60%" text-anchor="middle" font-family="Arial,sans-serif" font-size="${h * 0.055}" fill="#f1e8d7" letter-spacing="2">${linea}</text></svg>`;
-    return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
-  }
   const PORTADA = { movil: { ancho: 1080, alto: 810 }, escritorio: { ancho: 1920, alto: 640 } };
+  // Portada fija del sitio: se muestra mientras no se suba otra desde el panel.
+  const PORTADA_FIJA = { movil: "img/portada-celular.jpg", escritorio: "img/portada-computadora.jpg" };
+  const esEjemplo = (u) => u === undefined || u === null || String(u).startsWith("data:image/svg+xml");
 
   // Productos de Entre Yerbas. Vista de prueba: precios y pedidos SIMULADOS.
   const EJEMPLOS = () => [
@@ -161,8 +160,10 @@
     },
     async borrarFoto() {},
     async ajustes() {
-      return { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "",
-        portada_movil: portadaEjemplo(1080, 810, "CELULAR · 1080 × 810 PX"), portada_escritorio: portadaEjemplo(1920, 640, "COMPUTADORA · 1920 × 640 PX"), ...LS.leer(K_AJ, {}) };
+      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "", ...LS.leer(K_AJ, {}) };
+      if (esEjemplo(a.portada_movil)) a.portada_movil = PORTADA_FIJA.movil;
+      if (esEjemplo(a.portada_escritorio)) a.portada_escritorio = PORTADA_FIJA.escritorio;
+      return a;
     },
     async guardarAjustes(a) {
       if (!LS.guardar(K_AJ, a)) throw new Error("El navegador no tiene más espacio en modo demo. Probá con una imagen más liviana.");
@@ -229,7 +230,10 @@
     async borrarFoto(url) { const r = rutaDe(url); if (r) await cliente().storage.from(BUCKET).remove([r]); },
     async ajustes() {
       const { data } = await cliente().from("ajustes").select("*").eq("id", 1).maybeSingle();
-      return { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "", direccion: "", portada_movil: "", portada_escritorio: "", ...(data || {}) };
+      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "", direccion: "", ...(data || {}) };
+      if (!a.portada_movil) a.portada_movil = PORTADA_FIJA.movil;
+      if (!a.portada_escritorio) a.portada_escritorio = PORTADA_FIJA.escritorio;
+      return a;
     },
     async guardarAjustes(a) {
       return ok(await cliente().from("ajustes").upsert({ id: 1, whatsapp: soloDigitos(a.whatsapp), instagram: a.instagram, texto_envio: a.texto_envio,

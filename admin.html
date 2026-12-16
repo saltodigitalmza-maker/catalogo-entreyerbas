@@ -26,8 +26,11 @@
 .error{color:var(--peligro);font-size:14px;min-height:20px;margin:4px 0 10px}
 .enlace{display:block;margin:14px auto 0;border:0;background:none;color:var(--oliva);font-weight:600;text-decoration:underline;cursor:pointer;padding:8px;font-size:14px}
 .con-ojo{position:relative;display:block}
-.con-ojo input{padding-right:64px}
-.ojo{position:absolute;right:6px;top:50%;translate:0 -50%;border:0;background:none;color:var(--oliva);font-weight:600;font-size:13px;cursor:pointer;padding:10px}
+.con-ojo input{padding-right:52px}
+.ojo{position:absolute;right:4px;top:50%;translate:0 -50%;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:50%;background:none;color:#7a7d6c;cursor:pointer;padding:0;transition:color .15s,background .15s}
+.ojo:hover{color:var(--oliva);background:rgba(113,118,78,.08)}
+.ojo:focus-visible{outline:2px solid var(--oliva);outline-offset:1px}
+.ojo svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .captcha:empty{display:none}.captcha{margin:4px 0 8px;min-height:65px}
 .reglas{list-style:none;padding:0;margin:-6px 0 14px;display:grid;gap:4px;font-size:13px;text-align:left}
 .reglas li{color:var(--suave);display:flex;gap:8px;align-items:center}
@@ -42,7 +45,7 @@
     <p class="ayuda">Ingresá para cargar y editar productos.</p>
     <form id="formIngreso">
       <label class="campo"><span>Usuario o correo</span><input id="usuario" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
-      <label class="campo"><span>Contraseña</span><span class="con-ojo"><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="ojo" data-ojo="clave" aria-label="Mostrar contraseña">Ver</button></span></label>
+      <label class="campo"><span>Contraseña</span><span class="con-ojo"><input id="clave" type="password" autocomplete="current-password" required><button type="button" class="ojo" data-ojo="clave" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false"></button></span></label>
       <div id="captcha" class="captcha"></div>
       <p class="error" id="errorIngreso" role="alert"></p>
       <button class="btn ancho" id="btnIngresar">Ingresar</button>
@@ -58,7 +61,7 @@
     </form>
     <form id="formNueva" hidden>
       <p class="ayuda" style="text-align:left">Elegí tu contraseña nueva.</p>
-      <label class="campo"><span>Contraseña nueva</span><span class="con-ojo"><input id="nuevaClave" type="password" autocomplete="new-password" required><button type="button" class="ojo" data-ojo="nuevaClave" aria-label="Mostrar contraseña">Ver</button></span></label>
+      <label class="campo"><span>Contraseña nueva</span><span class="con-ojo"><input id="nuevaClave" type="password" autocomplete="new-password" required><button type="button" class="ojo" data-ojo="nuevaClave" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false"></button></span></label>
       <ul class="reglas" id="reglasNueva" aria-live="polite"></ul>
       <label class="campo"><span>Repetir contraseña nueva</span><input id="nuevaRepetir" type="password" autocomplete="new-password" required></label>
       <p class="error" id="errorNueva" role="alert"></p>
@@ -163,7 +166,7 @@
         <h2 class="subt" style="font-size:20px">Cambiar contraseña</h2>
         <input type="text" autocomplete="username" hidden>
         <label class="campo"><span>Contraseña actual</span><input id="claveActual" type="password" autocomplete="current-password"></label>
-        <label class="campo"><span>Contraseña nueva</span><span class="con-ojo"><input id="claveNueva" type="password" autocomplete="new-password"><button type="button" class="ojo" data-ojo="claveNueva" aria-label="Mostrar contraseña">Ver</button></span></label>
+        <label class="campo"><span>Contraseña nueva</span><span class="con-ojo"><input id="claveNueva" type="password" autocomplete="new-password"><button type="button" class="ojo" data-ojo="claveNueva" aria-label="Mostrar contraseña" title="Mostrar contraseña" aria-pressed="false"></button></span></label>
         <ul class="reglas" id="reglasClave" aria-live="polite"></ul>
         <label class="campo"><span>Repetir contraseña nueva</span><input id="claveRepetir" type="password" autocomplete="new-password"></label>
         <p class="error" id="errorClave" role="alert"></p>

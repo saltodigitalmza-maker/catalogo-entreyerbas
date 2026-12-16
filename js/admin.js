@@ -117,10 +117,21 @@
   try { if (sessionStorage.getItem("ey_salida") === "inactividad") { sessionStorage.removeItem("ey_salida"); setTimeout(() => { $("errorIngreso").textContent = `Se cerró la sesión después de ${INACTIVIDAD_MIN} minutos sin uso.`; }, 100); } } catch {}
 
   // Mostrar / ocultar contraseña
-  document.querySelectorAll("[data-ojo]").forEach((b) => b.addEventListener("click", () => {
-    const i = $(b.dataset.ojo), ver = i.type === "password";
-    i.type = ver ? "text" : "password"; b.textContent = ver ? "Ocultar" : "Ver"; b.setAttribute("aria-label", ver ? "Ocultar contraseña" : "Mostrar contraseña");
-  }));
+  // Íconos de ojo (estilo Lucide): ojo abierto = mostrar, ojo tachado = ocultar
+  const OJO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0"/><circle cx="12" cy="12" r="3"/></svg>';
+  const OJO_TACHADO = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.733 5.076a10.744 10.744 0 0 1 11.205 6.575 1 1 0 0 1 0 .696 10.747 10.747 0 0 1-1.444 2.49"/><path d="M14.084 14.158a3 3 0 0 1-4.242-4.242"/><path d="M17.479 17.499a10.75 10.75 0 0 1-15.417-5.151 1 1 0 0 1 0-.696 10.75 10.75 0 0 1 4.446-5.143"/><path d="m2 2 20 20"/></svg>';
+  function pintarOjo(b, visible) {
+    const t = visible ? "Ocultar contraseña" : "Mostrar contraseña";
+    b.innerHTML = visible ? OJO_TACHADO : OJO; b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-pressed", String(visible));
+  }
+  document.querySelectorAll("[data-ojo]").forEach((b) => {
+    pintarOjo(b, false);
+    b.addEventListener("click", () => {
+      const i = $(b.dataset.ojo), ver = i.type === "password";
+      i.type = ver ? "text" : "password"; pintarOjo(b, ver);
+      i.focus({ preventScroll: true }); try { const n = i.value.length; i.setSelectionRange(n, n); } catch {}
+    });
+  });
   // Requisitos de contraseña en vivo
   function pintarReglas(input, lista) {
     $(lista).replaceChildren(...revisarClave($(input).value).map((r) => el("li", { class: r.ok ? "ok" : "", text: r.texto })));
