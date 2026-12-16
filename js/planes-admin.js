@@ -347,7 +347,25 @@
     const pedidos = el("div", {}, el("h3", { class: "est-sub", text: "Últimos pedidos mayoristas" }),
       el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", { text: "Fecha" }), el("th", { text: "Revendedor" }), el("th", { text: "Productos" }), el("th", { text: "Total" }))),
         el("tbody", {}, ...ult.map((pd) => { const v = r.revendedores.find((x) => x.id === pd.revId) || { comercio: "—", lista: "A" };
-          return el("tr", {}, el("td", { text: P.fechaCorta(pd.fecha) }), el("td", { text: v.comercio }), el("td", { text: pd.items.reduce((s, i) => s + i.cant, 0) + " u." }), el("td", {}, el("b", { text: plata(totalDe(pd, v)) }))); })))));
+          return el("tr", {}, el("td", { text: P.fechaCorta(pd.fecha) }), el("td", { text: v.comercio }), el("td", {}, (() => { const u = pd.items.reduce((s, i) => s + i.cant, 0); return el("button", { type: "button", class: "ver-unidades", "aria-label": `Ver los productos del pedido de ${v.comercio}`, onclick: () => verPedido(pd, v), text: `${u} ${u === 1 ? "unidad" : "unidades"}` }); })()), el("td", {}, el("b", { text: plata(totalDe(pd, v)) }))); })))));
+
+    function verPedido(pd, v) {
+      const l = P.lista(r, v.lista);
+      const cuerpo = hoja("capaPedidoRev", "Detalle del pedido");
+      cuerpo.closest(".capa").classList.add("plan");
+      const filas = pd.items.map((i) => { const p = prods.find((x) => x.id === i.id); const unit = p ? P.precioMayorista(p, l.pct) : 0; return { i, p, unit, sub: unit * i.cant }; });
+      const unidades = pd.items.reduce((s, i) => s + i.cant, 0);
+      cuerpo.replaceChildren(
+        el("div", { class: "pd-cab" },
+          el("div", {}, el("small", { text: "Revendedor" }), el("b", { text: v.comercio })),
+          el("div", {}, el("small", { text: "Fecha" }), el("b", { text: P.fechaCorta(pd.fecha) })),
+          el("div", {}, el("small", { text: "Lista" }), el("b", { text: `${l.nombre} (−${l.pct}%)` }))),
+        el("div", { class: "pd-items" }, ...filas.map(({ i, p, unit, sub }) => el("div", { class: "pd-item" },
+          p && (p.imagenes || [])[0] ? el("img", { src: p.imagenes[0], alt: "" }) : el("i"),
+          el("div", {}, el("b", { text: p ? p.titulo : "Producto eliminado" }), el("span", { text: `${i.cant} ${i.cant === 1 ? "unidad" : "unidades"} × ${plata(unit)}` })),
+          el("strong", { text: plata(sub) })))),
+        el("div", { class: "pd-total" }, el("span", { text: `${unidades} unidades` }), el("b", { text: `Total ${plata(totalDe(pd, v))}` })));
+    }
 
     sec.replaceChildren(el("p", { class: "est-nota", text: "Tus revendedores entran al catálogo con su usuario, ven los precios de su lista y te mandan el pedido por WhatsApp." }), solicitudes, lista, cond, pedidos);
   }

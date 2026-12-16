@@ -72,5 +72,3 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0}
 /* Diálogo de confirmación propio */
 .dialogo .hoja{max-width:420px}
 
-/* Safari iOS 26+: la barra de abajo toma el color de lo fijo pegado al borde. Esta franja la deja color fondo. */
-.tinte-safari{position:fixed;left:0;right:0;bottom:-8px;height:12px;background:var(--fondo);z-index:2147483000;pointer-events:none}

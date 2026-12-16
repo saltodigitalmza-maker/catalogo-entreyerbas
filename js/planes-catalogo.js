@@ -8,15 +8,10 @@
 
   /* ---------- barra "Demo de planes" + links al pie ---------- */
   if (P.demo) {
-    const pills = el("div", { class: "plan-pills", role: "tablist", "aria-label": "Elegir plan" },
-      ...P.ORDEN.map((k) => el("a", { href: P.link("index.html", k), class: "plan-pill" + (k === P.plan ? " activo" : ""), role: "tab", "aria-selected": String(k === P.plan), text: P.NOMBRES[k] })));
-    const barra = el("div", { class: "plan-barra" },
-      el("div", { class: "plan-fila" }, el("span", { class: "plan-tit", text: "Demo de planes" }), pills),
-      el("p", { class: "plan-ayuda", text: P.AYUDA[P.plan] }));
-    document.querySelector("header.cab").after(barra);
+    // Para cambiar de plan se usan los links del pie de página (sin barra arriba del banner).
     const pie = document.querySelector(".pie .envoltura > div:last-child");
     if (pie) pie.append(el("p", { class: "chico plan-pie" }, "Ver demo: ",
-      ...P.ORDEN.flatMap((k, i) => [i ? " · " : "", el("a", { href: P.link("index.html", k), text: "Plan " + P.NOMBRES[k] })])));
+      ...P.ORDEN.flatMap((k, i) => [i ? " · " : "", k === P.plan ? el("b", { text: "Plan " + P.NOMBRES[k] }) : el("a", { href: P.link("index.html", k), text: "Plan " + P.NOMBRES[k] })])));
     const adm = document.querySelector('.pie a[href="admin.html"]'); if (adm) adm.href = P.link("admin.html", P.plan);
   }
 
