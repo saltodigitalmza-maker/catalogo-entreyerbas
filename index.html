@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Entre Yerbas — Catálogo</title>
+<meta name="claude:search" content="Catálogo web de una tienda de yerba mate de Mendoza. Se recorren productos con fotos, descuentos y precios, se arma un pedido y se envía por WhatsApp. Estilo tienda de té boutique, blanco con verde salvia y crema.">
+<meta name="description" content="Yerbas seleccionadas, orgánicas y de autor en Mendoza. Mirá el catálogo y pedí por WhatsApp.">
+<meta name="theme-color" content="#989f75">
+<!-- Seguridad: solo se cargan archivos de este sitio, de Google Fonts y de Supabase (ver LEEME.md, "Seguridad") -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<!-- Vista previa al compartir por WhatsApp, Instagram y redes.
+     IMPORTANTE: reemplazá https://TU-SITIO/ por la dirección real del catálogo en las 3 líneas marcadas (ver LEEME.md) -->
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Entre Yerbas">
+<meta property="og:locale" content="es_AR">
+<meta property="og:title" content="Entre Yerbas · Catálogo">
+<meta property="og:description" content="Yerbas seleccionadas, orgánicas y de autor en Mendoza. Mirá el catálogo y pedí por WhatsApp.">
+<meta property="og:url" content="https://TU-SITIO/"><!-- ← reemplazar -->
+<meta property="og:image" content="https://TU-SITIO/img/compartir.jpg"><!-- ← reemplazar -->
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Logo de Entre Yerbas sobre fondo verde salvia y crema">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://TU-SITIO/img/compartir.jpg"><!-- ← reemplazar -->
+<link rel="icon" href="img/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/estilos.css">
+</head>
+<body>
+
+<style>
+.cab{position:sticky;top:0;z-index:30;background:#fffdf8ee;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid var(--linea);padding-top:env(safe-area-inset-top)}
+.cab .envoltura{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;height:64px;padding:0 8px}
+.marca{display:flex;align-items:center;justify-content:center;gap:10px;text-decoration:none}
+.marca img{width:40px;height:40px;border-radius:50%}
+.marca span{font-family:var(--serif);font-size:24px;font-weight:700;color:var(--tinta)}
+</style>
+<header class="cab">
+  <div class="envoltura">
+    <button class="icono" id="btnCompartir" aria-label="Compartir catálogo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.9l7.6-4.4M8.2 13.1l7.6 4.4"/></svg></button>
+    <a class="marca" href="#" aria-label="Entre Yerbas, inicio"><img src="img/logo-circulo.png" alt=""><span>Entre Yerbas</span></a>
+    <button class="icono" id="btnPedido" aria-label="Ver pedido"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3.6 7.6h16.8l-1.5 13.6H5.1z"/><path d="M8.2 7.6V6.3a3.8 3.8 0 0 1 7.6 0v1.3"/></svg><span class="burbuja oculto" id="contador">0</span></button>
+  </div>
+</header>
+
+<style>
+.portada{background:var(--crema)}
+.portada img{width:100%;aspect-ratio:4/3;object-fit:cover}
+@media (min-width:760px){.portada img{aspect-ratio:3/1}.portada.solo-movil img{aspect-ratio:4/3;max-width:760px;margin:0 auto}}
+</style>
+<!-- Portada: imagen que el administrador sube en Ajustes. Celular 1080×810 px (4:3) · Computadora 1920×640 px (3:1) -->
+<section class="portada" id="portada" hidden>
+  <picture><source media="(min-width:760px)" id="portadaEsc"><img id="portadaImg" alt="Entre Yerbas" fetchpriority="high"></picture>
+</section>
+
+<style>
+.barra{background:var(--fondo);padding:14px 0;border-bottom:1px solid var(--linea)}
+.buscar{position:relative}
+.buscar svg{position:absolute;left:14px;top:50%;translate:0 -50%;width:20px;height:20px;color:var(--suave)}
+.buscar input{width:100%;min-height:48px;border:1.5px solid var(--linea);border-radius:999px;padding:0 16px 0 44px;background:#fff}
+.buscar input:focus{outline:none;border-color:var(--oliva)}
+.filtros{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center}
+.btn-filtro{display:inline-flex;align-items:center;gap:8px;min-height:48px;max-width:46vw;padding:0 16px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;font-weight:600;font-size:15px;cursor:pointer}
+.btn-filtro svg{width:18px;height:18px;flex:none}
+.btn-filtro span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn-filtro.activo{background:var(--tinta);border-color:var(--tinta);color:#fff}
+@media (min-width:700px){.barra{position:sticky;top:64px;z-index:20}}
+</style>
+<div class="barra" id="productos">
+  <div class="envoltura">
+    <div class="filtros"><label class="buscar"><span class="sr">Buscar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="buscador" type="search" placeholder="Buscar yerba…" autocomplete="off"></label>
+    <button class="btn-filtro" id="btnCategorias" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="catActual">Categorías</span></button></div>
+  </div>
+</div>
+
+<style>
+.seccion{padding:26px 0 8px}
+.seccion h2{font-size:clamp(26px,5vw,34px);margin-bottom:16px}
+.carrusel{display:grid;grid-auto-flow:column;grid-auto-columns:46%;grid-template-rows:repeat(4,auto);column-gap:14px;row-gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.carrusel::-webkit-scrollbar{display:none}
+.riel{position:relative;height:24px;width:min(140px,36%);margin:8px auto 0}
+.riel::before{content:"";position:absolute;left:0;right:0;top:10px;height:3px;border-radius:3px;background:var(--linea);transition:height .15s,top .15s}
+.riel span{position:absolute;top:10px;height:3px;left:0;width:30%;border-radius:3px;background:var(--oliva);transition:height .15s,top .15s}
+.carrusel>*{scroll-snap-align:start}
+/* En tablet y computadora se ven columnas completas (3 o 4), con el mismo espacio que la grilla de abajo: nunca un producto cortado */
+@media (min-width:700px){.carrusel{column-gap:20px;grid-auto-columns:calc((100% - 40px) / 3)}}
+@media (min-width:1000px){.carrusel{grid-auto-columns:calc((100% - 60px) / 4)}}
+.grilla{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;row-gap:8px}
+@media (min-width:700px){.grilla{grid-template-columns:repeat(3,minmax(0,1fr));column-gap:20px}}
+@media (min-width:1000px){.grilla{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.puntos{display:flex;justify-content:center;gap:6px;position:absolute;bottom:12px;left:0;right:0}
+.puntos i{width:7px;height:7px;border-radius:50%;background:#fff9;box-shadow:0 0 0 1px #0002}
+.puntos i.activo{background:var(--tinta)}
+.tarjeta{display:grid;grid-row:span 4;grid-template-rows:subgrid;row-gap:8px;cursor:pointer;margin-bottom:22px}
+.carrusel .tarjeta{margin-bottom:0}
+@supports not (grid-template-rows:subgrid){.tarjeta{display:flex;flex-direction:column}.tarjeta .btn{margin-top:auto}}
+.tarjeta .texto,.tarjeta .valor{align-self:start}
+.tarjeta .texto{display:grid;gap:6px;align-content:start}
+.tarjeta .foto{position:relative;aspect-ratio:1;background:var(--crema);border-radius:var(--radio);overflow:hidden}
+.tarjeta .pista{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.tarjeta .pista::-webkit-scrollbar{display:none}
+.tarjeta .pista img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:center;-webkit-user-drag:none}
+.tarjeta .puntos{bottom:9px;gap:5px;pointer-events:none}
+.tarjeta .puntos i{width:6px;height:6px}
+.tarjeta .mini{position:absolute;top:50%;translate:0 -50%;width:34px;height:34px;border-radius:50%;border:0;background:#fffdf8e6;display:grid;place-items:center;cursor:pointer;opacity:0;transition:opacity .2s;box-shadow:0 2px 8px #0002}
+.tarjeta .mini svg{width:16px;height:16px}
+.tarjeta .mini.ant{left:8px}.tarjeta .mini.sig{right:8px}
+@media (hover:hover){.tarjeta:hover .mini{opacity:1}}
+.tarjeta .mini:focus-visible{opacity:1}
+.tarjeta .cat{font-size:12px;color:var(--suave);margin-top:2px}
+.tarjeta h3{font-size:clamp(18px,4.4vw,22px);font-weight:500}
+.tarjeta p{margin:0;font-size:13.5px;color:var(--suave);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tarjeta .btn{min-height:42px;font-size:14px;align-self:end}
+.tarjeta .valor{display:grid;gap:2px}
+.precio .consultar{font-size:15px;color:var(--oliva)}
+.titulo-lista{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:16px}
+.titulo-lista h2{margin:0!important}
+.limpiar{border:0;background:none;color:var(--oliva);font-weight:600;text-decoration:underline;cursor:pointer;padding:8px 0;font-size:14px;white-space:nowrap}
+.vacio{padding:40px 0;text-align:center;color:var(--suave)}
+.cargando{height:240px;border-radius:var(--radio);background:linear-gradient(90deg,var(--crema2),var(--crema),var(--crema2));background-size:200% 100%;animation:brillo 1.2s infinite}
+@keyframes brillo{to{background-position:-200% 0}}
+.demo{font-size:12px;color:var(--suave);margin:-8px 0 14px}
+.cab-seccion{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.cab-seccion h2{margin:0!important}
+.flechas{display:none;gap:8px}
+@media (min-width:700px){.flechas{display:flex}}
+.flecha-c{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--linea);background:#fff;color:var(--tinta);display:grid;place-items:center;cursor:pointer;transition:background .15s,border-color .15s,opacity .15s}
+.flecha-c svg{width:20px;height:20px}
+.flecha-c:hover{background:var(--crema2);border-color:var(--salvia)}
+.flecha-c[disabled]{opacity:.35;cursor:default;background:#fff;border-color:var(--linea)}
+.carrusel{scroll-behavior:smooth}
+.riel{cursor:pointer;touch-action:none}
+.riel:hover::before,.riel:hover span{top:9px;height:5px}
+</style>
+<main class="envoltura">
+  <section class="seccion" id="secDestacados" hidden>
+    <div class="cab-seccion"><h2>Más elegidas</h2>
+      <div class="flechas"><button class="flecha-c" id="carAnt" type="button" aria-label="Ver anteriores" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><button class="flecha-c" id="carSig" type="button" aria-label="Ver más"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
+    <div class="carrusel" id="destacados" tabindex="0" aria-label="Más elegidas, desplazable"></div>
+    <div class="riel" id="riel" hidden aria-hidden="true"><span id="rielBarra"></span></div>
+  </section>
+  <section class="seccion">
+    <div class="titulo-lista"><h2 id="tituloLista">Todos los productos</h2><button class="limpiar" id="btnLimpiar" type="button" hidden>Ver todas</button></div>
+    <p class="demo oculto" id="avisoDemo">Vista de prueba: precios y pedidos simulados.</p>
+    <div class="grilla" id="grilla"><div class="cargando"></div><div class="cargando"></div></div>
+  </section>
+</main>
+
+<style>
+.pie{margin-top:48px;background:var(--salvia);color:#fff;padding:36px 0 120px}
+.pie .envoltura{display:grid;gap:22px}
+@media (min-width:760px){.pie .envoltura{grid-template-columns:1.3fr 1fr 1fr;align-items:start}}
+.pie h2{font-size:28px;color:#fff}
+.pie p{margin:6px 0;color:#f4efe2}
+.pie a{color:#fff}
+.pie .chico{font-size:13px;opacity:.85}
+</style>
+<footer class="pie">
+  <div class="envoltura">
+    <div><h2>Entre Yerbas</h2><p>Y otras yerbas. Mendoza, Argentina.</p><p id="textoEnvio"></p><p id="direccion" hidden>Local: <a id="linkDir" href="#" target="_blank" rel="noopener"></a></p></div>
+    <div><p><b>Pedidos</b></p><p>WhatsApp: <a id="linkWsp" href="#" target="_blank" rel="noopener"></a></p><p>Instagram: <a id="linkIg" href="https://www.instagram.com/entreyerbas/" target="_blank" rel="noopener">@entreyerbas</a></p></div>
+    <div><p class="chico"><a href="admin.html">Acceso administrador</a></p></div>
+  </div>
+</footer>
+
+<style>
+.flotante{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:40;max-width:560px;margin:0 auto;visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .2s,transform .25s,visibility 0s .25s}
+.flotante.ver{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .25s}
+.flotante .btn{width:100%;min-height:58px;justify-content:space-between;gap:12px;padding:0 10px 0 18px;background:var(--oliva);border-color:var(--oliva);color:#fff;box-shadow:0 10px 28px #2c2f2340}
+.flotante .izq{display:flex;align-items:center;gap:18px}
+.flotante .bolsa{position:relative;display:grid;place-items:center}
+.flotante .bolsa svg{width:24px;height:24px}
+.flotante .bolsa b{position:absolute;top:-7px;right:-9px;min-width:19px;height:19px;padding:0 5px;border-radius:10px;background:#fff;color:var(--oliva);font-size:11px;display:grid;place-items:center}
+.flotante .total{background:#ffffff26;border-radius:999px;padding:9px 14px;font-weight:700}
+</style>
+<div class="flotante" id="flotante"><button class="btn" id="btnFlotante"><span class="izq"><span class="bolsa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3.6 7.6h16.8l-1.5 13.6H5.1z"/><path d="M8.2 7.6V6.3a3.8 3.8 0 0 1 7.6 0v1.3"/></svg><b id="flotanteNum">0</b></span><span id="flotanteCant">Ver pedido</span></span><span class="total" id="flotanteTotal"></span></button></div>
+
+<style>
+.galeria{position:relative;background:var(--crema)}
+.galeria .pista{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.galeria .pista::-webkit-scrollbar{display:none}
+.galeria .pista img{flex:0 0 100%;width:100%;aspect-ratio:1;object-fit:cover;scroll-snap-align:center}
+.galeria .flecha{position:absolute;top:50%;translate:0 -50%;background:#fffdf8dd}
+.galeria .ant{left:8px}.galeria .sig{right:8px}
+.miniaturas{display:flex;gap:8px;padding:10px 20px 0;overflow-x:auto}
+.miniaturas button{flex:none;width:58px;height:58px;border-radius:10px;overflow:hidden;border:2px solid transparent;padding:0;background:var(--crema);cursor:pointer}
+.miniaturas button[aria-current=true]{border-color:var(--tinta)}
+.miniaturas img{width:100%;height:100%;object-fit:cover}
+.detalle h2{font-size:30px;margin:4px 0 10px}
+.detalle .precio .final{font-size:24px}
+.detalle .desc{white-space:pre-line;color:#45463a;margin:16px 0 20px}
+.cantidad{display:inline-flex;align-items:center;border:1.5px solid var(--linea);border-radius:999px}
+.cantidad button{width:44px;height:44px;border:0;background:none;font-size:22px;cursor:pointer}
+.cantidad output{min-width:30px;text-align:center;font-weight:600}
+.acciones{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin-bottom:12px}
+</style>
+<div class="capa" id="capaProducto" role="dialog" aria-modal="true" aria-labelledby="detTitulo">
+  <div class="hoja">
+    <div class="hoja-cab"><span class="ayuda" id="detCat"></span><button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="galeria"><div class="pista" id="detPista"></div>
+      <button class="icono flecha ant" id="detAnt" aria-label="Foto anterior"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 6l-6 6 6 6"/></svg></button>
+      <button class="icono flecha sig" id="detSig" aria-label="Foto siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 6l6 6-6 6"/></svg></button>
+      <div class="puntos" id="detPuntos"></div></div>
+    <div class="miniaturas" id="detMinis"></div>
+    <div class="hoja-cuerpo detalle">
+      <h2 id="detTitulo"></h2>
+      <div id="detPrecio"></div>
+      <div class="desc" id="detDesc"></div>
+      <div class="acciones">
+        <div class="cantidad"><button id="detMenos" aria-label="Uno menos">−</button><output id="detCant">1</output><button id="detMas" aria-label="Uno más">+</button></div>
+        <button class="btn" id="detAgregar">Agregar al pedido</button>
+      </div>
+      <a class="btn claro ancho" id="detCompartir" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Compartir este producto</a>
+    </div>
+  </div>
+</div>
+
+<style>
+.item{display:grid;grid-template-columns:72px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--linea)}
+.item img{width:72px;height:72px;border-radius:10px;object-fit:cover;background:var(--crema)}
+.item h3{font-family:var(--sans);font-size:15px;font-weight:600}
+.item .cantidad button{width:36px;height:36px;font-size:18px}
+.quitar{border:0;background:none;color:var(--suave);font-size:13px;text-decoration:underline;cursor:pointer;padding:6px 0}
+.totales{margin:16px 0;display:grid;gap:4px}
+.totales div{display:flex;justify-content:space-between}
+.totales .total{font-size:20px;font-weight:700;margin-top:4px}
+.opciones{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.opciones label{display:flex;align-items:center;gap:8px;min-height:48px;padding:0 14px;border:1.5px solid var(--linea);border-radius:12px;cursor:pointer;font-size:15px}
+.opciones label:has(input:checked){border-color:var(--oliva);background:var(--crema2)}
+.opciones input{accent-color:var(--oliva);width:18px;height:18px}
+fieldset{border:0;padding:0;margin:0 0 14px}
+.dos-campos{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+legend{font-size:14px;font-weight:600;margin-bottom:6px}
+</style>
+<div class="capa lateral" id="capaPedido" role="dialog" aria-modal="true" aria-labelledby="pedTitulo">
+  <div class="hoja">
+    <div class="hoja-cab"><h2 id="pedTitulo">Tu pedido</h2><button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="hoja-cuerpo">
+      <div id="pedItems"></div>
+      <div id="pedVacio" class="vacio">Todavía no agregaste productos.</div>
+      <div id="pedResto">
+        <div class="totales" id="pedTotales"></div>
+        <form id="pedForm" novalidate>
+          <label class="campo"><span>Tu nombre completo</span><input id="pedNombre" autocomplete="name" required placeholder="Ej: Laura Gómez"></label>
+          <fieldset><legend>Entrega</legend>
+            <div class="opciones"><label><input type="radio" name="entrega" value="Retiro" checked> Retiro</label><label><input type="radio" name="entrega" value="Envío"> Envío</label></div>
+          </fieldset>
+          <div class="oculto" id="campoDir">
+            <label class="campo"><span>Dirección</span><input id="pedDir" autocomplete="address-line1" maxlength="120" placeholder="Ej: Av. San Martín 1234"></label>
+            <div class="dos-campos">
+              <label class="campo"><span>Piso <small class="ayuda">(opcional)</small></span><input id="pedPiso" autocomplete="address-line2" maxlength="10" placeholder="Ej: 3"></label>
+              <label class="campo"><span>Departamento <small class="ayuda">(opcional)</small></span><input id="pedDepto" maxlength="10" placeholder="Ej: B"></label>
+            </div>
+          </div>
+          <label class="campo"><span>Comentario (opcional)</span><textarea id="pedNota" rows="2" placeholder="Horario, forma de pago…"></textarea></label>
+          <a class="btn wsp ancho" id="pedEnviar" href="#" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .2-3.3-.7-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.4 0 .5l-.4.6-.3.4c-.1.1-.3.3-.1.6.2.3.7 1.2 1.6 2 1.1 1 2 1.3 2.3 1.4.3.2.5.1.6 0l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3z"/></svg>Enviar pedido por WhatsApp</a>
+          <p class="ayuda" style="text-align:center">Se abre WhatsApp con el pedido escrito. Solo tenés que tocar enviar.</p>
+          <button type="button" class="quitar" id="pedVaciar" style="display:block;margin:6px auto 0">Vaciar pedido</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.lista-cat{display:grid;gap:10px}
+@media (min-width:520px){.lista-cat{grid-template-columns:1fr 1fr}}
+.opcion-cat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;text-align:left}
+.opcion-cat b{font-family:var(--serif);font-size:20px;font-weight:500;display:block;line-height:1.15}
+.opcion-cat small{color:var(--suave);font-size:13px}
+.opcion-cat i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--linea);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}
+.opcion-cat[aria-checked=true]{border-color:var(--oliva);background:var(--crema2)}
+.opcion-cat[aria-checked=true] i{background:var(--oliva);border-color:var(--oliva)}
+</style>
+<div class="capa" id="capaCategorias" role="dialog" aria-modal="true" aria-labelledby="catTitulo">
+  <div class="hoja">
+    <div class="hoja-cab"><h2 id="catTitulo">Categorías</h2><button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="hoja-cuerpo"><div class="lista-cat" id="listaCat" role="radiogroup" aria-labelledby="catTitulo"></div></div>
+  </div>
+</div>
+
+<div class="aviso" id="aviso" role="status" aria-live="polite"></div>
+
+<script src="js/config.js"></script>
+<script src="js/supabase.min.js"></script>
+<script src="js/datos.js"></script>
+<script src="js/catalogo.js"></script>
+</body>
+</html>
