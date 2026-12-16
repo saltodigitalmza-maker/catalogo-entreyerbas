@@ -14,6 +14,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/estilos.css">
+<link rel="stylesheet" href="css/planes.css">
 </head>
 <body>
 
@@ -130,7 +131,7 @@
     <button class="btn" id="btnSalir">Salir</button>
   </div></header>
   <main class="envoltura" style="padding-bottom:60px">
-    <p class="marca-demo oculto" id="avisoDemo">Estás en <b>modo demo</b>: los cambios se guardan solo en este navegador. Para que los vean tus clientes, conectá Supabase (ver LEEME.md).</p>
+    <p class="marca-demo oculto" id="avisoDemo">Estás en <b>modo demo</b>: los cambios se guardan solo en este navegador.</p>
     <div class="pestanas" role="tablist">
       <button class="pestana" role="tab" id="tabProd" aria-selected="true">Productos</button>
       <button class="pestana" role="tab" id="tabAj" aria-selected="false">Ajustes</button>
@@ -265,6 +266,10 @@
 <script src="js/supabase.min.js"></script>
 <script src="js/datos.js"></script>
 <script src="js/Sortable.min.js"></script>
+<script src="js/jspdf.min.js"></script>
+<script src="js/xlsx.mini.min.js"></script>
+<script src="js/planes-base.js"></script>
+<script src="js/planes-admin.js"></script>
 <script src="js/admin.js"></script>
 <div class="tinte-safari" aria-hidden="true"></div>
 </body>

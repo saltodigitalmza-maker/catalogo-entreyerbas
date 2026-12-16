@@ -150,6 +150,7 @@
     pintarPortadas();
     $("ajMensaje").value = aj.mensaje_pedido && aj.mensaje_pedido.trim() ? aj.mensaje_pedido : MENSAJE_PREDETERMINADO;
     vistaMensaje();
+    document.dispatchEvent(new CustomEvent("ey:panel"));
   }
 
   /* ---------- pestañas ---------- */
@@ -454,6 +455,9 @@
     if (!(await confirmar("¿Volver a los productos de ejemplo?", "Se reemplazan los productos de este navegador por los de ejemplo."))) return;
     await Datos.restaurarEjemplos(); await cargar(); pestana(true); avisar("Listo");
   };
+
+  // API para los planes Pro / Max (planes-admin.js)
+  window.Admin = { cargar, avisar, productos: () => productos, ajustes: () => aj };
 
   iniciar();
 }

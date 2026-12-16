@@ -18,6 +18,11 @@ window.CONFIG = {
   // (ej: "admin"); se completa como admin@DOMINIO_USUARIO.
   DOMINIO_USUARIO: "entreyerbas.com",
 
+  // Demo de planes (Esencial / Pro / Max) para mostrar en presentaciones.
+  // En el sitio real del cliente: DEMO_PLANES: false y PLAN con el plan contratado.
+  DEMO_PLANES: true,
+  PLAN: "esencial",
+
   // Opcional (recomendado): protección anti-robots en el ingreso del administrador.
   // Clave de sitio de Cloudflare Turnstile (gratis). Ver LEEME.md → Seguridad. Dejar vacío para no usarla.
   TURNSTILE_SITE_KEY: "",

@@ -1,0 +1,354 @@
+/* Funciones de los planes Pro y Max en el panel (ver planes-base.js). */
+(() => {
+  const P = window.Planes; if (!P) return;
+  const { el, plata, precioFinal, tieneDescuento, porcentaje, sinPrecio, agotado } = window.Util;
+  const $ = (id) => document.getElementById(id);
+  const A = () => window.Admin;
+  const main = document.querySelector("#vistaPanel main");
+
+  /* ---------- barra "Demo de planes" ---------- */
+  if (P.demo) {
+    const pills = el("div", { class: "plan-pills" }, ...P.ORDEN.map((k) => el("a", { href: P.link("admin.html", k), class: "plan-pill" + (k === P.plan ? " activo" : ""), text: P.NOMBRES[k] })));
+    main.prepend(el("div", { class: "plan-barra plan-barra-admin" }, el("div", { class: "plan-fila" }, el("span", { class: "plan-tit", text: "Demo de planes" }), pills)));
+    const ver = document.querySelector('.cab-admin a[href="index.html"]'); if (ver) ver.href = P.link("index.html", P.plan);
+  }
+  if (!P.tiene("pro")) return;
+
+  /* ---------- pestañas extra ---------- */
+  const tabs = document.querySelector(".pestanas");
+  const extra = [];
+  function nuevaPestana(id, texto, pintar) {
+    const b = el("button", { class: "pestana", role: "tab", id: "tab" + id, "aria-selected": "false", text: texto });
+    const sec = el("section", { id: "panel" + id, hidden: "" });
+    tabs.append(b); $("panelAj").after(sec);
+    extra.push({ b, sec });
+    b.addEventListener("click", () => {
+      ["tabProd", "tabAj"].forEach((t) => $(t).setAttribute("aria-selected", "false"));
+      $("panelProd").hidden = true; $("panelAj").hidden = true;
+      extra.forEach((x) => { x.b.setAttribute("aria-selected", String(x.b === b)); x.sec.hidden = x.b !== b; });
+      pintar(sec);
+    });
+  }
+  ["tabProd", "tabAj"].forEach((t) => $(t).addEventListener("click", () => extra.forEach((x) => { x.b.setAttribute("aria-selected", "false"); x.sec.hidden = true; })));
+
+  /* ---------- hoja (capa) del panel ---------- */
+  function hoja(id, titulo) {
+    let c = $(id);
+    if (!c) {
+      c = el("div", { class: "capa", id, role: "dialog", "aria-modal": "true", "aria-label": titulo },
+        el("div", { class: "hoja hoja-ancha" }, el("div", { class: "hoja-cab" }, el("h2", { text: titulo }), el("button", { class: "icono", "aria-label": "Cerrar", onclick: () => cerrar(id), text: "✕" })), el("div", { class: "hoja-cuerpo" })));
+      c.addEventListener("click", (e) => { if (e.target === c) cerrar(id); });
+      document.body.append(c);
+    }
+    c.classList.add("abierta"); document.body.style.overflow = "hidden";
+    return c.querySelector(".hoja-cuerpo");
+  }
+  function cerrar(id) { $(id)?.classList.remove("abierta"); document.body.style.overflow = ""; }
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") document.querySelectorAll(".capa.plan.abierta, #capaSubir.abierta, #capaImportar.abierta").forEach((c) => cerrar(c.id)); });
+  const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]/g, "");
+  const numero = (v) => { if (typeof v === "number") return v; const s = String(v || "").replace(/[^\d,.-]/g, ""); if (!s) return NaN; const t = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : (/\.\d{3}$/.test(s) ? s.replace(/\./g, "") : s); return Number(t); };
+
+  /* =========================================================
+     ESTADÍSTICAS
+     ========================================================= */
+  nuevaPestana("Est", "Estadísticas", (sec) => {
+    const prods = A().productos();
+    const e = P.estadisticas(prods, 30);
+    const ult = e.serie.slice(-14), max = Math.max(...ult.map((x) => x.visitas));
+    const W = 560, H = 170, bw = W / ult.length;
+    const barras = ult.map((x, i) => { const h = Math.max(4, (x.visitas / max) * (H - 34)); const d = new Date(x.fecha + "T12:00:00");
+      return `<g><rect x="${i * bw + 5}" y="${H - 20 - h}" width="${bw - 10}" height="${h}" rx="5" fill="#71764e"/><text x="${i * bw + bw / 2}" y="${H - 22 - h - 4}" text-anchor="middle" font-size="11" fill="#2c2f23" font-weight="600">${x.visitas}</text><text x="${i * bw + bw / 2}" y="${H - 4}" text-anchor="middle" font-size="10.5" fill="#6d6c5e">${d.getDate()}/${d.getMonth() + 1}</text></g>`; }).join("");
+    const grafico = el("div", { class: "est-graf" }); grafico.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Visitas por día, últimos 14 días">${barras}</svg>`;
+    const top = (arr, sufijo) => el("ol", { class: "est-top" }, ...arr.slice(0, 5).map(({ p, n }) => el("li", {}, (p.imagenes || [])[0] ? el("img", { src: p.imagenes[0], alt: "" }) : el("i"), el("span", { text: p.titulo }), el("b", { text: `${n} ${sufijo}` }))));
+    sec.replaceChildren(
+      el("p", { class: "est-nota", text: "Últimos 30 días. En la demo se combinan datos de ejemplo con lo que hagas en el catálogo desde este navegador." }),
+      el("div", { class: "est-kpis" },
+        kpi("Visitas al catálogo", e.visitas.toLocaleString("es-AR")),
+        kpi("Pedidos por WhatsApp", e.pedidosWsp),
+        kpi("Pagos con Mercado Pago", e.pagosMp),
+        kpi("Visitas que terminan en pedido", e.conversion.toFixed(1).replace(".", ",") + " %")),
+      el("h3", { class: "est-sub", text: "Visitas por día" }), grafico,
+      el("div", { class: "est-dos" },
+        el("div", {}, el("h3", { class: "est-sub", text: "Productos más vistos" }), top(e.vistas, "vistas")),
+        el("div", {}, el("h3", { class: "est-sub", text: "Más agregados al pedido" }), top(e.agregados, "veces"))));
+  });
+  const kpi = (t, v) => el("div", { class: "est-kpi" }, el("small", { text: t }), el("b", { text: String(v) }));
+
+  /* =========================================================
+     HERRAMIENTAS PRO en Productos
+     ========================================================= */
+  const herr = el("div", { class: "herr-pro" },
+    el("span", { class: "herr-tit", text: "Herramientas Pro" }),
+    el("button", { type: "button", class: "btn claro", onclick: () => subirPrecios(), text: "Aumentar precios" }),
+    el("button", { type: "button", class: "btn claro", onclick: () => importar(), text: "Importar Excel" }),
+    el("button", { type: "button", class: "btn claro", onclick: (e) => listaPdf(e.currentTarget), text: "Lista de precios PDF" }));
+  document.querySelector("#panelProd .herr").after(herr);
+
+  /* ---------- aumento masivo ---------- */
+  function subirPrecios() {
+    const prods = A().productos();
+    const cats = [...new Set(prods.map((p) => p.categoria).filter(Boolean))].sort();
+    const cuerpo = hoja("capaSubir", "Aumentar precios");
+    cuerpo.closest(".capa").classList.add("plan");
+    const tipo = el("select", {}, el("option", { value: "pct", text: "Porcentaje (%)" }), el("option", { value: "monto", text: "Monto fijo ($)" }));
+    const valor = el("input", { type: "number", inputmode: "decimal", min: "0", step: "1", value: "10" });
+    const alcance = el("select", {}, el("option", { value: "", text: "Todos los productos" }), ...cats.map((c) => el("option", { value: c, text: "Solo " + c })));
+    const redondeo = el("select", {}, el("option", { value: "1", text: "Sin redondeo" }), el("option", { value: "10", text: "A $10" }), el("option", { value: "100", text: "A $100" }));
+    redondeo.value = "100";
+    const vista = el("div", { class: "subir-vista" });
+    const btn = el("button", { type: "button", class: "btn salvia ancho", text: "Aplicar aumento" });
+    const undo = P.leer(P.K.undo, null);
+    const deshacer = undo ? el("button", { type: "button", class: "btn claro ancho", style: "margin-top:10px", text: `Deshacer el último aumento (${undo.texto})` }) : null;
+    const calc = () => {
+      const v = Number(valor.value) || 0, r = Number(redondeo.value);
+      return prods.filter((p) => !sinPrecio(p) && (!alcance.value || p.categoria === alcance.value)).map((p) => {
+        const nuevo = Math.max(0, Math.round((tipo.value === "pct" ? p.precio * (1 + v / 100) : Number(p.precio) + v) / r) * r);
+        return { p, antes: Number(p.precio), nuevo };
+      });
+    };
+    const pintar = () => {
+      const filas = calc();
+      vista.replaceChildren(el("p", { class: "ayuda", text: `${filas.length} productos. Los descuentos en % se mantienen.` }),
+        el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", { text: "Producto" }), el("th", { text: "Antes" }), el("th", { text: "Después" }))),
+          el("tbody", {}, ...filas.map((f) => el("tr", {}, el("td", { text: f.p.titulo }), el("td", { text: plata(f.antes) }), el("td", {}, el("b", { text: plata(f.nuevo) })))))));
+      btn.disabled = !filas.length || !(Number(valor.value) > 0);
+    };
+    [tipo, valor, alcance, redondeo].forEach((x) => x.addEventListener("input", pintar));
+    btn.onclick = async () => {
+      const filas = calc(); btn.disabled = true; btn.textContent = "Aplicando…";
+      P.guardar(P.K.undo, { texto: `${tipo.value === "pct" ? valor.value + "%" : plata(Number(valor.value))}${alcance.value ? " en " + alcance.value : ""}`, precios: filas.map((f) => ({ id: f.p.id, precio: f.antes })) });
+      for (const f of filas) await Datos.guardarProducto({ ...f.p, precio: f.nuevo });
+      await A().cargar(); cerrar("capaSubir"); A().avisar(`Precios actualizados en ${filas.length} productos ✓`);
+    };
+    if (deshacer) deshacer.onclick = async () => {
+      const u = P.leer(P.K.undo, null); if (!u) return;
+      for (const x of u.precios) { const p = A().productos().find((y) => y.id === x.id); if (p) await Datos.guardarProducto({ ...p, precio: x.precio }); }
+      P.guardar(P.K.undo, null); await A().cargar(); cerrar("capaSubir"); A().avisar("Volvieron los precios anteriores ✓");
+    };
+    cuerpo.replaceChildren(
+      el("div", { class: "dos" }, el("label", { class: "campo" }, el("span", { text: "Tipo de aumento" }), tipo), el("label", { class: "campo" }, el("span", { text: "Valor" }), valor)),
+      el("div", { class: "dos" }, el("label", { class: "campo" }, el("span", { text: "Aplicar a" }), alcance), el("label", { class: "campo" }, el("span", { text: "Redondear" }), redondeo)),
+      vista, btn, deshacer);
+    pintar();
+  }
+
+  /* ---------- lista de precios en PDF ---------- */
+  async function imagenJpg(src, lado = 160, png = false) {
+    return new Promise((ok) => {
+      const img = new Image(); img.onload = () => { try { const c = document.createElement("canvas"); c.width = c.height = lado; const x = c.getContext("2d"); if (!png) { x.fillStyle = "#fff"; x.fillRect(0, 0, lado, lado); }
+        const s = Math.min(img.width, img.height); x.drawImage(img, (img.width - s) / 2, (img.height - s) / 2, s, s, 0, 0, lado, lado); ok(png ? c.toDataURL("image/png") : c.toDataURL("image/jpeg", 0.82)); } catch { ok(null); } };
+      img.onerror = () => ok(null); img.src = src;
+    });
+  }
+  async function listaPdf(boton) {
+    if (!window.jspdf) { A().avisar("No se pudo cargar el generador de PDF."); return; }
+    const txt = boton.textContent; boton.disabled = true; boton.textContent = "Armando PDF…";
+    try {
+      const prods = A().productos().filter((p) => p.activo !== false);
+      const aj = A().ajustes() || {};
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: "mm", format: "a4" });
+      const W = 210, M = 14;
+      const fecha = new Date().toLocaleDateString("es-AR");
+      const logo = await imagenJpg("img/logo-circulo.png", 200, true);
+      const fotos = {}; for (const p of prods) fotos[p.id] = (p.imagenes || [])[0] ? await imagenJpg(p.imagenes[0]) : null;
+      const cab = () => {
+        doc.setFillColor(152, 159, 117); doc.rect(0, 0, W, 30, "F");
+        doc.setFillColor(255, 255, 255); doc.circle(M + 9, 15, 10, "F"); if (logo) doc.addImage(logo, "PNG", M, 6, 18, 18);
+        doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(19); doc.text("Lista de precios", M + 24, 15);
+        doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.text(`Entre Yerbas y Otras Yerbas · Mendoza · Actualizada al ${fecha}`, M + 24, 21.5);
+        doc.setTextColor(44, 47, 35);
+      };
+      const pie = (n) => {
+        doc.setDrawColor(230, 223, 207); doc.line(M, 284, W - M, 284);
+        doc.setFontSize(8.5); doc.setTextColor(109, 108, 94);
+        doc.text(`Pedidos por WhatsApp: +${String(aj.whatsapp || "").replace(/\D/g, "")}${aj.alias_pago ? `  ·  Alias: ${aj.alias_pago}` : ""}  ·  Precios sujetos a cambios`, M, 289);
+        doc.text(`Página ${n}`, W - M, 289, { align: "right" });
+      };
+      let pag = 1, y = 40; cab();
+      const cats = [...new Set(prods.map((p) => p.categoria || "Otros"))];
+      for (const cat of cats) {
+        if (y > 255) { pie(pag); doc.addPage(); pag++; cab(); y = 40; }
+        doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.setTextColor(113, 118, 78); doc.text(cat.toUpperCase(), M, y); y += 3;
+        doc.setDrawColor(152, 159, 117); doc.line(M, y, W - M, y); y += 4;
+        for (const p of prods.filter((x) => (x.categoria || "Otros") === cat)) {
+          if (y > 262) { pie(pag); doc.addPage(); pag++; cab(); y = 40; }
+          if (fotos[p.id]) doc.addImage(fotos[p.id], "JPEG", M, y, 17, 17);
+          doc.setTextColor(44, 47, 35); doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.text(doc.splitTextToSize(p.titulo, 95)[0], M + 21, y + 6.5);
+          doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(109, 108, 94);
+          const lineas = doc.splitTextToSize((p.descripcion || "").split("\n")[0], 92);
+          doc.text(lineas.length > 1 ? lineas[0].replace(/[\s,.;:]+\S*$/, "") + "…" : (lineas[0] || ""), M + 21, y + 11.5);
+          const xd = W - M;
+          if (sinPrecio(p)) { doc.setFont("helvetica", "bold"); doc.setFontSize(11); doc.setTextColor(44, 47, 35); doc.text("Consultar", xd, y + 8, { align: "right" }); }
+          else {
+            doc.setFont("helvetica", "bold"); doc.setFontSize(13); doc.setTextColor(44, 47, 35); doc.text(plata(precioFinal(p)), xd, y + 8, { align: "right" });
+            if (tieneDescuento(p)) { doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(150, 150, 140); const t = plata(p.precio); doc.text(t, xd, y + 13, { align: "right" }); const tw = doc.getTextWidth(t); doc.setDrawColor(150, 150, 140); doc.line(xd - tw, y + 11.8, xd, y + 11.8);
+              doc.setFillColor(113, 118, 78); doc.roundedRect(xd - tw - 18, y + 9.6, 15, 4.6, 2.3, 2.3, "F"); doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(7.5); doc.text(`-${porcentaje(p)}% OFF`, xd - tw - 10.5, y + 12.8, { align: "center" }); }
+          }
+          if (agotado(p)) { doc.setFillColor(44, 47, 35); doc.roundedRect(M + 21, y + 13, 17, 4.6, 2.3, 2.3, "F"); doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(7); doc.text("AGOTADO", M + 29.5, y + 16.2, { align: "center" }); }
+          y += 21; doc.setDrawColor(240, 235, 224); doc.line(M + 21, y - 2, W - M, y - 2);
+        }
+        y += 4;
+      }
+      pie(pag);
+      doc.save(`Lista de precios Entre Yerbas ${fecha.replace(/\//g, "-")}.pdf`);
+      A().avisar("Lista de precios descargada ✓");
+    } catch (err) { console.error(err); A().avisar("No se pudo armar el PDF."); }
+    finally { boton.disabled = false; boton.textContent = txt; }
+  }
+
+  /* ---------- importar desde Excel ---------- */
+  function planillaEjemplo() {
+    const prods = A().productos();
+    const filas = [["Cód. Art.", "Descripción", "Rubro", "P. Venta", "Stock"]];
+    prods.forEach((p, i) => { if (sinPrecio(p)) return; filas.push([`YM-${String(101 + i).padStart(4, "0")}`, p.titulo.toUpperCase(), p.categoria || "", Math.round(p.precio * 1.08 / 10) * 10, 10 + (i * 7) % 30]); });
+    filas.push(["YM-0201", "CANARIAS SERENA 1 KG", "Estilo uruguayo", 11900, 12], ["YM-0202", "PLAYADITO SUAVE 500 G", "Tradicionales con palo", 4600, 20]);
+    const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(filas), "Artículos");
+    XLSX.writeFile(wb, "planilla-de-ejemplo-sistema.xlsx");
+  }
+  function importar() {
+    if (!window.XLSX) { A().avisar("No se pudo cargar el lector de Excel."); return; }
+    const cuerpo = hoja("capaImportar", "Importar desde Excel");
+    const archivo = el("input", { type: "file", accept: ".xlsx,.xls,.csv", class: "oculto" });
+    const zona = el("div", { class: "imp-zona" });
+    const pasos = el("div", {});
+    const paso1 = () => {
+      zona.replaceChildren(el("p", {}, el("b", { text: "1. Subí la planilla de tu sistema de ventas" })),
+        el("p", { class: "ayuda", text: "Excel (.xlsx o .xls) o CSV. Cada fila un producto. No hace falta que los códigos coincidan con los del catálogo." }),
+        el("div", { class: "dos" }, el("button", { type: "button", class: "btn salvia", onclick: () => archivo.click(), text: "Elegir archivo" }), el("button", { type: "button", class: "btn claro", onclick: planillaEjemplo, text: "Bajar planilla de ejemplo" })));
+      pasos.replaceChildren();
+    };
+    archivo.onchange = async () => {
+      const f = archivo.files[0]; archivo.value = ""; if (!f) return;
+      try {
+        const wb = XLSX.read(await f.arrayBuffer(), { type: "array" });
+        const filas = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "", blankrows: false });
+        if (filas.length < 2) { A().avisar("La planilla está vacía."); return; }
+        mapear(f.name, filas);
+      } catch (err) { console.error(err); A().avisar("No se pudo leer el archivo."); }
+    };
+    function mapear(nombre, filas) {
+      const enc = filas[0].map((h, i) => String(h || `Columna ${i + 1}`));
+      const busca = (re) => enc.findIndex((h) => re.test(norm(h)));
+      const campos = [["nombre", "Nombre del producto", busca(/desc|nombre|producto|articulo|detalle/), true], ["precio", "Precio de venta", busca(/precio|pventa|pvp|venta|importe/), true],
+        ["codigo", "Código (opcional)", busca(/^cod|sku|codigo/), false], ["categoria", "Categoría (opcional)", busca(/rubro|categ|familia|linea/), false]];
+      const sel = {};
+      zona.replaceChildren(el("p", {}, el("b", { text: `2. ¿Qué columna es cada dato? (${nombre})` })),
+        el("div", { class: "imp-mapa" }, ...campos.map(([k, t, i, req]) => { sel[k] = el("select", {}, req ? null : el("option", { value: "-1", text: "— No usar —" }), ...enc.map((h, j) => el("option", { value: String(j), text: h }))); sel[k].value = String(i >= 0 ? i : (req ? 0 : -1)); sel[k].onchange = vista; return el("label", { class: "campo" }, el("span", { text: t }), sel[k]); })),
+        el("button", { type: "button", class: "btn claro", onclick: paso1, text: "Elegir otro archivo" }));
+      function analizar() {
+        const prods = A().productos();
+        const porCodigo = new Map(prods.filter((p) => p.codigo_externo).map((p) => [norm(p.codigo_externo), p]));
+        const porNombre = new Map(prods.map((p) => [norm(p.titulo), p]));
+        const ix = (k) => Number(sel[k].value);
+        return filas.slice(1).map((f) => {
+          const nombreP = String(f[ix("nombre")] || "").trim(), precio = numero(f[ix("precio")]);
+          const codigo = ix("codigo") >= 0 ? String(f[ix("codigo")] || "").trim() : "", cat = ix("categoria") >= 0 ? String(f[ix("categoria")] || "").trim() : "";
+          if (!nombreP || !(precio >= 0)) return { estado: "revisar", nombreP: nombreP || "(sin nombre)", precio, codigo, cat };
+          const p = (codigo && porCodigo.get(norm(codigo))) || porNombre.get(norm(nombreP));
+          if (!p) return { estado: "nuevo", nombreP, precio, codigo, cat };
+          return { estado: Number(p.precio) === precio ? "igual" : "actualiza", p, nombreP, precio, codigo, cat };
+        });
+      }
+      function vista() {
+        const r = analizar();
+        const cuenta = (e) => r.filter((x) => x.estado === e).length;
+        const ETQ = { actualiza: "Actualiza precio", nuevo: "Producto nuevo", igual: "Sin cambios", revisar: "Revisar fila" };
+        const aplicar = el("button", { type: "button", class: "btn salvia ancho", text: `Aplicar cambios (${cuenta("actualiza")} precios, ${cuenta("nuevo")} nuevos)` });
+        aplicar.disabled = !cuenta("actualiza") && !cuenta("nuevo");
+        aplicar.onclick = async () => {
+          aplicar.disabled = true; aplicar.textContent = "Aplicando…";
+          for (const x of r) {
+            if (x.estado === "actualiza") await Datos.guardarProducto({ ...x.p, precio: x.precio, ...(x.codigo ? { codigo_externo: x.codigo } : {}) });
+            else if (x.estado === "igual" && x.codigo && !x.p.codigo_externo) await Datos.guardarProducto({ ...x.p, codigo_externo: x.codigo });
+            else if (x.estado === "nuevo") await Datos.guardarProducto({ titulo: x.nombreP.charAt(0) + x.nombreP.slice(1).toLowerCase(), categoria: x.cat, descripcion: "", precio: x.precio, descuento_tipo: "ninguno", descuento_valor: 0, imagenes: [], activo: true, destacado: false, codigo_externo: x.codigo || undefined });
+          }
+          await A().cargar(); cerrar("capaImportar");
+          A().avisar(`Listo: ${cuenta("actualiza")} precios actualizados y ${cuenta("nuevo")} productos nuevos. Sumales las fotos ✓`);
+        };
+        pasos.replaceChildren(el("p", {}, el("b", { text: "3. Revisá los cambios antes de aplicar" })),
+          el("div", { class: "imp-res" }, ...["actualiza", "nuevo", "igual", "revisar"].map((e) => el("span", { class: "imp-chip " + e, text: `${ETQ[e]}: ${cuenta(e)}` }))),
+          el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", { text: "En tu planilla" }), el("th", { text: "En el catálogo" }), el("th", { text: "Precio" }), el("th", { text: "Estado" }))),
+            el("tbody", {}, ...r.map((x) => el("tr", { class: x.estado }, el("td", { text: x.nombreP }), el("td", { text: x.p ? x.p.titulo : "—" }),
+              el("td", {}, x.p && x.estado === "actualiza" ? el("span", { class: "tachado", text: plata(x.p.precio) + " " }) : null, el("b", { text: x.precio >= 0 ? plata(x.precio) : "?" })),
+              el("td", {}, el("span", { class: "imp-chip " + x.estado, text: ETQ[x.estado] }))))))),
+          aplicar);
+      }
+      vista();
+    }
+    cuerpo.closest(".capa").classList.add("plan");
+    cuerpo.replaceChildren(zona, pasos, archivo);
+    paso1();
+  }
+
+  /* =========================================================
+     AJUSTES PRO: Mercado Pago y dominio propio
+     ========================================================= */
+  const mp = P.mp();
+  const chk = el("input", { type: "checkbox" }); chk.checked = mp.activo;
+  chk.onchange = () => { P.guardarMp({ ...P.mp(), activo: chk.checked }); A().avisar(chk.checked ? "Pago con Mercado Pago activado en el carrito ✓" : "Pago con Mercado Pago desactivado"); };
+  $("panelAj").prepend(el("div", { class: "pro-cards" },
+    el("div", { class: "pro-card" }, el("div", { class: "pro-card-cab" }, el("b", { text: "Cobro con Mercado Pago" }), el("span", { class: "pro-ok", text: "Conectado" })),
+      el("p", { class: "ayuda", text: "Cuenta: Rosales Martín (demo). Tus clientes pagan con tarjeta, dinero en cuenta o transferencia, y la plata se acredita en tu cuenta de Mercado Pago." }),
+      el("label", { class: "interruptor" }, el("span", { text: "Ofrecer “Pagar con Mercado Pago” en el carrito" }), chk)),
+    el("div", { class: "pro-card" }, el("div", { class: "pro-card-cab" }, el("b", { text: "Dominio propio" }), el("span", { class: "pro-ok", text: "Conectado" })),
+      el("p", { class: "pro-dominio", text: "www.entreyerbas.com.ar" }),
+      el("p", { class: "ayuda", text: "Certificado de seguridad (https) activo. El dominio está a nombre del comercio en NIC Argentina y se renueva cada año." }))));
+
+  /* =========================================================
+     MAX: revendedores
+     ========================================================= */
+  if (!P.tiene("max")) return;
+  nuevaPestana("Rev", "Revendedores", pintarRev);
+  function pintarRev(sec) {
+    const r = P.rev(), prods = A().productos();
+    const totalDe = (pd, v) => pd.total || P.totalPedido(pd.items, prods, P.lista(r, v.lista).pct);
+    const guardar = (msg) => { P.guardarRev(r); if (msg) A().avisar(msg); pintarRev(sec); };
+
+    // Condiciones
+    const inputsL = r.listas.map((l) => { const i = el("input", { type: "number", min: "0", max: "90", step: "1", value: String(l.pct) }); return [l, i]; });
+    const minimo = el("input", { type: "number", min: "0", step: "1000", value: String(r.minimo) });
+    const cond = el("div", { class: "rev-cond" },
+      el("h3", { class: "est-sub", text: "Condiciones mayoristas" }),
+      el("div", { class: "rev-cond-grid" }, ...inputsL.map(([l, i]) => el("label", { class: "campo" }, el("span", { text: `${l.nombre} (% de descuento)` }), i)),
+        el("label", { class: "campo" }, el("span", { text: "Pedido mínimo ($)" }), minimo)),
+      el("button", { type: "button", class: "btn salvia", text: "Guardar condiciones", onclick: () => { inputsL.forEach(([l, i]) => { l.pct = Math.min(90, Math.max(0, Number(i.value) || 0)); }); r.minimo = Math.max(0, Number(minimo.value) || 0); guardar("Condiciones guardadas ✓"); } }));
+
+    // Solicitudes
+    const pend = r.revendedores.filter((v) => v.estado === "pendiente");
+    const solicitudes = el("div", {}, el("h3", { class: "est-sub", text: `Solicitudes pendientes (${pend.length})` }),
+      pend.length ? el("div", { class: "rev-lista" }, ...pend.map((v) => el("div", { class: "rev-item pendiente" },
+        el("div", {}, el("b", { text: v.comercio }), el("p", { class: "ayuda", text: `${v.responsable} · ${v.ciudad} · WhatsApp ${v.whatsapp} · pidió el ${P.fechaCorta(v.alta)}` })),
+        el("div", { class: "rev-acc" },
+          el("button", { type: "button", class: "btn salvia", text: "Aprobar", onclick: () => {
+            const base = norm(v.comercio).slice(0, 10) || "revendedor"; let u = base, n = 1; while (r.revendedores.some((x) => x.usuario === u)) u = base + ++n;
+            v.usuario = u; v.clave = "1234"; v.estado = "activo"; guardar(`Aprobado. Usuario: ${u} · clave: 1234 (se lo mandás por WhatsApp)`); } }),
+          el("button", { type: "button", class: "btn claro", text: "Rechazar", onclick: () => { r.revendedores = r.revendedores.filter((x) => x !== v); guardar("Solicitud rechazada"); } }))))) : el("p", { class: "ayuda", text: "No hay solicitudes nuevas." }));
+
+    // Revendedores
+    const act = r.revendedores.filter((v) => v.estado !== "pendiente");
+    const lista = el("div", {}, el("h3", { class: "est-sub", text: `Revendedores (${act.length})` }),
+      el("div", { class: "rev-lista" }, ...act.map((v) => {
+        const peds = r.pedidos.filter((p) => p.revId === v.id).sort((a, b) => b.fecha.localeCompare(a.fecha));
+        const comprado = peds.reduce((s, p) => s + totalDe(p, v), 0);
+        const listaSel = el("select", {}, ...r.listas.map((l) => el("option", { value: l.id, text: `${l.nombre} (−${l.pct}%)` }))); listaSel.value = v.lista;
+        listaSel.onchange = () => { v.lista = listaSel.value; guardar("Lista actualizada ✓"); };
+        const estado = el("select", {}, el("option", { value: "activo", text: "Activo" }), el("option", { value: "pausado", text: "Pausado" })); estado.value = v.estado;
+        estado.onchange = () => { v.estado = estado.value; guardar(v.estado === "activo" ? "Revendedor activado ✓" : "Revendedor pausado"); };
+        return el("div", { class: "rev-item" + (v.estado === "pausado" ? " pausado" : "") },
+          el("div", {}, el("b", { text: v.comercio }), el("p", { class: "ayuda", text: `${v.responsable} · ${v.ciudad} · usuario: ${v.usuario || "—"}` }),
+            el("div", { class: "rev-stats" }, el("span", {}, el("b", { text: String(peds.length) }), " pedidos"), el("span", {}, el("b", { text: plata(comprado) }), " comprado"),
+              el("span", {}, "Último: ", el("b", { text: peds[0] ? P.fechaCorta(peds[0].fecha) : "—" })))),
+          el("div", { class: "rev-acc col" }, listaSel, estado));
+      })));
+
+    // Últimos pedidos mayoristas
+    const ult = [...r.pedidos].sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 6);
+    const pedidos = el("div", {}, el("h3", { class: "est-sub", text: "Últimos pedidos mayoristas" }),
+      el("div", { class: "tabla-scroll" }, el("table", { class: "tabla" }, el("thead", {}, el("tr", {}, el("th", { text: "Fecha" }), el("th", { text: "Revendedor" }), el("th", { text: "Productos" }), el("th", { text: "Total" }))),
+        el("tbody", {}, ...ult.map((pd) => { const v = r.revendedores.find((x) => x.id === pd.revId) || { comercio: "—", lista: "A" };
+          return el("tr", {}, el("td", { text: P.fechaCorta(pd.fecha) }), el("td", { text: v.comercio }), el("td", { text: pd.items.reduce((s, i) => s + i.cant, 0) + " u." }), el("td", {}, el("b", { text: plata(totalDe(pd, v)) }))); })))));
+
+    sec.replaceChildren(el("p", { class: "est-nota", text: "Tus revendedores entran al catálogo con su usuario, ven los precios de su lista y te mandan el pedido por WhatsApp." }), solicitudes, lista, cond, pedidos);
+  }
+})();

@@ -1,5 +1,9 @@
 {
-  const { plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje } = window.Util;
+  const { plata, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje } = window.Util;
+  // Precios: un plan (por ejemplo, revendedores del Plan Max) puede reemplazarlos con window.PreciosPlan.
+  const precio = (fn) => (p) => ((window.PreciosPlan && window.PreciosPlan[fn]) || window.Util[fn])(p);
+  const precioFinal = precio("precioFinal"), tieneDescuento = precio("tieneDescuento"), porcentaje = precio("porcentaje"), ahorro = precio("ahorro");
+  const emitir = (tipo, detalle) => { try { document.dispatchEvent(new CustomEvent("ey:" + tipo, { detail: detalle })); } catch {} };
   const $ = (id) => document.getElementById(id);
   const K_CARRITO = "ey_carrito_v1";
 
@@ -21,6 +25,7 @@
     const l = carrito.find((c) => c.id === id);
     if (l) l.cant += cant; else carrito.push({ id, cant });
     guardarCarrito();
+    emitir("agregado", { id, cant });
     avisar(`Agregado: ${prod(id)?.titulo || "producto"}`);
   }
 
@@ -146,6 +151,7 @@
   function abrirProducto(id, desdeHash) {
     const p = prod(id); if (!p) return;
     actual = p; cantDet = 1; $("detCant").textContent = "1";
+    emitir("vista", { id: p.id });
     $("detCat").textContent = p.categoria || "";
     $("detTitulo").textContent = p.titulo;
     const pr = el("div", {}, bloquePrecio(p));
@@ -229,6 +235,7 @@
       aConfirmar && total ? el("div", { class: "ayuda" }, el("span", { text: "Más los productos con precio a confirmar." })) : null,
       aConfirmar ? el("p", { class: "ayuda", text: "Te confirmamos los precios por WhatsApp." }) : null].filter(Boolean));
     actualizarEnlace();
+    emitir("carrito", { total, unidades });
   }
 
   function direccionCliente() {
@@ -242,7 +249,7 @@
     const ahorroTot = ls.reduce((s, l) => s + ahorro(l.p) * l.cant, 0);
     const aConfirmar = ls.some((l) => sinPrecio(l.p));
     const envio = document.querySelector("input[name=entrega]:checked")?.value === "Envío";
-    return armarMensaje(ajustes.mensaje_pedido, {
+    const base = armarMensaje(ajustes.mensaje_pedido, {
       productos: ls.map((l) => `• ${l.cant} x ${l.p.titulo} — ${sinPrecio(l.p) ? "precio a confirmar" : plata(precioFinal(l.p) * l.cant)}${tieneDescuento(l.p) ? ` (${porcentaje(l.p)}% OFF)` : ""}`).join("\n"),
       total: total ? plata(total) + (aConfirmar ? " + productos con precio a confirmar" : "") : "a confirmar",
       ahorro: ahorroTot ? plata(ahorroTot) : "",
@@ -251,6 +258,8 @@
       direccion: envio ? direccionCliente() : "",
       comentario: $("pedNota").value.trim()
     });
+    const extra = window.PlanMensaje ? window.PlanMensaje({ total, lineas: ls }) : "";
+    return extra ? `${extra}\n\n${base}` : base;
   }
   function actualizarEnlace() { $("pedEnviar").href = `https://wa.me/${soloDigitos(ajustes.whatsapp)}?text=${encodeURIComponent(mensaje())}`; }
 
@@ -260,8 +269,11 @@
   $("pedEnviar").addEventListener("click", (e) => {
     if (!$("pedNombre").value.trim()) { e.preventDefault(); $("pedNombre").focus(); avisar("Escribí tu nombre completo para enviar el pedido."); return; }
     if (document.querySelector("input[name=entrega]:checked")?.value === "Envío" && !$("pedDir").value.trim()) { e.preventDefault(); $("pedDir").focus(); avisar("Escribí la dirección para el envío."); return; }
+    const bloqueo = window.PlanBloqueo ? window.PlanBloqueo() : "";
+    if (bloqueo) { e.preventDefault(); avisar(bloqueo); return; }
     actualizarEnlace();
     registrarPedido();
+    emitir("pedido", { items: lineas().map((l) => ({ id: l.id, cant: l.cant })), total: lineas().reduce((s, l) => s + precioFinal(l.p) * l.cant, 0), via: "whatsapp" });
     setTimeout(() => avisar("Se abrió WhatsApp con tu pedido. Tocá enviar para confirmarlo."), 300);
   });
   // Suma este pedido al aprendizaje del catálogo (no guarda nombre ni dirección: solo qué productos y cuántos).
@@ -339,5 +351,22 @@
     }
     carrito = carrito.filter((c) => prod(c.id));
     pintarCategorias(); pintarLista(); pintarCarrito(); revisarHash();
+    emitir("listo", {});
   })();
+
+  /* ---------- API para los planes (Pro / Max) ---------- */
+  window.Catalogo = {
+    productos: () => productos, ajustes: () => ajustes, prod, lineas, avisar, abrir, cerrar, plata, precioFinal,
+    total: () => lineas().reduce((s, l) => s + precioFinal(l.p) * l.cant, 0),
+    validarDatos() {
+      if (!$("pedNombre").value.trim()) { $("pedNombre").focus(); avisar("Escribí tu nombre completo para continuar."); return false; }
+      if (document.querySelector("input[name=entrega]:checked")?.value === "Envío" && !$("pedDir").value.trim()) { $("pedDir").focus(); avisar("Escribí la dirección para el envío."); return false; }
+      return true;
+    },
+    mensaje: () => mensaje(), whatsapp: () => soloDigitos(ajustes.whatsapp),
+    cargarPedido(items) { carrito = items.filter((i) => prod(i.id) && !agotado(prod(i.id))).map((i) => ({ id: i.id, cant: i.cant })); guardarCarrito(); },
+    vaciar() { carrito = []; guardarCarrito(); },
+    repintar() { pintarLista(); pintarCarrito(); },
+    emitir
+  };
 }
