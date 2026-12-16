@@ -26,6 +26,7 @@
     return Math.round((1 - precioFinal(p) / base) * 100);
   }
   const sinPrecio = (p) => !(Number(p.precio) > 0);
+  const agotado = (p) => !!(p && p.agotado);
   /* Puntaje de popularidad: suma de unidades pedidas, donde cada pedido "pesa" menos con el tiempo
      (memoria de unos 30 días). Así el catálogo aprende solo qué se pide más ahora. */
   const MEMORIA_DIAS = 30;
@@ -109,7 +110,7 @@
 
   const PORTADA = { movil: { ancho: 1080, alto: 810 }, escritorio: { ancho: 1920, alto: 640 } };
   // Portada fija del sitio: se muestra mientras no se suba otra desde el panel.
-  const PORTADA_FIJA = { movil: "img/portada-celular.jpg", escritorio: "img/portada-computadora.jpg" };
+  const PORTADA_FIJA = { movil: "img/portada-celular.jpg?v=2", escritorio: "img/portada-computadora.jpg?v=2" };
   const esEjemplo = (u) => u === undefined || u === null || String(u).startsWith("data:image/svg+xml");
 
   // Productos de Entre Yerbas. Vista de prueba: precios y pedidos SIMULADOS.
@@ -119,7 +120,7 @@
     {"id": "ey-progreso", "titulo": "Progreso 500 g", "categoria": "Tradicionales con palo", "descripcion": "Yerba de Oberá, Misiones, elaborada por una cooperativa de pequeños productores que industrializan su propia cosecha.\n\n• Secado tradicional en cinta.\n• Estacionamiento natural de 12 a 18 meses.\n• Molienda media, con palo.\n• Sabor suave y equilibrado, de amargor amable. No genera acidez.\n• Muy rendidora.\n• Presentaciones: 500 g y a granel.", "precio": 4900, "descuento_tipo": "porcentaje", "descuento_valor": 10, "imagenes": ["img/productos/progreso-1.jpg", "img/productos/progreso-2.jpg"], "activo": true, "destacado": false, "orden": 3, "pedidos": 2, "popularidad": 2},
     {"id": "ey-hilario", "titulo": "Hilario Padrón Uruguayo", "categoria": "Estilo uruguayo", "descripcion": "Yerba premium despalada, elaborada bajo el padrón uruguayo con hoja seleccionada del sur de Brasil. Intensa, pero equilibrada.\n\n• Molienda fina y pareja, sin palo, con el polvo justo para armar un buen copete.\n• Sabor: entrada potente y amargor elegante y maduro, sin ahumado invasivo.\n• Mantiene el cuerpo y el sabor toda la ronda, sin lavarse rápido.\n• Espuma abundante y cremosa.\n• Libre de gluten (Sin TACC).\n• Presentaciones: 500 g y 1 kg.", "precio": 8500, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/hilario-1.jpg", "img/productos/hilario-2.jpg"], "activo": true, "destacado": true, "orden": 4, "pedidos": 11, "popularidad": 11},
     {"id": "ey-emperatriz", "titulo": "Emperatriz del Monte 500 g", "categoria": "Estilo uruguayo", "descripcion": "Yerba tradicional de molienda estilo uruguayo, creada en Gualeguaychú con hoja de Oberá, Misiones. Medalla de Oro en el Mundial de la Yerba Mate.\n\n• Molienda fina, con muy poco palo y polvo controlado.\n• 24 meses de estacionamiento natural.\n• Sabor equilibrado, de amargor moderado a seco, con notas vegetales y terrosas.\n• Cebada pareja y buena duración. Según el productor y sus consumidores, no produce acidez.\n• Libre de gluten (Sin TACC). Presentación: 500 g.", "precio": 7900, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/emperatriz-1.jpg", "img/productos/emperatriz-2.jpg"], "activo": true, "destacado": false, "orden": 5, "pedidos": 4, "popularidad": 4},
-    {"id": "ey-mula-plateada", "titulo": "Aquella Mula Plateada 500 g", "categoria": "Barbacuá (ahumadas)", "descripcion": "Yerba del Re-Carajo secada con el método barbacuá: carácter ahumado y personalidad marcada, pero equilibrada. Gran Oro del Mundial de la Yerba Mate 2026.\n\n• Secado barbacuá: método ancestral a leña.\n• 24 meses de estacionamiento natural: sabor maduro, sin acidez.\n• Molienda tradicional con palo, con predominio de hoja y poco polvo.\n• Muy rendidora: conserva el sabor durante muchas cebadas.\n• Presentación: 500 g.", "precio": 7400, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/mula-plateada-1.jpg", "img/productos/mula-plateada-2.jpg"], "activo": true, "destacado": true, "orden": 6, "pedidos": 14, "popularidad": 14},
+    {"id": "ey-mula-plateada", "titulo": "Aquella Mula Plateada 500 g", "categoria": "Barbacuá (ahumadas)", "descripcion": "Yerba del Re-Carajo secada con el método barbacuá: carácter ahumado y personalidad marcada, pero equilibrada. Gran Oro del Mundial de la Yerba Mate 2026.\n\n• Secado barbacuá: método ancestral a leña.\n• 24 meses de estacionamiento natural: sabor maduro, sin acidez.\n• Molienda tradicional con palo, con predominio de hoja y poco polvo.\n• Muy rendidora: conserva el sabor durante muchas cebadas.\n• Presentación: 500 g.", "precio": 7400, "descuento_tipo": "porcentaje", "descuento_valor": 15, "imagenes": ["img/productos/mula-plateada-1.jpg", "img/productos/mula-plateada-2.jpg"], "activo": true, "destacado": true, "orden": 6, "pedidos": 14, "popularidad": 14},
     {"id": "ey-federal-barbacua", "titulo": "Federal Barbacuá Suave 500 g", "categoria": "Barbacuá (ahumadas)", "descripcion": "Barbacuá suave de la familia de Diego de Coulon, de Santo Pipó, Misiones, con más de 100 años de tradición. Ideal para empezar a probar yerbas secadas a leña.\n\n• Secado barbacuá: notas amaderadas y un ahumado suave.\n• Más de 20 meses de estacionamiento natural.\n• Molienda intermedia, con palo. Buen cuerpo y rendimiento.\n• Sin pesticidas ni agroquímicos, cultivada entre árboles nativos.\n• Sin acidez. Presentación: 500 g.", "precio": 6900, "descuento_tipo": "monto", "descuento_valor": 700, "imagenes": ["img/productos/federal-barbacua-1.jpg", "img/productos/federal-barbacua-2.jpg"], "activo": true, "destacado": false, "orden": 7, "pedidos": 1, "popularidad": 1},
     {"id": "ey-porongo", "titulo": "Porongo Orgánica 500 g", "categoria": "Orgánicas", "descripcion": "Yerba mate orgánica certificada de Misiones, de perfil suave y equilibrado.\n\n• 12 meses de estacionamiento natural.\n• Secado a fuego indirecto: la hoja no toca el humo.\n• Molienda con palo y bajo contenido de polvo.\n• Orgánica certificada y libre de gluten (Sin TACC).\n• Presentación: 500 g.", "precio": 6500, "descuento_tipo": "porcentaje", "descuento_valor": 15, "imagenes": ["img/productos/porongo-1.jpg", "img/productos/porongo-2.jpg"], "activo": true, "destacado": false, "orden": 8, "pedidos": 3, "popularidad": 3},
     {"id": "ey-gurisa", "titulo": "Gurisa Orgánica 500 g", "categoria": "Orgánicas", "descripcion": "Yerba mate orgánica en dos versiones: Molienda Tradicional y Molienda Gruesa Suave.\n\n• Tradicional: elaborada con palo.\n• Suave: molienda gruesa, de sabor más amable.\n• Orgánica y libre de gluten (Sin TACC).\n• Presentación: 500 g cada una.", "precio": 7200, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/gurisa-1.jpg", "img/productos/gurisa-2.jpg"], "activo": true, "destacado": false, "orden": 9, "pedidos": 2, "popularidad": 2},
@@ -132,7 +133,7 @@
     leer(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
   };
-  const K_PROD = "ey_demo_productos_v4", K_AJ = "ey_demo_ajustes_v1", K_SES = "ey_demo_sesion_v1", K_CLAVE = "ey_demo_clave_v1", K_CORREO = "ey_demo_correo_v1";
+  const K_PROD = "ey_demo_productos_v5", K_AJ = "ey_demo_ajustes_v1", K_SES = "ey_demo_sesion_v1", K_CLAVE = "ey_demo_clave_v1", K_CORREO = "ey_demo_correo_v1";
   let memoria = null; // por si localStorage no está disponible
 
   const demo = {
@@ -150,6 +151,9 @@
       if (!LS.guardar(K_PROD, lista)) throw new Error("El navegador no tiene más espacio para fotos en modo demo. Probá con menos fotos o conectá Supabase.");
       return p;
     },
+    async marcarAgotado(id, valor) {
+      await demo.guardarProducto({ id, agotado: !!valor });
+    },
     async borrarProducto(id) {
       const lista = (await demo.productos({ todos: true })).filter((p) => p.id !== id);
       memoria = lista; LS.guardar(K_PROD, lista);
@@ -160,7 +164,7 @@
     },
     async borrarFoto() {},
     async ajustes() {
-      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "", ...LS.leer(K_AJ, {}) };
+      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "", alias_pago: "luna.mate.ey", titular_pago: "Rosales Martín", ...LS.leer(K_AJ, {}) };
       if (esEjemplo(a.portada_movil)) a.portada_movil = PORTADA_FIJA.movil;
       if (esEjemplo(a.portada_escritorio)) a.portada_escritorio = PORTADA_FIJA.escritorio;
       return a;
@@ -211,10 +215,13 @@
         titulo: p.titulo, descripcion: p.descripcion, categoria: p.categoria || null,
         precio: Number(p.precio) || 0, descuento_tipo: p.descuento_tipo || "ninguno",
         descuento_valor: Number(p.descuento_valor) || 0, imagenes: (p.imagenes || []).slice(0, MAX_FOTOS),
-        activo: p.activo !== false, destacado: !!p.destacado, orden: Number(p.orden) || 0
+        activo: p.activo !== false, destacado: !!p.destacado, agotado: !!p.agotado, orden: Number(p.orden) || 0
       };
       if (p.id) return ok(await cliente().from("productos").update(fila).eq("id", p.id).select().single());
       return ok(await cliente().from("productos").insert(fila).select().single());
+    },
+    async marcarAgotado(id, valor) {
+      return ok(await cliente().from("productos").update({ agotado: !!valor }).eq("id", id).select("id, agotado").single());
     },
     async borrarProducto(id, imagenes = []) {
       ok(await cliente().from("productos").delete().eq("id", id));
@@ -230,14 +237,14 @@
     async borrarFoto(url) { const r = rutaDe(url); if (r) await cliente().storage.from(BUCKET).remove([r]); },
     async ajustes() {
       const { data } = await cliente().from("ajustes").select("*").eq("id", 1).maybeSingle();
-      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "", direccion: "", ...(data || {}) };
+      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "", direccion: "", alias_pago: "", titular_pago: "", ...(data || {}) };
       if (!a.portada_movil) a.portada_movil = PORTADA_FIJA.movil;
       if (!a.portada_escritorio) a.portada_escritorio = PORTADA_FIJA.escritorio;
       return a;
     },
     async guardarAjustes(a) {
       return ok(await cliente().from("ajustes").upsert({ id: 1, whatsapp: soloDigitos(a.whatsapp), instagram: a.instagram, texto_envio: a.texto_envio,
-        direccion: a.direccion, portada_movil: a.portada_movil || null, portada_escritorio: a.portada_escritorio || null,
+        direccion: a.direccion, alias_pago: a.alias_pago || null, titular_pago: a.titular_pago || null, portada_movil: a.portada_movil || null, portada_escritorio: a.portada_escritorio || null,
         orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null }).select().single());
     },
     async ingresar(usuario, clave, captchaToken) {
@@ -283,5 +290,5 @@
   };
 
   window.Datos = Object.assign(MODO === "supabase" ? nube : demo, { modo: MODO, MAX_FOTOS, PORTADA });
-  window.Util = { revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
+  window.Util = { revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
 })();

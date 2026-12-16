@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Entre Yerbas — Administrador</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#989f75">
+<meta name="theme-color" content="#fffdf8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="img/favicon.ico" sizes="any">
@@ -90,6 +90,19 @@
 .fila .det{font-size:13px;color:var(--suave)}
 .estado{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#e8eedc;color:#4e5a33;white-space:nowrap}
 .estado.off{background:#eee;color:#777}
+.estado.agot{background:var(--tinta);color:#fff}
+.herr-agot{display:flex;gap:10px;align-items:center;margin:8px 0 4px}
+.herr-agot input[type=search]{flex:1;min-width:0;height:44px;border:1.5px solid var(--linea);border-radius:12px;padding:0 14px;font:inherit;background:#fff}
+.solo-agot{display:flex;align-items:center;gap:6px;font-size:14px;white-space:nowrap;cursor:pointer}
+.solo-agot input{width:18px;height:18px;accent-color:var(--oliva)}
+.lista-agot{max-height:420px;overflow:auto;border:1px solid var(--linea);border-radius:14px;background:#fff}
+.lista-agot .interruptor{padding:8px 12px;gap:12px}
+.lista-agot .interruptor:last-child{border-bottom:0}
+.lista-agot .nombre{display:flex;align-items:center;gap:12px;min-width:0}
+.lista-agot img,.lista-agot .sinfoto{width:44px;height:44px;border-radius:10px;object-fit:cover;background:var(--crema);flex:none}
+.lista-agot .nombre span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px}
+.lista-agot .interruptor.es-agot .nombre span{font-weight:600}
+.lista-agot .interruptor.es-agot img{filter:grayscale(1);opacity:.6}
 .resumen{font-size:14px;color:var(--suave);margin:0 0 12px}
 .subt{font-size:24px;margin:26px 0 12px}
 #formCorreo{margin-top:34px;padding-top:6px;border-top:1px solid var(--linea)}
@@ -128,6 +141,13 @@
       <div id="listaAdmin"></div>
     </section>
     <section id="panelAj" hidden>
+      <div id="bloqueAgotados" style="max-width:640px;margin-bottom:8px">
+        <h2 class="subt">Productos agotados</h2>
+        <p class="ayuda" style="margin-top:-6px">Activá los que no tenés en stock. Siguen apareciendo en el catálogo con la etiqueta “Agotado”, pero no se pueden agregar al pedido. El cambio se guarda al instante.</p>
+        <div class="herr-agot"><input id="buscaAgot" type="search" placeholder="Buscar producto…" aria-label="Buscar producto para marcar como agotado"><label class="solo-agot"><input type="checkbox" id="soloAgot"> Solo agotados</label></div>
+        <p class="resumen" id="resumenAgot" aria-live="polite"></p>
+        <div id="listaAgot" class="lista-agot"></div>
+      </div>
       <form id="formAj" style="max-width:640px">
         <h2 class="subt">Portada del catálogo</h2>
         <p class="ayuda" style="margin-top:-6px">Es la imagen grande que aparece arriba de todo. Usá JPG o PNG.</p>
@@ -143,6 +163,8 @@
         <h2 class="subt">Datos de la tienda</h2>
         <label class="campo"><span>WhatsApp que recibe los pedidos</span><input id="ajWsp" inputmode="tel" placeholder="5492614123456"><span class="ayuda">549 + código de área sin 0 + número sin 15. Ej: 261 412-3456 → 5492614123456</span></label>
         <label class="campo"><span>Dirección del local</span><input id="ajDir" maxlength="140" placeholder="Ej: Av. San Martín 1234, Ciudad, Mendoza"><span class="ayuda">Aparece al pie del catálogo con un link al mapa y en los pedidos con retiro.</span></label>
+        <label class="campo"><span>Alias para transferencias</span><input id="ajAlias" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Ej: luna.mate.ey"><span class="ayuda">Se muestra en el carrito para que el cliente pueda pagar por transferencia. Dejalo vacío si no querés mostrarlo.</span></label>
+        <label class="campo"><span>Titular de la cuenta</span><input id="ajTitular" maxlength="80" autocomplete="off" placeholder="Ej: Rosales Martín"><span class="ayuda">Así el cliente confirma que transfiere a la cuenta correcta.</span></label>
         <label class="campo"><span>Usuario de Instagram</span><input id="ajIg" placeholder="entreyerbas"></label>
         <label class="campo"><span>Texto de envíos / horarios (aparece al pie del catálogo)</span><textarea id="ajEnvio" rows="3" maxlength="400"></textarea></label>
         <label class="interruptor" style="margin-bottom:18px"><span>Ordenar productos según los más pedidos<br><small class="ayuda">El catálogo aprende solo: los productos que más se piden por WhatsApp suben en la lista y en “Más elegidas”. Los pedidos recientes pesan más que los viejos.</small></span><input type="checkbox" id="ajAuto"></label>
@@ -220,6 +242,7 @@
       </div>
       <div class="vista-precio" id="edVista"></div>
       <label class="interruptor"><span>Visible en el catálogo</span><input type="checkbox" id="edActivo" checked></label>
+      <label class="interruptor"><span>Agotado<br><small class="ayuda">Se sigue viendo con la etiqueta “Agotado”, pero no se puede pedir.</small></span><input type="checkbox" id="edAgotado"></label>
       <label class="interruptor"><span>Más elegidas<br><small class="ayuda">Siempre aparece en “Más elegidas”. Los más pedidos también se suman solos.</small></span><input type="checkbox" id="edDestacado"></label>
       <p class="ayuda" id="edPedidos" style="margin:12px 0 0"></p>
       <label class="campo" style="margin-top:14px"><span>Orden (los números más chicos aparecen primero cuando no hay pedidos)</span><input id="edOrden" type="number" inputmode="numeric" step="1" placeholder="0"></label>
@@ -243,5 +266,6 @@
 <script src="js/datos.js"></script>
 <script src="js/Sortable.min.js"></script>
 <script src="js/admin.js"></script>
+<div class="tinte-safari" aria-hidden="true"></div>
 </body>
 </html>

@@ -1,5 +1,5 @@
 {
-  const { plata, precioFinal, tieneDescuento, porcentaje, ahorro, el, sinPrecio, puntaje, revisarClave, claveSegura, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE } = window.Util;
+  const { plata, precioFinal, tieneDescuento, porcentaje, ahorro, el, sinPrecio, agotado, puntaje, revisarClave, claveSegura, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE } = window.Util;
   const $ = (id) => document.getElementById(id);
   const MAX = Datos.MAX_FOTOS;
 
@@ -146,7 +146,7 @@
     Datos.correo().then((m) => { $("ajCorreo").value = m && !m.endsWith("@" + ((window.CONFIG || {}).DOMINIO_USUARIO || "")) ? m : ""; $("ajCorreo").dataset.actual = m || ""; }).catch(() => {});
     await cargar();
     aj = await Datos.ajustes();
-    $("ajWsp").value = aj.whatsapp || ""; $("ajIg").value = aj.instagram || ""; $("ajEnvio").value = aj.texto_envio || ""; $("ajDir").value = aj.direccion || ""; $("ajAuto").checked = aj.orden_automatico !== false;
+    $("ajWsp").value = aj.whatsapp || ""; $("ajIg").value = aj.instagram || ""; $("ajEnvio").value = aj.texto_envio || ""; $("ajDir").value = aj.direccion || ""; $("ajAlias").value = aj.alias_pago || ""; $("ajTitular").value = aj.titular_pago || ""; $("ajAuto").checked = aj.orden_automatico !== false;
     pintarPortadas();
     $("ajMensaje").value = aj.mensaje_pedido && aj.mensaje_pedido.trim() ? aj.mensaje_pedido : MENSAJE_PREDETERMINADO;
     vistaMensaje();
@@ -165,14 +165,15 @@
     $("listaAdmin").replaceChildren(el("p", { class: "ayuda", text: "Cargando productos…" }));
     try { productos = await Datos.productos({ todos: true }); }
     catch (err) { $("listaAdmin").replaceChildren(el("p", { class: "error", text: "No se pudieron cargar los productos: " + err.message })); return; }
-    pintar();
+    pintar(); pintarAgotados();
     $("listaCat").replaceChildren(...[...new Set(productos.map((p) => p.categoria).filter(Boolean))].map((c) => el("option", { value: c })));
   }
   function pintar() {
     const q = $("buscaAdmin").value.trim().toLowerCase();
     const lista = productos.filter((p) => !q || `${p.titulo} ${p.categoria}`.toLowerCase().includes(q));
     const visibles = productos.filter((p) => p.activo !== false).length;
-    $("resumen").textContent = `${productos.length} productos · ${visibles} visibles`;
+    const nAgot = productos.filter(agotado).length;
+    $("resumen").textContent = `${productos.length} productos · ${visibles} visibles${nAgot ? ` · ${nAgot} ${nAgot === 1 ? "agotado" : "agotados"}` : ""}`;
     $("listaAdmin").replaceChildren(...(lista.length ? lista.map((p) => {
       const f = (p.imagenes || [])[0];
       const nPed = Number(p.pedidos) || 0;
@@ -180,13 +181,38 @@
       const fila = el("div", { class: "fila", tabindex: "0", role: "button", "aria-label": `Editar ${p.titulo}` },
         f ? el("img", { src: f, alt: "" }) : el("div", { class: "sinfoto" }),
         el("div", {}, el("h3", { text: p.titulo }), el("div", { class: "det", text: det })),
-        el("span", { class: "estado" + (p.activo === false ? " off" : ""), text: p.activo === false ? "Oculto" : (p.destacado ? "Más elegidas" : "Visible") }));
+        el("span", { class: "estado" + (p.activo === false ? " off" : agotado(p) ? " agot" : ""), text: p.activo === false ? "Oculto" : agotado(p) ? "Agotado" : (p.destacado ? "Más elegidas" : "Visible") }));
       fila.onclick = () => abrirEditor(p);
       fila.onkeydown = (e) => { if (e.key === "Enter") abrirEditor(p); };
       return fila;
     }) : [el("p", { class: "ayuda", text: productos.length ? "Sin resultados." : "Todavía no hay productos. Tocá “+ Nuevo producto”." })]));
   }
   $("buscaAdmin").addEventListener("input", pintar);
+
+  /* ---------- agotados (Ajustes) ---------- */
+  function pintarAgotados() {
+    const q = $("buscaAgot").value.trim().toLowerCase(), solo = $("soloAgot").checked;
+    const n = productos.filter(agotado).length;
+    $("resumenAgot").textContent = n ? `${n} ${n === 1 ? "producto agotado" : "productos agotados"} de ${productos.length}` : `Ningún producto agotado (${productos.length} en total)`;
+    const lista = productos.filter((p) => (!solo || agotado(p)) && (!q || `${p.titulo} ${p.categoria}`.toLowerCase().includes(q)));
+    $("listaAgot").replaceChildren(...(lista.length ? lista.map((p) => {
+      const f = (p.imagenes || [])[0];
+      const chk = el("input", { type: "checkbox", "aria-label": `${p.titulo}: agotado` });
+      chk.checked = agotado(p);
+      chk.addEventListener("change", async () => {
+        const valor = chk.checked; chk.disabled = true;
+        try {
+          await Datos.marcarAgotado(p.id, valor);
+          p.agotado = valor; pintar(); pintarAgotados();
+          avisar(valor ? `“${p.titulo}” marcado como agotado ✓` : `“${p.titulo}” vuelve a estar disponible ✓`);
+        } catch (err) { chk.checked = !valor; chk.disabled = false; avisar("No se pudo guardar: " + err.message); }
+      });
+      return el("label", { class: "interruptor" + (agotado(p) ? " es-agot" : "") },
+        el("span", { class: "nombre" }, f ? el("img", { src: f, alt: "" }) : el("i", { class: "sinfoto" }), el("span", { text: p.titulo })), chk);
+    }) : [el("p", { class: "ayuda", style: "padding:14px", text: solo ? "No hay productos agotados." : "Sin resultados." })]));
+  }
+  $("buscaAgot").addEventListener("input", pintarAgotados);
+  $("soloAgot").addEventListener("change", pintarAgotados);
   $("btnNuevo").onclick = () => abrirEditor(null);
 
   /* ---------- editor ---------- */
@@ -197,7 +223,7 @@
     $("edNombre").value = ed.titulo; $("edCat").value = ed.categoria || ""; $("edDesc").value = ed.descripcion || "";
     $("edPrecio").value = ed.precio === "" ? "" : Number(ed.precio);
     $("edTipo").value = ed.descuento_tipo || "ninguno"; $("edValor").value = Number(ed.descuento_valor) || "";
-    $("edActivo").checked = ed.activo !== false; $("edDestacado").checked = !!ed.destacado; $("edOrden").value = ed.orden ?? "";
+    $("edActivo").checked = ed.activo !== false; $("edDestacado").checked = !!ed.destacado; $("edAgotado").checked = !!ed.agotado; $("edOrden").value = ed.orden ?? "";
     $("edBorrar").hidden = !p; $("edError").textContent = "";
     const nPed = Number(ed.pedidos) || 0;
     $("edPedidos").textContent = p ? (nPed ? `Pedido ${nPed} ${nPed === 1 ? "vez" : "veces"} por WhatsApp (unidades).` : "Todavía no se pidió por WhatsApp.") : "";
@@ -267,7 +293,7 @@
     return { ...ed, titulo: $("edNombre").value.trim(), categoria: $("edCat").value.trim(), descripcion: $("edDesc").value.trim(),
       precio: Number($("edPrecio").value) || 0, descuento_tipo: $("edTipo").value,
       descuento_valor: $("edTipo").value === "ninguno" ? 0 : Number($("edValor").value) || 0,
-      activo: $("edActivo").checked, destacado: $("edDestacado").checked, orden: Number($("edOrden").value) || 0 };
+      activo: $("edActivo").checked, destacado: $("edDestacado").checked, agotado: $("edAgotado").checked, orden: Number($("edOrden").value) || 0 };
   }
   function vistaPrecio() {
     const t = $("edTipo").value;
@@ -381,9 +407,12 @@
     e.preventDefault();
     const w = Util.soloDigitos($("ajWsp").value);
     if (w.length < 10) { avisar("Revisá el número de WhatsApp (ej: 5492614123456)."); $("ajWsp").focus(); return; }
+    const alias = $("ajAlias").value.trim().toLowerCase(), titular = $("ajTitular").value.trim().replace(/\s+/g, " ");
+    if (alias && !/^[a-z0-9.\-]{6,20}$/.test(alias)) { avisar("El alias tiene que tener entre 6 y 20 caracteres: letras, números, puntos o guiones."); $("ajAlias").focus(); return; }
+    if (alias && !titular) { avisar("Completá el titular de la cuenta."); $("ajTitular").focus(); return; }
     $("btnGuardarAj").disabled = true;
     try {
-      aj = { ...aj, whatsapp: w, instagram: $("ajIg").value.trim().replace(/^@/, ""), texto_envio: $("ajEnvio").value.trim(), direccion: $("ajDir").value.trim(), orden_automatico: $("ajAuto").checked,
+      aj = { ...aj, whatsapp: w, instagram: $("ajIg").value.trim().replace(/^@/, ""), texto_envio: $("ajEnvio").value.trim(), direccion: $("ajDir").value.trim(), alias_pago: alias, titular_pago: alias ? titular : "", orden_automatico: $("ajAuto").checked,
         mensaje_pedido: $("ajMensaje").value.trim() === MENSAJE_PREDETERMINADO.trim() ? "" : $("ajMensaje").value.trim() };
       if (!/\{productos\}/.test(aj.mensaje_pedido || "{productos}")) { avisar("El mensaje tiene que incluir {productos}."); $("btnGuardarAj").disabled = false; return; }
       await Datos.guardarAjustes(aj);

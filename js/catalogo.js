@@ -1,5 +1,5 @@
 {
-  const { plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, puntaje, armarMensaje } = window.Util;
+  const { plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje } = window.Util;
   const $ = (id) => document.getElementById(id);
   const K_CARRITO = "ey_carrito_v1";
 
@@ -14,9 +14,10 @@
   function leerCarrito() { try { return JSON.parse(localStorage.getItem(K_CARRITO)) || []; } catch { return []; } }
   function guardarCarrito() { try { localStorage.setItem(K_CARRITO, JSON.stringify(carrito)); } catch {} pintarCarrito(); }
   const prod = (id) => productos.find((p) => p.id === id);
-  const lineas = () => carrito.map((c) => ({ ...c, p: prod(c.id) })).filter((c) => c.p);
+  const lineas = () => carrito.map((c) => ({ ...c, p: prod(c.id) })).filter((c) => c.p && !agotado(c.p));
 
   function agregar(id, cant = 1) {
+    if (agotado(prod(id))) { avisar("Ese producto está agotado por el momento"); return; }
     const l = carrito.find((c) => c.id === id);
     if (l) l.cant += cant; else carrito.push({ id, cant });
     guardarCarrito();
@@ -35,6 +36,7 @@
     return caja;
   }
   function insignia(p) {
+    if (agotado(p)) return el("div", { class: "cinta-agotado", text: "Agotado" });
     if (!tieneDescuento(p)) return null;
     return el("div", { class: "insignia", "aria-label": `${porcentaje(p)} por ciento de descuento` }, el("b", { text: `-${porcentaje(p)}%` }), el("small", { text: "OFF" }));
   }
@@ -59,11 +61,13 @@
     return caja;
   }
   function tarjeta(p) {
-    const t = el("article", { class: "tarjeta", tabindex: "0", "aria-label": p.titulo },
+    const sinStock = agotado(p);
+    const t = el("article", { class: "tarjeta" + (sinStock ? " agotada" : ""), tabindex: "0", "aria-label": sinStock ? `${p.titulo} (agotado)` : p.titulo },
       fotoTarjeta(p),
       el("div", { class: "texto" }, el("h3", { text: p.titulo }), el("p", { text: (p.descripcion || "").split("\n")[0] })),
-      el("div", { class: "valor" }, bloquePrecio(p), tieneDescuento(p) ? el("span", { class: "ahorro", text: `Ahorrás ${plata(ahorro(p))}` }) : null),
-      el("button", { class: "btn claro", type: "button", text: "Agregar", onclick: (e) => { e.stopPropagation(); agregar(p.id); } })
+      el("div", { class: "valor" }, bloquePrecio(p), tieneDescuento(p) && !sinStock ? el("span", { class: "ahorro", text: `Ahorrás ${plata(ahorro(p))}` }) : null),
+      sinStock ? el("button", { class: "btn claro", type: "button", text: "Agotado", disabled: "", "aria-disabled": "true" })
+        : el("button", { class: "btn claro", type: "button", text: "Agregar", onclick: (e) => { e.stopPropagation(); agregar(p.id); } })
     );
     t.addEventListener("click", () => abrirProducto(p.id));
     t.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === t) abrirProducto(p.id); });
@@ -73,12 +77,13 @@
   /* ---------- orden que aprende de los pedidos ---------- */
   const automatico = () => ajustes.orden_automatico !== false;
   function ordenar(lista) {
-    return [...lista].sort((a, b) => (automatico() ? puntaje(b) - puntaje(a) : 0) || (a.orden ?? 0) - (b.orden ?? 0));
+    return [...lista].sort((a, b) => (agotado(a) - agotado(b)) || (automatico() ? puntaje(b) - puntaje(a) : 0) || (a.orden ?? 0) - (b.orden ?? 0));
   }
   // Más elegidas: las marcadas por la tienda + las más pedidas, ordenadas por cuánto se piden.
   function masElegidas() {
-    const marcadas = productos.filter((p) => p.destacado);
-    const pedidas = automatico() ? ordenar(productos.filter((p) => !p.destacado && puntaje(p) > 0)) : [];
+    const conStock = productos.filter((p) => !agotado(p));
+    const marcadas = conStock.filter((p) => p.destacado);
+    const pedidas = automatico() ? ordenar(conStock.filter((p) => !p.destacado && puntaje(p) > 0)) : [];
     return ordenar([...marcadas, ...pedidas.slice(0, Math.max(0, MAX_ELEGIDAS - marcadas.length))]).slice(0, Math.max(MAX_ELEGIDAS, marcadas.length));
   }
 
@@ -144,8 +149,12 @@
     $("detCat").textContent = p.categoria || "";
     $("detTitulo").textContent = p.titulo;
     const pr = el("div", {}, bloquePrecio(p));
-    if (tieneDescuento(p)) pr.append(el("div", { class: "ahorro", text: `${porcentaje(p)}% de descuento · ahorrás ${plata(ahorro(p))}` }));
+    if (tieneDescuento(p) && !agotado(p)) pr.append(el("div", { class: "ahorro", text: `${porcentaje(p)}% de descuento · ahorrás ${plata(ahorro(p))}` }));
+    if (agotado(p)) pr.append(el("div", { class: "aviso-agotado", text: "Agotado por el momento" }));
     $("detPrecio").replaceChildren(pr);
+    $("detAgregar").disabled = agotado(p);
+    $("detAgregar").textContent = agotado(p) ? "Agotado" : "Agregar al pedido";
+    $("detCantidad").hidden = agotado(p);
     $("detDesc").textContent = p.descripcion || "";
     const fotos = (p.imagenes || []).length ? p.imagenes : [];
     $("detPista").replaceChildren(...fotos.map((u, i) => el("img", { src: u, alt: `${p.titulo}, foto ${i + 1}` })));
@@ -285,12 +294,25 @@
   function revisarHash() { const m = location.hash.match(/^#producto-(.+)$/); if (m && prod(decodeURIComponent(m[1]))) abrirProducto(decodeURIComponent(m[1]), true); }
   window.addEventListener("hashchange", revisarHash);
 
+  /* ---------- copiar alias ---------- */
+  $("pagoCopiar").onclick = async () => {
+    const txt = $("pagoAlias").textContent, b = $("pagoCopiar");
+    let listo = false;
+    try { await navigator.clipboard.writeText(txt); listo = true; } catch {
+      try { const t = document.createElement("textarea"); t.value = txt; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.append(t); t.select(); listo = document.execCommand("copy"); t.remove(); } catch {}
+    }
+    if (listo) { b.textContent = "Copiado ✓"; b.classList.add("ok"); setTimeout(() => { b.textContent = "Copiar"; b.classList.remove("ok"); }, 1800); }
+    else avisar("Mantené apretado el alias para copiarlo");
+  };
+
   /* ---------- carga ---------- */
   (async () => {
     $("avisoDemo").classList.toggle("oculto", Datos.modo !== "demo");
     try {
       const [lista, aj] = await Promise.all([Datos.productos(), Datos.ajustes()]);
       productos = lista; ajustes = aj;
+      const sacados = carrito.filter((c) => agotado(prod(c.id)));
+      if (sacados.length) { carrito = carrito.filter((c) => !agotado(prod(c.id))); guardarCarrito(); setTimeout(() => avisar(sacados.length === 1 ? "Sacamos de tu pedido un producto que se agotó" : "Sacamos de tu pedido productos que se agotaron"), 600); }
     } catch (err) {
       $("grilla").replaceChildren(el("p", { class: "vacio", text: "No pudimos cargar el catálogo. Revisá tu conexión y volvé a intentar." }));
       console.error(err); return;
@@ -300,6 +322,10 @@
     $("linkWsp").href = "https://wa.me/" + num;
     if (ajustes.instagram) { $("linkIg").textContent = "@" + ajustes.instagram.replace(/^@/, ""); $("linkIg").href = "https://www.instagram.com/" + ajustes.instagram.replace(/^@/, "") + "/"; }
     $("textoEnvio").textContent = ajustes.texto_envio || "";
+    const alias = (ajustes.alias_pago || "").trim();
+    $("pagoTransf").hidden = !alias;
+    $("pagoAlias").textContent = alias; $("pagoTitular").textContent = ajustes.titular_pago || "";
+    $("pagoTitular").parentElement.hidden = !ajustes.titular_pago;
     if (ajustes.direccion) {
       $("direccion").hidden = false; $("linkDir").textContent = ajustes.direccion;
       $("linkDir").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ajustes.direccion);
