@@ -8,7 +8,7 @@
   --radio:14px; --sombra:0 10px 30px #2c2f2318;
 }
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:80px;-webkit-text-size-adjust:100%}
+html{scroll-padding-top:80px;-webkit-text-size-adjust:100%;background:var(--fondo)}
 body{margin:0;background:var(--fondo);color:var(--tinta);font:16px/1.55 var(--sans);overflow-x:clip}
 img{display:block;max-width:100%}
 button,input,select,textarea{font:inherit;color:inherit}
@@ -56,8 +56,8 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0}
 .ayuda{font-size:13px;color:var(--suave)}
 
 /* Paneles / modales */
-.capa{position:fixed;inset:0;background:#1d1f1666;z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
-.capa.abierta{opacity:1;pointer-events:auto}
+.capa{position:fixed;inset:0;background:#1d1f1666;z-index:50;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.capa.abierta{opacity:1;pointer-events:auto;visibility:visible;transition:opacity .2s}
 .hoja{background:var(--fondo);width:100%;max-width:640px;max-height:94dvh;overflow:auto;border-radius:22px 22px 0 0;transform:translateY(30px);transition:transform .25s;padding-bottom:env(safe-area-inset-bottom)}
 .capa.abierta .hoja{transform:none}
 .hoja-cab{position:sticky;top:0;z-index:2;background:var(--fondo);display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 20px;border-bottom:1px solid var(--linea)}

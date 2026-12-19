@@ -145,7 +145,7 @@
     vigilarInactividad();
     Datos.correo().then((m) => { $("ajCorreo").value = m && !m.endsWith("@" + ((window.CONFIG || {}).DOMINIO_USUARIO || "")) ? m : ""; $("ajCorreo").dataset.actual = m || ""; }).catch(() => {});
     await cargar();
-    aj = await Datos.ajustes();
+    aj = await Datos.ajustes(); aj.portadas = Util.portadas(aj);
     $("ajWsp").value = aj.whatsapp || ""; $("ajIg").value = aj.instagram || ""; $("ajEnvio").value = aj.texto_envio || ""; $("ajDir").value = aj.direccion || ""; $("ajAlias").value = aj.alias_pago || ""; $("ajTitular").value = aj.titular_pago || ""; $("ajAuto").checked = aj.orden_automatico !== false;
     pintarPortadas();
     $("ajMensaje").value = aj.mensaje_pedido && aj.mensaje_pedido.trim() ? aj.mensaje_pedido : MENSAJE_PREDETERMINADO;
@@ -319,19 +319,46 @@
     if (ed) pintarFotos();
   });
 
-  /* perfil del producto para el test del catálogo (etiquetas definidas en config.js → TEST) */
+  /* perfil del producto para el test del catálogo: desplegable agrupado (etiquetas en config.js → TEST) */
+  const ETIQ = ((window.CONFIG || {}).TEST || {}).etiquetas || [];
+  let perfilSel = new Set();
   function pintarPerfil() {
-    const etiquetas = ((window.CONFIG || {}).TEST || {}).etiquetas || [];
-    $("edPerfilCaja").hidden = !etiquetas.length;
-    const marcadas = new Set(ed.perfil || []);
-    $("edPerfil").replaceChildren(...etiquetas.map((t) => el("label", {}, el("input", { type: "checkbox", value: t.id, checked: marcadas.has(t.id) }), el("span", { text: t.nombre }))));
+    $("edPerfilCaja").hidden = !ETIQ.length;
+    perfilSel = new Set((ed.perfil || []).filter((id) => ETIQ.some((t) => t.id === id)));
+    cerrarPerfil(); armarPanelPerfil(); resumenPerfil();
   }
+  function armarPanelPerfil() {
+    const grupos = [...new Set(ETIQ.map((t) => t.grupo || "Características"))];
+    $("edPerfilPanel").replaceChildren(
+      ...grupos.map((g) => el("div", { class: "desp-grupo", role: "group", "aria-label": g }, el("b", { text: g }),
+        ...ETIQ.filter((t) => (t.grupo || "Características") === g).map((t) => {
+          const chk = el("input", { type: "checkbox", value: t.id }); chk.checked = perfilSel.has(t.id);
+          chk.addEventListener("change", () => { chk.checked ? perfilSel.add(t.id) : perfilSel.delete(t.id); resumenPerfil(); });
+          return el("label", { class: "desp-op" }, chk, el("i"), el("span", {}, el("b", { text: t.nombre }), t.razon ? el("small", { text: t.razon }) : null));
+        }))),
+      el("div", { class: "desp-pie" },
+        el("button", { type: "button", class: "enlace", text: "Limpiar", onclick: () => { perfilSel.clear(); armarPanelPerfil(); resumenPerfil(); } }),
+        el("button", { type: "button", class: "btn salvia", text: "Listo", onclick: () => { cerrarPerfil(); $("edPerfilBtn").focus(); } })));
+  }
+  function resumenPerfil() {
+    const elegidas = ETIQ.filter((t) => perfilSel.has(t.id));
+    const r = $("edPerfilResumen");
+    r.textContent = elegidas.length ? `${elegidas.length} ${elegidas.length === 1 ? "característica elegida" : "características elegidas"}` : "Elegí cómo es este producto";
+    r.classList.toggle("vacio", !elegidas.length);
+    $("edPerfilChips").replaceChildren(...elegidas.map((t) => el("button", { type: "button", "aria-label": `Quitar ${t.nombre}`, onclick: () => {
+      perfilSel.delete(t.id); armarPanelPerfil(); resumenPerfil(); } }, t.nombre, el("span", { text: "×", "aria-hidden": "true" }))));
+  }
+  function abrirPerfil() { $("edPerfilPanel").hidden = false; $("edPerfilBtn").setAttribute("aria-expanded", "true"); $("edPerfilPanel").querySelector("input")?.focus({ preventScroll: true }); }
+  function cerrarPerfil() { $("edPerfilPanel").hidden = true; $("edPerfilBtn").setAttribute("aria-expanded", "false"); }
+  $("edPerfilBtn").addEventListener("click", () => ($("edPerfilPanel").hidden ? abrirPerfil() : cerrarPerfil()));
+  document.addEventListener("click", (e) => { if (!$("edPerfilPanel").hidden && !$("edPerfil").contains(e.target)) cerrarPerfil(); });
+  $("edPerfil").addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("edPerfilPanel").hidden) { e.stopPropagation(); cerrarPerfil(); $("edPerfilBtn").focus(); } });
   function leerForm() {
     return { ...ed, titulo: $("edNombre").value.trim(), categoria: $("edCat").value.trim(), descripcion: $("edDesc").value.trim(),
       precio: Number($("edPrecio").value) || 0, descuento_tipo: $("edTipo").value,
       descuento_valor: $("edTipo").value === "ninguno" ? 0 : Number($("edValor").value) || 0,
       activo: $("edActivo").checked, destacado: $("edDestacado").checked, estrella: $("edEstrella").checked, oferta: $("edOferta").checked, agotado: $("edAgotado").checked, orden: Number($("edOrden").value) || 0,
-      perfil: [...document.querySelectorAll("#edPerfil input:checked")].map((i) => i.value) };
+      perfil: ETIQ.filter((t) => perfilSel.has(t.id)).map((t) => t.id) };
   }
   function vistaPrecio() {
     const t = $("edTipo").value;
@@ -409,33 +436,47 @@
 
   /* ---------- ajustes ---------- */
   let aj = {}, portadasViejas = [], subiendoA = null;
+  // aj.portadas: [{movil, escritorio}] hasta Util.MAX_PORTADAS. subiendoA = { i, tipo }
   function pintarPortadas() {
-    for (const [tipo, id] of [["movil", "vistaMovil"], ["escritorio", "vistaEsc"]]) {
-      const u = aj["portada_" + tipo];
-      const v = $(id);
-      v.style.backgroundImage = u ? `url("${String(u).replace(/["\\]/g, "")}")` : "";
-      v.classList.toggle("llena", !!u);
-      v.textContent = u ? "" : "Sin imagen";
-      document.querySelector(`[data-quitar="${tipo}"]`).disabled = !u;
-    }
+    const lista = aj.portadas || (aj.portadas = []);
+    const max = Util.MAX_PORTADAS || 5;
+    $("listaPortadas").replaceChildren(...lista.map((x, i) => {
+      const slot = (tipo, titulo, medida, clase) => {
+        const u = x[tipo];
+        const v = el("div", { class: "vista " + clase + (u ? " llena" : ""), text: u ? "" : "Sin imagen" });
+        if (u) v.style.backgroundImage = `url("${String(u).replace(/["\\]/g, "")}")`;
+        return el("div", { class: "slot" }, el("b", { text: titulo }), el("span", { class: "ayuda", text: medida }), v,
+          el("div", { class: "dos" },
+            el("button", { type: "button", class: "btn claro", text: u ? "Cambiar" : "Elegir imagen", onclick: () => { subiendoA = { i, tipo }; $("ajArchivo").click(); } }),
+            el("button", { type: "button", class: "btn claro", text: "Quitar", disabled: u ? null : "", onclick: () => { viejaDe(x[tipo]); x[tipo] = ""; pintarPortadas(); avisar("Tocá “Guardar ajustes” para confirmar."); } })));
+      };
+      const mover = (d) => { const j = i + d; [lista[i], lista[j]] = [lista[j], lista[i]]; pintarPortadas(); avisar("Tocá “Guardar ajustes” para confirmar el orden."); };
+      return el("div", { class: "portada-item" },
+        el("div", { class: "portada-cab" }, el("b", { text: `Portada ${i + 1}${i === 0 ? " · la primera que se ve" : ""}` }),
+          el("div", { class: "acc" },
+            el("button", { type: "button", "aria-label": "Subir", title: "Subir", text: "↑", disabled: i === 0 ? "" : null, onclick: () => mover(-1) }),
+            el("button", { type: "button", "aria-label": "Bajar", title: "Bajar", text: "↓", disabled: i === lista.length - 1 ? "" : null, onclick: () => mover(1) }),
+            el("button", { type: "button", class: "borrar", "aria-label": "Eliminar portada", title: "Eliminar portada", text: "✕", onclick: () => {
+              if (!confirm(`¿Eliminar la portada ${i + 1}?`)) return;
+              viejaDe(x.movil); viejaDe(x.escritorio); lista.splice(i, 1); pintarPortadas(); avisar("Tocá “Guardar ajustes” para confirmar."); } }))),
+        el("div", { class: "portada-slots" }, slot("movil", "Celular", "1080 × 810 px (4:3)", "movil"), slot("escritorio", "Computadora (opcional)", "1920 × 640 px (3:1)", "esc")));
+    }));
+    if (!lista.length) $("listaPortadas").append(el("p", { class: "ayuda", text: "Sin portadas: el catálogo arranca directo con los productos." }));
+    $("btnAgregarPortada").disabled = lista.length >= max;
+    $("btnAgregarPortada").textContent = lista.length >= max ? `Máximo ${max} portadas` : "+ Agregar portada";
   }
-  document.querySelectorAll("[data-subir]").forEach((b) => b.addEventListener("click", () => { subiendoA = b.dataset.subir; $("ajArchivo").click(); }));
-  document.querySelectorAll("[data-quitar]").forEach((b) => b.addEventListener("click", () => {
-    const k = "portada_" + b.dataset.quitar;
-    if (aj[k] && !String(aj[k]).startsWith("data:")) portadasViejas.push(aj[k]);
-    aj[k] = ""; pintarPortadas(); avisar("Tocá “Guardar ajustes” para confirmar.");
-  }));
+  const viejaDe = (u) => { if (u && !String(u).startsWith("data:") && !String(u).startsWith("img/")) portadasViejas.push(u); };
+  $("btnAgregarPortada").onclick = () => { (aj.portadas || (aj.portadas = [])).push({ movil: "", escritorio: "" }); pintarPortadas(); subiendoA = { i: aj.portadas.length - 1, tipo: "movil" }; $("ajArchivo").click(); };
   $("ajArchivo").addEventListener("change", async (e) => {
     const f = e.target.files[0]; e.target.value = "";
-    if (!f || !subiendoA) return;
-    const medida = Datos.PORTADA[subiendoA];
+    if (!f || !subiendoA || !aj.portadas || !aj.portadas[subiendoA.i]) return;
+    const { i, tipo } = subiendoA;
+    const medida = Datos.PORTADA[tipo];
     $("ajEstadoPortada").textContent = "Subiendo imagen…";
     try {
       const dim = await new Promise((ok) => { const i = new Image(); i.onload = () => { ok([i.naturalWidth, i.naturalHeight]); URL.revokeObjectURL(i.src); }; i.onerror = () => ok([0, 0]); i.src = URL.createObjectURL(f); });
-      const u = await Datos.subirFoto(f, subiendoA === "escritorio" ? 2000 : 1400);
-      const k = "portada_" + subiendoA;
-      if (aj[k] && !String(aj[k]).startsWith("data:")) portadasViejas.push(aj[k]);
-      aj[k] = u; pintarPortadas();
+      const u = await Datos.subirFoto(f, tipo === "escritorio" ? 2000 : 1400);
+      viejaDe(aj.portadas[i][tipo]); aj.portadas[i][tipo] = u; pintarPortadas();
       const prop = dim[1] ? dim[0] / dim[1] : 0, ideal = medida.ancho / medida.alto;
       $("ajEstadoPortada").textContent = prop && Math.abs(prop - ideal) / ideal > 0.08
         ? `Tu imagen mide ${dim[0]} × ${dim[1]} px. Se va a recortar para entrar en ${medida.ancho} × ${medida.alto} px. Tocá “Guardar ajustes”.`
@@ -459,7 +500,9 @@
             subtitulo: $("ajTestSub").value.trim(), boton: $("ajTestBoton").value.trim() || "Empezar el test", nota: $("ajTestNota").value.trim() },
           ofertas: { activo: $("ajOfActivo").checked, etiqueta: $("ajOfEtiqueta").value.trim(), titulo: $("ajOfTitulo").value.trim() || "Ofertas", subtitulo: $("ajOfSub").value.trim() } } };
       if (!/\{productos\}/.test(aj.mensaje_pedido || "{productos}")) { avisar("El mensaje tiene que incluir {productos}."); $("btnGuardarAj").disabled = false; return; }
-      await Datos.guardarAjustes(aj);
+      aj.portadas = (aj.portadas || []).filter((x) => x.movil || x.escritorio);
+      aj.portada_movil = aj.portadas[0]?.movil || ""; aj.portada_escritorio = aj.portadas[0]?.escritorio || "";
+      await Datos.guardarAjustes(aj); pintarPortadas();
       for (const u of portadasViejas) { try { await Datos.borrarFoto(u); } catch {} }
       portadasViejas = []; $("ajWsp").value = w; $("ajEstadoPortada").textContent = "";
       avisar("Ajustes guardados ✓");

@@ -17,10 +17,16 @@
   /* ---------- pestañas extra ---------- */
   const tabs = document.querySelector(".pestanas");
   const extra = [];
+  const ICONOS = {
+    Est: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    Rev: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.3M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/>'
+  };
   function nuevaPestana(id, texto, pintar) {
-    const b = el("button", { class: "pestana", role: "tab", id: "tab" + id, "aria-selected": "false", text: texto });
+    const b = el("button", { class: "pestana", role: "tab", id: "tab" + id, "aria-selected": "false" });
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
+    svg.innerHTML = ICONOS[id] || ""; b.append(svg, el("span", { text: texto }));
     const sec = el("section", { id: "panel" + id, hidden: "" });
-    tabs.append(b); $("panelAj").after(sec);
+    tabs.insertBefore(b, $("tabAj")); $("panelAj").after(sec);
     extra.push({ b, sec });
     b.addEventListener("click", () => {
       ["tabProd", "tabAj"].forEach((t) => $(t).setAttribute("aria-selected", "false"));
@@ -125,11 +131,67 @@
       for (const x of u.precios) { const p = A().productos().find((y) => y.id === x.id); if (p) await Datos.guardarProducto({ ...p, precio: x.precio }); }
       P.guardar(P.K.undo, null); await A().cargar(); cerrar("capaSubir"); A().avisar("Volvieron los precios anteriores ✓");
     };
-    cuerpo.replaceChildren(
+    /* --- modo "Un producto": buscar, elegir y cargar el precio a mano --- */
+    const busca = el("input", { type: "search", placeholder: "Buscar producto por nombre…", "aria-label": "Buscar producto", autocomplete: "off" });
+    const resultados = el("div", { class: "uno-res", role: "listbox", "aria-label": "Productos encontrados" });
+    const elegido = el("div", { class: "uno-elegido", hidden: "" });
+    let prodUno = null;
+    const modoUno = el("select", {}, el("option", { value: "nuevo", text: "Nuevo precio" }), el("option", { value: "pct", text: "Aumento %" }), el("option", { value: "monto", text: "Aumento $" }));
+    const valorUno = el("input", { type: "number", inputmode: "decimal", min: "0", step: "1", placeholder: "0" });
+    const vistaUno = el("div", { class: "uno-vista" });
+    const btnUno = el("button", { type: "button", class: "btn salvia ancho", text: "Guardar precio", disabled: "" });
+    const nuevoUno = () => {
+      if (!prodUno) return NaN; const v = Number(valorUno.value), a = Number(prodUno.precio) || 0;
+      if (!(v > 0)) return NaN;
+      return Math.max(0, Math.round(modoUno.value === "nuevo" ? v : modoUno.value === "pct" ? a * (1 + v / 100) : a + v));
+    };
+    const pintarUno = () => {
+      const n = nuevoUno(), a = prodUno ? Number(prodUno.precio) || 0 : 0;
+      vistaUno.replaceChildren(...(prodUno && n >= 0 ? [el("span", { text: a ? plata(a) : "Sin precio" }), el("i", { text: "→", "aria-hidden": "true" }), el("b", { text: plata(n) }),
+        a ? el("small", { text: `${n >= a ? "+" : "−"}${Math.abs(Math.round(((n - a) / a) * 100))}%` }) : null] : [el("span", { class: "ayuda", text: "Cargá el valor para ver cómo queda." })]));
+      btnUno.disabled = !(prodUno && n >= 0 && n !== a);
+    };
+    const elegir = (p) => {
+      prodUno = p; busca.value = ""; resultados.replaceChildren();
+      elegido.hidden = false;
+      elegido.replaceChildren(
+        el("img", { src: (p.imagenes || [])[0] || "img/logo.jpg", alt: "" }),
+        el("div", {}, el("b", { text: p.titulo }), el("span", { text: sinPrecio(p) ? "Sin precio cargado" : `Precio actual: ${plata(p.precio)}${tieneDescuento(p) ? ` · con descuento ${plata(precioFinal(p))}` : ""}` })),
+        el("button", { type: "button", class: "enlace", text: "Cambiar", onclick: () => { prodUno = null; elegido.hidden = true; pintarUno(); busca.focus(); } }));
+      modoUno.value = "nuevo"; valorUno.value = sinPrecio(p) ? "" : String(p.precio); pintarUno(); valorUno.focus(); valorUno.select();
+    };
+    busca.addEventListener("input", () => {
+      const q = norm(busca.value);
+      if (!q) { resultados.replaceChildren(); return; }
+      const hits = prods.filter((p) => norm(p.titulo + " " + (p.categoria || "")).includes(q)).slice(0, 8);
+      resultados.replaceChildren(...(hits.length ? hits.map((p) => el("button", { type: "button", class: "uno-hit", role: "option", onclick: () => elegir(p) },
+        el("img", { src: (p.imagenes || [])[0] || "img/logo.jpg", alt: "" }), el("span", { text: p.titulo }), el("b", { text: sinPrecio(p) ? "—" : plata(p.precio) })))
+        : [el("p", { class: "ayuda", text: "No hay productos con ese nombre." })]));
+    });
+    busca.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); resultados.querySelector(".uno-hit")?.click(); } });
+    modoUno.addEventListener("change", () => { valorUno.value = modoUno.value === "nuevo" && prodUno && !sinPrecio(prodUno) ? String(prodUno.precio) : ""; pintarUno(); valorUno.focus(); });
+    valorUno.addEventListener("input", pintarUno);
+    btnUno.onclick = async () => {
+      const n = nuevoUno(); if (!prodUno || !(n >= 0)) return;
+      btnUno.disabled = true; btnUno.textContent = "Guardando…";
+      P.guardar(P.K.undo, { texto: `${prodUno.titulo}: ${plata(Number(prodUno.precio) || 0)} → ${plata(n)}`, precios: [{ id: prodUno.id, precio: Number(prodUno.precio) || 0 }] });
+      await Datos.guardarProducto({ ...prodUno, precio: n });
+      await A().cargar(); cerrar("capaSubir"); A().avisar(`Nuevo precio de “${prodUno.titulo}”: ${plata(n)} ✓`);
+    };
+    const panelUno = el("div", { class: "uno" },
+      el("label", { class: "campo" }, el("span", { text: "Producto" }), busca), resultados, elegido,
+      el("div", { class: "dos" }, el("label", { class: "campo" }, el("span", { text: "Cómo cambiar el precio" }), modoUno), el("label", { class: "campo" }, el("span", { text: "Valor" }), valorUno)),
+      vistaUno, btnUno);
+    const panelVarios = el("div", {},
       el("div", { class: "dos" }, el("label", { class: "campo" }, el("span", { text: "Tipo de aumento" }), tipo), el("label", { class: "campo" }, el("span", { text: "Valor" }), valor)),
       el("div", { class: "dos" }, el("label", { class: "campo" }, el("span", { text: "Aplicar a" }), alcance), el("label", { class: "campo" }, el("span", { text: "Redondear" }), redondeo)),
-      vista, btn, deshacer);
-    pintar();
+      vista, btn);
+    const segVarios = el("button", { type: "button", role: "tab", "aria-selected": "true", text: "Varios productos" });
+    const segUno = el("button", { type: "button", role: "tab", "aria-selected": "false", text: "Un producto" });
+    const modo = (uno) => { segUno.setAttribute("aria-selected", String(uno)); segVarios.setAttribute("aria-selected", String(!uno)); panelUno.hidden = !uno; panelVarios.hidden = uno; if (uno) setTimeout(() => (prodUno ? valorUno : busca).focus(), 30); };
+    segVarios.onclick = () => modo(false); segUno.onclick = () => modo(true);
+    cuerpo.replaceChildren(el("div", { class: "seg", role: "tablist", "aria-label": "Qué precios cambiar" }, segVarios, segUno), panelVarios, panelUno, ...[deshacer].filter(Boolean));
+    modo(false); pintar(); pintarUno();
   }
 
   /* ---------- lista de precios en PDF ---------- */
@@ -284,16 +346,98 @@
   /* =========================================================
      AJUSTES PRO: Mercado Pago y dominio propio
      ========================================================= */
-  const mp = P.mp();
-  const chk = el("input", { type: "checkbox" }); chk.checked = mp.activo;
-  chk.onchange = () => { P.guardarMp({ ...P.mp(), activo: chk.checked }); A().avisar(chk.checked ? "Pago con Mercado Pago activado en el carrito ✓" : "Pago con Mercado Pago desactivado"); };
-  $("panelAj").prepend(el("div", { class: "pro-cards" },
-    el("div", { class: "pro-card" }, el("div", { class: "pro-card-cab" }, el("b", { text: "Cobro con Mercado Pago" }), el("span", { class: "pro-ok", text: "Conectado" })),
-      el("p", { class: "ayuda", text: "Cuenta: Rosales Martín (demo). Tus clientes pagan con tarjeta, dinero en cuenta o transferencia, y la plata se acredita en tu cuenta de Mercado Pago." }),
-      el("label", { class: "interruptor" }, el("span", { text: "Ofrecer “Pagar con Mercado Pago” en el carrito" }), chk)),
-    el("div", { class: "pro-card" }, el("div", { class: "pro-card-cab" }, el("b", { text: "Dominio propio" }), el("span", { class: "pro-ok", text: "Conectado" })),
-      el("p", { class: "pro-dominio", text: "www.entreyerbas.com.ar" }),
-      el("p", { class: "ayuda", text: "Certificado de seguridad (https) activo. El dominio está a nombre del comercio en NIC Argentina y se renueva cada año." }))));
+  const LINK_MP = "https://www.mercadopago.com.ar/herramientas-para-vender/link-de-pago";
+  const pasos = (...items) => el("ol", { class: "pro-pasos" }, ...items.map((t) => el("li", {}, el("span", {}, ...(Array.isArray(t) ? t : [t])))));
+  const linkExt = (href, texto) => el("a", { class: "btn claro", href, target: "_blank", rel: "noopener noreferrer", text: texto });
+  const validoLinkMp = (u) => /^https:\/\/(mpago\.la|mpago\.li|link\.mercadopago\.com\.ar|(www\.)?mercadopago\.com\.ar)\/\S+$/i.test(u.trim());
+
+  /* ---------- Mercado Pago ---------- */
+  function tarjetaMp() {
+    const mp = P.mp();
+    const estado = mp.checkout ? "Checkout conectado" : mp.link ? "Tu link cargado" : "Sin conectar";
+    const chk = el("input", { type: "checkbox" }); chk.checked = mp.activo !== false;
+    chk.onchange = () => { P.guardarMp({ ...P.mp(), activo: chk.checked }); A().avisar(chk.checked ? "“Pagar con Mercado Pago” visible en el carrito ✓" : "“Pagar con Mercado Pago” oculto en el carrito"); };
+    const campo = el("input", { type: "url", inputmode: "url", placeholder: "https://mpago.la/tunegocio", value: mp.link || "", "aria-label": "Tu link de Mercado Pago" });
+    const guardarLink = el("button", { type: "button", class: "btn salvia", text: "Guardar link" });
+    guardarLink.onclick = () => {
+      const v = campo.value.trim();
+      if (v && !validoLinkMp(v)) { A().avisar("Pegá el link tal cual te lo da Mercado Pago (empieza con https://mpago.la/ o https://link.mercadopago.com.ar/)."); campo.focus(); return; }
+      P.guardarMp({ ...P.mp(), link: v }); A().avisar(v ? "Link de Mercado Pago guardado ✓" : "Link de Mercado Pago quitado"); repintarCards();
+    };
+    const conectar = el("button", { type: "button", class: "btn mp-btn", text: mp.checkout ? "Desconectar" : "Conectar con Mercado Pago" });
+    conectar.onclick = () => {
+      if (P.mp().checkout) { P.guardarMp({ ...P.mp(), checkout: null }); A().avisar("Checkout desconectado"); return repintarCards(); }
+      P.guardarMp({ ...P.mp(), checkout: { cuenta: "Rosales Martín", fecha: new Date().toISOString() } });
+      A().avisar("Simulación: cuenta conectada ✓"); repintarCards();
+    };
+    return el("div", { class: "pro-card" },
+      el("div", { class: "pro-card-cab" }, el("b", { text: "Cobro con Mercado Pago" }), el("span", { class: mp.checkout || mp.link ? "pro-ok" : "pro-pend", text: estado })),
+      el("p", { class: "ayuda", text: "Hay dos formas de conectarlo. Podés empezar con la primera hoy mismo y pasar a la segunda cuando quieras." }),
+      el("details", { class: "pro-op", open: mp.checkout ? null : "" },
+        el("summary", {}, el("b", { text: "1. Tu link de Mercado Pago" }), el("span", { class: "pro-tag", text: "Sin programar" })),
+        el("p", { class: "ayuda", text: "Es el link único de tu negocio: el cliente lo abre, escribe el monto y paga con tarjeta, dinero en cuenta o transferencia. En el carrito le mostramos el total para que lo copie." }),
+        pasos("Abrí Mercado Pago (app o web) con la cuenta del negocio.", ["Entrá a ", el("b", { text: "Link de pago" }), " y elegí ", el("b", { text: "“Tu link”" }), "."],
+          "Poné el nombre del negocio y copiá el link que te da.", "Pegalo acá abajo y tocá “Guardar link”."),
+        el("div", { class: "pro-fila" }, linkExt(LINK_MP, "Abrir Link de pago ↗")),
+        el("label", { class: "campo" }, el("span", { text: "Tu link" }), campo),
+        guardarLink,
+        el("p", { class: "ayuda pro-nota", text: "Ojo: como el cliente escribe el monto, revisá que coincida con el total del pedido en el comprobante." })),
+      el("details", { class: "pro-op", open: mp.checkout ? "" : null },
+        el("summary", {}, el("b", { text: "2. Checkout automático" }), el("span", { class: "pro-tag", text: "Lo activa Salto Digital" })),
+        el("p", { class: "ayuda", text: "El cliente paga el total exacto sin escribir nada, y el pedido llega marcado como pagado. Tocás “Conectar”, se abre la página oficial de Mercado Pago, iniciás sesión y autorizás: tu contraseña nunca pasa por el catálogo." }),
+        mp.checkout ? el("p", { class: "pro-conectado", text: `Conectado con la cuenta de ${mp.checkout.cuenta}` }) : null,
+        conectar,
+        el("p", { class: "ayuda pro-nota", text: P.demo ? "En la demo es una simulación. En el catálogo real necesita el servidor que configura Salto Digital; Mercado Pago cobra su comisión por cada venta." : "Necesita el servidor que configura Salto Digital. Mercado Pago cobra su comisión por cada venta." })),
+      el("label", { class: "interruptor" }, el("span", { text: "Mostrar “Pagar con Mercado Pago” en el carrito" }), chk));
+  }
+
+  /* ---------- dominio propio ---------- */
+  const K_DOM = "ey_demo_dominio_v1";
+  function tarjetaDominio() {
+    const guardado = P.leer(K_DOM, null);
+    const nombre = el("input", { type: "text", inputmode: "url", autocomplete: "off", placeholder: "entreyerbas", value: guardado ? guardado.nombre : "", "aria-label": "Nombre del dominio" });
+    const ext = el("select", { "aria-label": "Terminación" }, ...[".com.ar", ".ar", ".com"].map((x) => el("option", { value: x, text: x })));
+    if (guardado) ext.value = guardado.ext;
+    const limpio = () => nombre.value.toLowerCase().trim().replace(/^https?:\/\//, "").replace(/^www\./, "").replace(/\.(com\.ar|ar|com)$/, "").replace(/[^a-z0-9-]/g, "");
+    const pasosBox = el("div", { class: "dom-pasos" });
+    const pintarPasos = () => {
+      const n = limpio(), d = n ? n + ext.value : "tudominio" + ext.value, ar = ext.value !== ".com";
+      pasosBox.replaceChildren(
+        el("p", { class: "dom-nombre", text: "www." + d }),
+        pasos(
+          ar ? ["Registralo en ", el("b", { text: "NIC Argentina" }), " con la Clave Fiscal del dueño del negocio, así queda a su nombre. Cuesta un arancel por año."]
+             : ["Registralo en ", el("b", { text: "Hostinger" }), " (u otro registrador) a nombre del negocio."],
+          ["Avisale a ", el("b", { text: "Salto Digital" }), ": lo agregamos al hosting y te pasamos los 2 servidores de nombre (nameservers)."],
+          ar ? ["En nic.ar: buscá ", el("b", { text: d }), " → ", el("b", { text: "Delegar" }), " → ", el("b", { text: "Añadir una nueva delegación" }), " → pegá los 2 servidores → ", el("b", { text: "Ejecutar cambios" }), "."]
+             : ["En el panel del dominio, cambiá los nameservers por los 2 que te pasamos."],
+          "Esperá hasta 24 horas. El candado (https) se activa solo y listo: tu catálogo se ve en tu dominio."));
+    };
+    const buscar = el("button", { type: "button", class: "btn salvia", text: "Ver si está disponible" });
+    buscar.onclick = async () => {
+      const n = limpio(); if (!n) { A().avisar("Escribí el nombre que querés (por ejemplo: entreyerbas)."); nombre.focus(); return; }
+      nombre.value = n; P.guardar(K_DOM, { nombre: n, ext: ext.value }); pintarPasos();
+      const d = n + ext.value;
+      try { await navigator.clipboard.writeText(d); } catch {}
+      window.open(ext.value === ".com" ? "https://www.hostinger.com/ar/dominios" : "https://nic.ar/", "_blank", "noopener");
+      A().avisar(`Copiamos “${d}”: pegalo en el buscador que se abrió.`);
+    };
+    [nombre, ext].forEach((x) => x.addEventListener("input", pintarPasos));
+    nombre.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); buscar.click(); } });
+    pintarPasos();
+    return el("div", { class: "pro-card" },
+      el("div", { class: "pro-card-cab" }, el("b", { text: "Dominio propio" }), el("span", { class: "pro-pend", text: guardado ? "En proceso" : "Sin dominio" })),
+      el("p", { class: "ayuda", text: `Hoy tu catálogo está en ${location.host || "tu dirección de Salto Digital"}. Con un dominio propio se ve en tu propia dirección. No hace falta programar: se conecta configurando el dominio.` }),
+      el("div", { class: "dom-busca" }, nombre, ext),
+      buscar,
+      el("p", { class: "ayuda pro-nota", text: "Se abre el buscador oficial (NIC Argentina para .ar y .com.ar, Hostinger para .com) con el nombre copiado para pegar." }),
+      el("b", { class: "mini-t", text: "Pasos para conectarlo" }),
+      pasosBox);
+  }
+
+  const cards = el("div", { class: "pro-cards" });
+  function repintarCards() { cards.replaceChildren(tarjetaMp(), tarjetaDominio()); }
+  repintarCards();
+  $("panelAj").prepend(cards);
 
   /* =========================================================
      MAX: revendedores

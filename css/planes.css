@@ -111,7 +111,6 @@
 .rev-acc.col{flex-direction:column}
 .rev-acc select{min-height:40px;border:1.5px solid var(--linea);border-radius:10px;padding:0 10px;font:inherit;font-size:14px;background:#fff}
 .rev-acc .btn{min-height:40px;font-size:14px;padding:0 16px}
-.pestanas{flex-wrap:wrap}
 #capaMp .btn{justify-content:center;text-align:center}
 .ver-unidades{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--oliva);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
 .pd-cab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
@@ -126,3 +125,46 @@
 .pd-item strong{font-size:15px}
 .pd-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--tinta);color:#fff}
 .pd-total b{font-size:18px}
+
+/* aumento de precios: selector "Varios productos / Un producto" y buscador */
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 16px;background:var(--crema);border:1px solid var(--linea);border-radius:14px}
+.seg button{min-height:42px;border:0;border-radius:11px;background:transparent;font:inherit;font-weight:600;font-size:14.5px;color:var(--suave);cursor:pointer}
+.seg button[aria-selected=true]{background:#fff;color:var(--tinta);box-shadow:0 2px 8px #2c2f231a}
+.uno-res{display:grid;gap:4px;margin:-4px 0 12px}
+.uno-hit{display:grid;grid-template-columns:40px 1fr auto;align-items:center;gap:10px;padding:6px 10px 6px 6px;border:1px solid var(--linea);border-radius:12px;background:#fff;font:inherit;font-size:14.5px;text-align:left;cursor:pointer;color:var(--tinta)}
+.uno-hit:hover,.uno-hit:focus-visible{border-color:var(--salvia);background:var(--crema)}
+.uno-hit img{width:40px;height:40px;border-radius:9px;object-fit:cover;background:var(--crema)}
+.uno-elegido{display:grid;grid-template-columns:56px 1fr auto;gap:12px;align-items:center;padding:10px;margin:0 0 14px;border:1.5px solid var(--oliva);border-radius:16px;background:#fff}
+.uno-elegido[hidden]{display:none}
+.uno-elegido img{width:56px;height:56px;border-radius:12px;object-fit:cover;background:var(--crema)}
+.uno-elegido b{display:block;font-size:15.5px}
+.uno-elegido span{font-size:13.5px;color:var(--suave)}
+.uno-elegido .enlace{margin:0}
+.uno-vista{display:flex;align-items:baseline;justify-content:center;gap:10px;flex-wrap:wrap;padding:14px;margin:4px 0 14px;border-radius:14px;background:var(--crema);font-size:16px}
+.uno-vista b{font-size:22px}
+.uno-vista i{font-style:normal;color:var(--suave)}
+.uno-vista small{font-weight:700;color:var(--oliva)}
+
+/* tarjetas Mercado Pago y dominio */
+.pro-pend{font-size:12px;font-weight:700;color:#8a5a00;background:#fdf3dc;padding:4px 10px;border-radius:999px}
+.pro-op{border:1px solid var(--linea);border-radius:14px;margin:10px 0;padding:0 14px;background:var(--fondo)}
+.pro-op[open]{padding-bottom:14px}
+.pro-op summary{display:flex;align-items:center;gap:10px;min-height:52px;padding:8px 0;cursor:pointer;list-style:none}
+.pro-op summary b{flex:1;line-height:1.25}
+.pro-op summary::-webkit-details-marker{display:none}
+.pro-op summary::after{content:"";width:9px;height:9px;border:solid var(--oliva);border-width:0 2px 2px 0;transform:rotate(45deg);margin:-4px 4px 0 0;transition:transform .2s;flex:none}
+.pro-op[open] summary::after{transform:rotate(-135deg);margin-top:4px}
+.pro-tag{font-size:11.5px;font-weight:700;color:var(--oliva);background:var(--crema);border-radius:999px;padding:3px 9px;white-space:nowrap}
+.pro-pasos{margin:10px 0 12px;padding:0;list-style:none;counter-reset:n;display:grid;gap:8px}
+.pro-pasos li{counter-increment:n;display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:14.5px;line-height:1.4}
+.pro-pasos li::before{content:counter(n);width:26px;height:26px;border-radius:50%;background:var(--oliva);color:#fff;font-weight:700;font-size:12.5px;display:grid;place-items:center}
+.pro-fila{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.pro-nota{font-size:13px;margin-top:8px}
+.pro-conectado{font-weight:700;color:#1d7a46;margin:6px 0 10px}
+.mp-btn{background:#009ee3;border-color:#009ee3;color:#fff}
+.dom-busca{display:grid;grid-template-columns:1fr 110px;gap:8px;margin:10px 0}
+.dom-nombre{font-size:18px;font-weight:700;color:var(--oliva);margin:8px 0 0;word-break:break-all}
+.pro-card .mini-t{margin-top:14px}
+.dom-busca input,.dom-busca select{width:100%;min-height:48px;padding:11px 14px;border:1.5px solid var(--linea);border-radius:12px;background:#fff;font:inherit;color:var(--tinta)}
+.dom-busca input:focus,.dom-busca select:focus{border-color:var(--oliva);outline:none}
+.mp-pasos{margin:12px 0 14px;padding-left:20px;display:grid;gap:6px;font-size:14.5px}

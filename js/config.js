@@ -47,18 +47,19 @@ window.CONFIG = {
   TEST: {
     titulo: "¿No sabés cuál elegir?",
     subtitulo: "Encontrá tu yerba ideal en 3 pasos",
+    // grupo: cómo se ordenan en el desplegable "Perfil para el test" del panel
     etiquetas: [
-      { id: "suave", nombre: "Suave", razon: "Es suave y amable desde el primer mate" },
-      { id: "intensa", nombre: "Intensa", razon: "Tiene carácter: amargor intenso y con cuerpo" },
-      { id: "rinde", nombre: "Rinde mucho", razon: "Rinde muchos mates sin lavarse" },
-      { id: "terere", nombre: "Para tereré", razon: "Su molienda gruesa va muy bien con agua fría" },
-      { id: "sin_acidez", nombre: "No da acidez", razon: "No suele dar acidez" },
-      { id: "energia", nombre: "Con cuerpo", razon: "Tiene cuerpo para acompañarte en mateadas largas" },
-      { id: "ahumado", nombre: "Ahumada", razon: "Tiene sabor ahumado a leña (barbacuá)" },
-      { id: "clasica", nombre: "Clásica", razon: "Tiene el sabor tradicional de siempre" },
-      { id: "yuyos", nombre: "Con hierbas", razon: "Suma otros sabores además de la yerba" },
-      { id: "compuesta", nombre: "Compuesta / blend", razon: "Es un blend, ideal si te gustan las compuestas" },
-      { id: "super", nombre: "Para quien viene del súper", razon: "Es un buen primer paso si venís de las yerbas del súper" }
+      { id: "suave", grupo: "Sabor", nombre: "Suave", razon: "Es suave y amable desde el primer mate" },
+      { id: "intensa", grupo: "Sabor", nombre: "Intensa", razon: "Tiene carácter: amargor intenso y con cuerpo" },
+      { id: "rinde", grupo: "Uso y sensación", nombre: "Rinde mucho", razon: "Rinde muchos mates sin lavarse" },
+      { id: "terere", grupo: "Uso y sensación", nombre: "Para tereré", razon: "Su molienda gruesa va muy bien con agua fría" },
+      { id: "sin_acidez", grupo: "Uso y sensación", nombre: "No da acidez", razon: "No suele dar acidez" },
+      { id: "energia", grupo: "Uso y sensación", nombre: "Con cuerpo", razon: "Tiene cuerpo para acompañarte en mateadas largas" },
+      { id: "ahumado", grupo: "Sabor", nombre: "Ahumada", razon: "Tiene sabor ahumado a leña (barbacuá)" },
+      { id: "clasica", grupo: "Sabor", nombre: "Clásica", razon: "Tiene el sabor tradicional de siempre" },
+      { id: "yuyos", grupo: "Tipo de yerba", nombre: "Con hierbas", razon: "Suma otros sabores además de la yerba" },
+      { id: "compuesta", grupo: "Tipo de yerba", nombre: "Compuesta / blend", razon: "Es un blend, ideal si te gustan las compuestas" },
+      { id: "super", grupo: "Tipo de yerba", nombre: "Para quien viene del súper", razon: "Es un buen primer paso si venís de las yerbas del súper" }
     ],
     pasos: [
       { pregunta: "¿Cómo te gusta tomar el mate?", peso: 3, opciones: [

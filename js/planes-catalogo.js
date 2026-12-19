@@ -48,7 +48,8 @@
     const cuerpo = capa("capaMp", "Pagar con Mercado Pago");
     let metodo = "Tarjeta de crédito";
     function pintarPago() {
-      const total = C().total();
+      const total = C().total(), mp = P.mp();
+      if (mp.link && !mp.checkout) return pintarLink(total, mp.link);
       const metodos = ["Tarjeta de crédito", "Tarjeta de débito", "Dinero en cuenta de Mercado Pago", "Transferencia bancaria"];
       cuerpo.replaceChildren(
         el("p", { class: "mp-sim", text: "Simulación para la demo: no se cobra nada." }),
@@ -57,6 +58,18 @@
           ...metodos.map((m) => { const r = el("input", { type: "radio", name: "mpMetodo", value: m }); r.checked = m === metodo; r.onchange = () => { metodo = m; }; return el("label", {}, r, el("span", { text: m })); })),
         el("p", { class: "ayuda", text: "Con el plan Pro, este paso abre el checkout oficial de Mercado Pago con el total del pedido, y la plata se acredita en la cuenta de la tienda." }),
         el("button", { type: "button", class: "btn ancho mp", onclick: aprobado }, "Simular pago aprobado"));
+    }
+    // "Tu link" de Mercado Pago: el cliente copia el total, paga en Mercado Pago y vuelve a mandar el pedido con el comprobante
+    function pintarLink(total, url) {
+      const monto = String(Math.round(total));
+      const copiar = el("button", { type: "button", class: "btn claro ancho", style: "margin-bottom:10px", text: "Copiar monto" });
+      copiar.onclick = async () => { try { await navigator.clipboard.writeText(monto); copiar.textContent = "Monto copiado ✓"; } catch { copiar.textContent = `Monto: ${monto}`; } };
+      cuerpo.replaceChildren(
+        el("div", { class: "mp-total" }, el("span", { text: "Total a pagar" }), el("b", { text: C().plata(total) })),
+        el("ol", { class: "mp-pasos" }, el("li", { text: "Copiá el monto." }), el("li", { text: "Pagá en Mercado Pago (tarjeta, dinero en cuenta o transferencia)." }), el("li", { text: "Volvé y enviá el pedido con el comprobante." })),
+        copiar,
+        el("a", { class: "btn ancho mp", href: url, target: "_blank", rel: "noopener noreferrer", onclick: () => C().emitir("mp_link", { total }) }, "Ir a pagar a Mercado Pago ↗"),
+        el("button", { type: "button", class: "btn wsp ancho", style: "margin-top:10px", onclick: () => { C().cerrar("capaMp"); C().abrir("capaPedido"); setTimeout(() => { const c = document.getElementById("comprobante"); if (c) { c.scrollIntoView({ behavior: "smooth", block: "center" }); c.classList.add("resaltar"); setTimeout(() => c.classList.remove("resaltar"), 1600); } }, 250); C().avisar("Subí el comprobante y enviá el pedido."); } }, "Ya pagué: enviar el pedido"));
     }
     function aprobado() {
       const total = C().total();

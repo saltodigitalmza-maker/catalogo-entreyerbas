@@ -226,7 +226,8 @@
       caja.replaceChildren(
         tx.etiqueta ? el("span", { class: "novedad", text: tx.etiqueta }) : null,
         el("h2", { text: tx.titulo }), tx.subtitulo ? el("p", { class: "sub", text: tx.subtitulo }) : null,
-        ruta(-1),
+        el("ol", { class: "pasos-ini", "aria-label": "Los 3 pasos" }, ...TEST.pasos.map((paso, i) => el("li", {},
+          el("i", { text: String(i + 1) }), el("b", { text: NOMBRES_PASO[i] || `Paso ${i + 1}` }), el("span", { text: paso.pregunta })))),
         el("button", { class: "btn cta", type: "button", text: tx.boton || "Empezar", onclick: () => { test = { paso: 0, resp: [] }; irA(0); emitir("test", { etapa: "inicio" }); } }),
         tx.nota ? el("span", { class: "nota", text: tx.nota }) : null);
       return;
@@ -285,23 +286,34 @@
     const base = marcadas.length ? marcadas : conStock.filter(tieneDescuento);
     return [...base].sort((a, b) => (b.estrella ? 1 : 0) - (a.estrella ? 1 : 0) || (marcadas.length ? (a.orden ?? 0) - (b.orden ?? 0) : porcentaje(b) - porcentaje(a))).slice(0, 5);
   }
+  const FLECHA = (d) => { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); const pa = document.createElementNS("http://www.w3.org/2000/svg", "path"); pa.setAttribute("d", d); svg.append(pa); return svg; };
   function pintarOfertas() {
     const tx = Util.secciones(ajustes).ofertas, lista = listaOfertas(), caja = $("ofertas");
     caja.hidden = tx.activo === false || !lista.length;
     if (caja.hidden) return;
+    const pista = el("div", { class: "of-pista", tabindex: "0", "aria-label": `${tx.titulo}, desplazable` }, ...lista.map((p) => {
+      const c = el("article", { class: "ofc", tabindex: "0", "aria-label": p.titulo },
+        el("div", { class: "ft" }, el("img", { src: fotoDe(p), alt: "", loading: "lazy" }),
+          tieneDescuento(p) ? el("span", { class: "pct", text: `−${porcentaje(p)}%` }) : null,
+          el("button", { class: "mas", type: "button", text: "+", "aria-label": `Agregar ${p.titulo}`, onclick: (e) => { e.stopPropagation(); agregar(p.id); } })),
+        el("div", { class: "nom", text: p.titulo }),
+        el("div", { class: "pr" }, el("b", { text: sinPrecio(p) ? "Consultar" : plata(precioFinal(p)) }), tieneDescuento(p) ? el("s", { text: plata(p.precio) }) : null));
+      c.onclick = () => abrirProducto(p.id); c.onkeydown = (e) => { if (e.key === "Enter" && e.target === c) abrirProducto(p.id); };
+      return c;
+    }));
+    const izq = el("button", { type: "button", "aria-label": "Anteriores" }), der = el("button", { type: "button", "aria-label": "Siguientes" });
+    izq.append(FLECHA("M15 18l-6-6 6-6")); der.append(FLECHA("M9 18l6-6-6-6"));
+    const paso = () => (pista.querySelector(".ofc")?.getBoundingClientRect().width || 160) + 12;
+    izq.onclick = () => pista.scrollBy({ left: -paso(), behavior: "smooth" });
+    der.onclick = () => pista.scrollBy({ left: paso(), behavior: "smooth" });
+    const estado = () => { izq.disabled = pista.scrollLeft < 4; der.disabled = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4; };
+    pista.addEventListener("scroll", estado, { passive: true });
     caja.replaceChildren(
-      el("div", { class: "cab" }, tx.etiqueta ? el("span", { class: "novedad", text: tx.etiqueta }) : null,
-        el("h2", { id: "ofTitulo", text: tx.titulo }), tx.subtitulo ? el("p", { text: tx.subtitulo }) : null),
-      ...lista.map((p) => {
-        const fila = el("div", { class: "of", role: "button", tabindex: "0", "aria-label": `Ver ${p.titulo}` },
-          el("div", { class: "ft" }, el("img", { src: fotoDe(p), alt: "", loading: "lazy" })),
-          el("div", {}, el("div", { class: "nom", text: p.titulo }),
-            el("div", { class: "pr" }, el("b", { text: sinPrecio(p) ? "Consultar" : plata(precioFinal(p)) }), tieneDescuento(p) ? el("s", { text: plata(p.precio) }) : null,
-              tieneDescuento(p) ? el("span", { class: "pct", text: `−${porcentaje(p)}%` }) : null)),
-          el("button", { class: "mas", type: "button", text: "+", "aria-label": `Agregar ${p.titulo}`, onclick: (e) => { e.stopPropagation(); agregar(p.id); } }));
-        fila.onclick = () => abrirProducto(p.id); fila.onkeydown = (e) => { if (e.key === "Enter" && e.target === fila) abrirProducto(p.id); };
-        return fila;
-      }));
+      el("div", { class: "of-cab" },
+        el("div", {}, tx.etiqueta ? el("span", { class: "novedad", text: tx.etiqueta }) : null, el("h2", { id: "ofTitulo", text: tx.titulo }), tx.subtitulo ? el("p", { text: tx.subtitulo }) : null),
+        el("div", { class: "of-flechas" }, izq, der)),
+      pista);
+    requestAnimationFrame(estado);
   }
   function pintarElegir() {
     pintarTest(); pintarOfertas();
@@ -312,6 +324,34 @@
     const p = estrella(); if (p) pintarPromo(p); // precios al día (p. ej. revendedor en el plan Max)
   }
 
+  /* ---------- portadas (se deslizan; hasta 5, cargadas en Ajustes) ---------- */
+  function pintarPortadas() {
+    const lista = Util.portadas(ajustes), pista = $("portadaPista"), caja = $("portada");
+    caja.hidden = !lista.length; if (!lista.length) return;
+    pista.replaceChildren(...lista.map((x, i) => {
+      const pic = el("picture", { class: x.escritorio && x.movil ? "" : x.movil ? "solo-movil" : "", "aria-roledescription": "portada", "aria-label": `${i + 1} de ${lista.length}` });
+      if (x.escritorio && x.movil) pic.append(el("source", { media: "(min-width:760px)", srcset: x.escritorio }));
+      pic.append(el("img", { src: x.movil || x.escritorio, alt: i ? "" : (ajustes.nombre || (window.CONFIG || {}).NOMBRE || "Portada"), loading: i ? "lazy" : "eager", fetchpriority: i ? "low" : "high", draggable: "false" }));
+      return pic;
+    }));
+    const varias = lista.length > 1;
+    ["portadaAnt", "portadaSig"].forEach((id) => { $(id).hidden = !varias; });
+    $("portadaPuntos").hidden = !varias;
+    if (!varias) return;
+    const puntos = lista.map((_, i) => el("button", { type: "button", role: "tab", "aria-label": `Portada ${i + 1}`, "aria-selected": String(i === 0), onclick: () => { ir(i); parar(); } }));
+    $("portadaPuntos").replaceChildren(...puntos);
+    const actual = () => Math.round(pista.scrollLeft / Math.max(1, pista.clientWidth));
+    const ir = (i) => pista.scrollTo({ left: ((i + lista.length) % lista.length) * pista.clientWidth, behavior: "smooth" });
+    pista.addEventListener("scroll", () => { const a = actual(); puntos.forEach((b, i) => b.setAttribute("aria-selected", String(i === a))); }, { passive: true });
+    $("portadaAnt").onclick = () => { ir(actual() - 1); parar(); };
+    $("portadaSig").onclick = () => { ir(actual() + 1); parar(); };
+    // pasa sola cada 5 s hasta que el cliente la toca; no se mueve si prefiere menos movimiento o si la pestaña no se ve
+    let reloj = null;
+    const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const parar = () => { clearInterval(reloj); reloj = null; };
+    if (!quieto) reloj = setInterval(() => { if (!document.hidden && !document.querySelector(".capa.abierta")) ir(actual() + 1); }, 5000);
+    ["pointerdown", "wheel", "keydown", "focusin"].forEach((ev) => caja.addEventListener(ev, parar, { passive: true, once: true }));
+  }
   /* ---------- detalle ---------- */
   function abrirProducto(id, desdeHash) {
     const p = prod(id); if (!p) return;
@@ -424,13 +464,56 @@
       comentario: $("pedNota").value.trim()
     });
     const extra = window.PlanMensaje ? window.PlanMensaje({ total, lineas: ls }) : "";
-    return extra ? `${extra}\n\n${base}` : base;
+    const conComp = comprobante ? `${base}\n\n📎 Te mando el comprobante de pago en el próximo mensaje.` : base;
+    return extra ? `${extra}\n\n${conComp}` : conComp;
   }
   function actualizarEnlace() { $("pedEnviar").href = `https://wa.me/${soloDigitos(ajustes.whatsapp)}?text=${encodeURIComponent(mensaje())}`; }
 
   $("pedForm").addEventListener("input", actualizarEnlace);
   $("pedForm").addEventListener("change", () => { $("campoDir").classList.toggle("oculto", document.querySelector("input[name=entrega]:checked")?.value !== "Envío"); actualizarEnlace(); });
   $("pedForm").addEventListener("submit", (e) => e.preventDefault());
+  /* ---------- comprobante de pago (imagen o PDF) ----------
+     WhatsApp no deja adjuntar archivos desde un link: se abre el chat con el pedido y después
+     el cliente comparte el comprobante (en el celular, con el menú de compartir del teléfono). */
+  var comprobante = null, compUrl = ""; // var: mensaje() lo lee antes de esta línea
+  const MAX_COMP = 10 * 1024 * 1024;
+  const pesoDe = (b) => b < 1024 * 1024 ? `${Math.max(1, Math.round(b / 1024))} KB` : `${(b / 1024 / 1024).toFixed(1).replace(".", ",")} MB`;
+  const esPdf = (f) => f.type === "application/pdf" || /\.pdf$/i.test(f.name);
+  function pintarMini(caja) {
+    caja.style.backgroundImage = comprobante && !esPdf(comprobante) && compUrl ? `url("${compUrl}")` : "";
+    caja.textContent = comprobante && esPdf(comprobante) ? "PDF" : "";
+  }
+  function pintarComprobante() {
+    $("compZona").hidden = !!comprobante; $("compElegido").hidden = !comprobante;
+    if (!comprobante) return;
+    $("compNombre").textContent = comprobante.name; $("compPeso").textContent = pesoDe(comprobante.size);
+    pintarMini($("compMini"));
+  }
+  $("compArchivo").addEventListener("change", (e) => {
+    const f = e.target.files[0]; e.target.value = "";
+    if (!f) return;
+    if (!(f.type.startsWith("image/") || esPdf(f))) { avisar("Subí una imagen (captura) o un PDF."); return; }
+    if (f.size > MAX_COMP) { avisar("El archivo pesa más de 10 MB. Probá con una captura de pantalla."); return; }
+    if (compUrl) URL.revokeObjectURL(compUrl);
+    comprobante = f; compUrl = f.type.startsWith("image/") ? URL.createObjectURL(f) : "";
+    pintarComprobante(); actualizarEnlace(); avisar("Comprobante listo ✓");
+  });
+  $("compQuitar").onclick = () => { if (compUrl) URL.revokeObjectURL(compUrl); comprobante = null; compUrl = ""; pintarComprobante(); actualizarEnlace(); };
+  function pasoComprobante() {
+    if (!comprobante) return;
+    const caja = $("compPasoArchivo");
+    caja.replaceChildren(el("span", { class: "comp-mini" }), el("span", { class: "comp-datos" }, el("b", { text: comprobante.name }), el("small", { text: pesoDe(comprobante.size) })));
+    pintarMini(caja.querySelector(".comp-mini"));
+    const puede = !!(navigator.canShare && navigator.canShare({ files: [comprobante] }));
+    $("compCompartir").hidden = !puede;
+    $("compPasoAyuda").textContent = puede ? "Elegí WhatsApp y después el chat de la tienda."
+      : `En el chat de WhatsApp tocá el clip 📎 y elegí el archivo “${comprobante.name}”.`;
+    cerrar("capaPedido"); abrir("capaComp");
+  }
+  $("compCompartir").onclick = async () => {
+    try { await navigator.share({ files: [comprobante], title: "Comprobante de pago" }); }
+    catch (err) { if (err && err.name !== "AbortError") avisar("No se pudo compartir. Adjuntalo en el chat con el clip 📎."); }
+  };
   $("pedEnviar").addEventListener("click", (e) => {
     if (!$("pedNombre").value.trim()) { e.preventDefault(); $("pedNombre").focus(); avisar("Escribí tu nombre completo para enviar el pedido."); return; }
     if (document.querySelector("input[name=entrega]:checked")?.value === "Envío" && !$("pedDir").value.trim()) { e.preventDefault(); $("pedDir").focus(); avisar("Escribí la dirección para el envío."); return; }
@@ -439,7 +522,8 @@
     actualizarEnlace();
     registrarPedido();
     emitir("pedido", { items: lineas().map((l) => ({ id: l.id, cant: l.cant })), total: lineas().reduce((s, l) => s + precioFinal(l.p) * l.cant, 0), via: "whatsapp" });
-    setTimeout(() => avisar("Se abrió WhatsApp con tu pedido. Tocá enviar para confirmarlo."), 300);
+    if (comprobante) setTimeout(pasoComprobante, 400);
+    else setTimeout(() => avisar("Se abrió WhatsApp con tu pedido. Tocá enviar para confirmarlo."), 300);
   });
   // Suma este pedido al aprendizaje del catálogo (no guarda nombre ni dirección: solo qué productos y cuántos).
   function registrarPedido() {
@@ -507,13 +591,7 @@
       $("direccion").hidden = false; $("linkDir").textContent = ajustes.direccion;
       $("linkDir").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ajustes.direccion);
     }
-    const movil = ajustes.portada_movil, esc = ajustes.portada_escritorio;
-    if (movil || esc) {
-      $("portadaImg").src = movil || esc;
-      if (esc && movil) $("portadaEsc").srcset = esc; else $("portadaEsc").remove();
-      $("portada").classList.toggle("solo-movil", !esc);
-      $("portada").hidden = false;
-    }
+    pintarPortadas();
     carrito = carrito.filter((c) => prod(c.id));
     pintarCategorias(); pintarLista(); pintarCarrito(); revisarHash();
     emitir("listo", {});

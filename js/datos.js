@@ -119,6 +119,16 @@
   const PORTADA = { movil: { ancho: 1080, alto: 810 }, escritorio: { ancho: 1920, alto: 640 } };
   // Portada fija del sitio: se muestra mientras no se suba otra desde el panel.
   const PORTADA_FIJA = { movil: "img/portada-celular.jpg?v=2", escritorio: "img/portada-computadora.jpg?v=2" };
+  // Portadas de la presentación (se deslizan). Se usan mientras la tienda no cargue las suyas.
+  const PORTADAS_FIJAS = [PORTADA_FIJA, { movil: "img/portada-box-celular.jpg", escritorio: "img/portada-box-computadora.jpg" }];
+  const MAX_PORTADAS = 5;
+  // Lista de portadas {movil, escritorio}: la nueva columna "portadas" o, si no existe, la portada única de antes.
+  function portadas(a) {
+    const limpia = (x) => ({ movil: (x && typeof x.movil === "string" && x.movil) || "", escritorio: (x && typeof x.escritorio === "string" && x.escritorio) || "" });
+    if (a && Array.isArray(a.portadas)) return a.portadas.map(limpia).filter((x) => x.movil || x.escritorio).slice(0, MAX_PORTADAS);
+    if (a && (a.portada_movil || a.portada_escritorio) && a.portada_movil !== PORTADA_FIJA.movil) return [limpia({ movil: a.portada_movil, escritorio: a.portada_escritorio })];
+    return PORTADAS_FIJAS.map((x) => ({ ...x }));
+  }
   const esEjemplo = (u) => u === undefined || u === null || String(u).startsWith("data:image/svg+xml");
 
   // Productos de Entre Yerbas. Vista de prueba: precios y pedidos SIMULADOS.
@@ -255,7 +265,7 @@
     async guardarAjustes(a) {
       return ok(await cliente().from("ajustes").upsert({ id: 1, whatsapp: soloDigitos(a.whatsapp), instagram: a.instagram, texto_envio: a.texto_envio,
         direccion: a.direccion, alias_pago: a.alias_pago || null, titular_pago: a.titular_pago || null, portada_movil: a.portada_movil || null, portada_escritorio: a.portada_escritorio || null,
-        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null }).select().single());
+        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null }).select().single());
     },
     async ingresar(usuario, clave, captchaToken) {
       const email = usuario.includes("@") ? usuario.trim() : `${usuario.trim().toLowerCase()}@${C.DOMINIO_USUARIO}`;
@@ -300,5 +310,5 @@
   };
 
   window.Datos = Object.assign(MODO === "supabase" ? nube : demo, { modo: MODO, MAX_FOTOS, PORTADA });
-  window.Util = { secciones, revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
+  window.Util = { secciones, portadas, MAX_PORTADAS, revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
 })();

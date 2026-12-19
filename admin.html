@@ -13,14 +13,36 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261218c">
-<link rel="stylesheet" href="css/planes.css?v=20261218c">
+<link rel="stylesheet" href="css/estilos.css?v=20261218e">
+<link rel="stylesheet" href="css/planes.css?v=20261218e">
 <style>
-.chips-perfil{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-.chips-perfil label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;font-size:14px;cursor:pointer;user-select:none}
-.chips-perfil input{position:absolute;opacity:0;pointer-events:none}
-.chips-perfil label:has(input:checked){background:var(--oliva);border-color:var(--oliva);color:#fff}
-.chips-perfil label:has(input:focus-visible){outline:2px solid var(--oliva);outline-offset:2px}
+/* desplegable "Perfil para el test" */
+.desp{position:relative;margin-top:8px}
+.desp-btn{width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:50px;padding:0 14px 0 16px;border:1.5px solid var(--linea);border-radius:14px;background:#fff;font:inherit;font-size:15px;color:var(--tinta);cursor:pointer;text-align:left}
+.desp-btn:hover,.desp-btn[aria-expanded=true]{border-color:var(--salvia)}
+.desp-btn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.desp-btn span.vacio{color:var(--suave)}
+.desp-btn svg{flex:none;width:20px;height:20px;fill:none;stroke:var(--oliva);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.desp-btn[aria-expanded=true] svg{transform:rotate(180deg)}
+.desp-panel{position:relative;margin-top:6px;background:var(--fondo);border:1px solid var(--linea);border-radius:18px;box-shadow:0 18px 40px #2c2f2326;padding:8px}
+.desp-grupo{padding:6px 4px 4px}
+.desp-grupo>b{display:block;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--oliva);padding:4px 8px 6px}
+.desp-op{display:grid;grid-template-columns:22px 1fr;gap:10px;align-items:start;padding:9px 10px;border-radius:12px;cursor:pointer}
+.desp-op:hover{background:var(--crema)}
+.desp-op input{position:absolute;opacity:0;pointer-events:none}
+.desp-op i{width:22px;height:22px;border-radius:7px;border:1.5px solid var(--linea);background:#fff;display:grid;place-items:center;margin-top:1px}
+.desp-op input:checked+i{background:var(--oliva);border-color:var(--oliva)}
+.desp-op input:checked+i::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.desp-op input:focus-visible+i{outline:2px solid var(--oliva);outline-offset:2px}
+.desp-op span b{display:block;font-size:15px;font-weight:600}
+.desp-op span small{display:block;font-size:13px;color:var(--suave);line-height:1.3}
+.desp-pie{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 8px 4px;border-top:1px solid var(--linea);margin-top:4px}
+.desp-pie .btn{min-height:40px;padding:0 18px}
+.desp-pie .enlace{margin:0;display:inline-block}
+.desp-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.desp-chips button{display:inline-flex;align-items:center;gap:6px;min-height:34px;padding:0 8px 0 12px;border-radius:999px;border:0;background:var(--crema);color:var(--tinta);font:inherit;font-size:13.5px;cursor:pointer}
+.desp-chips button span{font-size:16px;line-height:1;color:var(--suave)}
+.desp-chips button:hover span{color:var(--tinta)}
 </style>
 <style>
 .bloque-sec{border:1px solid var(--linea);border-radius:16px;padding:6px 14px 12px;margin-bottom:14px;background:#fff}
@@ -28,6 +50,18 @@
 .campos-sec[hidden]{display:none}
 .campos-sec .campo{margin-bottom:10px}
 .mini-t{display:block;margin-top:6px;font-size:15px}
+</style>
+<style>
+.lista-portadas{display:grid;gap:12px;margin:10px 0 12px}
+.portada-item{border:1px solid var(--linea);border-radius:16px;background:#fff;padding:12px}
+.portada-cab{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.portada-cab b{font-size:15px}
+.portada-cab .acc{display:flex;gap:6px}
+.portada-cab .acc button{width:36px;height:36px;border-radius:10px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;font-size:16px;display:grid;place-items:center;color:var(--tinta)}
+.portada-cab .acc button:disabled{opacity:.35;cursor:default}
+.portada-cab .acc .borrar{color:#a33a2a}
+.portada-slots{display:grid;gap:12px}
+@media (min-width:640px){.portada-slots{grid-template-columns:1fr 1.4fr}}
 </style>
 </head>
 <body>
@@ -93,9 +127,14 @@
 .cab-admin b{font-family:var(--serif);font-size:22px;flex:1}
 .cab-admin a,.cab-admin button{color:#fff;font-size:14px}
 .cab-admin .btn{min-height:38px;padding:0 14px;background:transparent;border-color:#fff8}
-.pestanas{display:flex;gap:6px;padding:14px 0}
-.pestana{min-height:42px;padding:0 18px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;font-weight:600}
-.pestana[aria-selected=true]{background:var(--tinta);color:#fff;border-color:var(--tinta)}
+/* pestañas: barra segmentada, todas del mismo ancho, Ajustes siempre al final */
+.pestanas{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;margin:14px 0;padding:5px;background:var(--crema);border:1px solid var(--linea);border-radius:18px}
+.pestana{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;min-height:60px;padding:6px 4px;border:0;border-radius:14px;background:transparent;color:var(--suave);cursor:pointer;font:inherit;font-size:12.5px;font-weight:600;line-height:1.1;transition:background .15s,color .15s,box-shadow .15s}
+.pestana svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.pestana:hover{color:var(--tinta)}
+.pestana[aria-selected=true]{background:#fff;color:var(--tinta);box-shadow:0 2px 8px #2c2f231a}
+.pestana[aria-selected=true] svg{color:var(--oliva)}
+@media (min-width:700px){.pestana{flex-direction:row;gap:9px;min-height:48px;font-size:15px}.pestana svg{width:20px;height:20px}}
 .herr{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
 .herr input{flex:1 1 220px;min-height:46px;border:1.5px solid var(--linea);border-radius:999px;padding:0 16px;background:#fff}
 .fila{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--linea);border-radius:14px;background:#fff;margin-bottom:10px;cursor:pointer}
@@ -147,8 +186,8 @@
   <main class="envoltura" style="padding-bottom:60px">
     <p class="marca-demo oculto" id="avisoDemo">Estás en <b>modo demo</b>: los cambios se guardan solo en este navegador.</p>
     <div class="pestanas" role="tablist">
-      <button class="pestana" role="tab" id="tabProd" aria-selected="true">Productos</button>
-      <button class="pestana" role="tab" id="tabAj" aria-selected="false">Ajustes</button>
+      <button class="pestana" role="tab" id="tabProd" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="M3 8l9 5 9-5M12 13v8"/></svg><span>Productos</span></button>
+      <button class="pestana" role="tab" id="tabAj" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Ajustes</span></button>
     </div>
     <section id="panelProd">
       <div class="herr"><input id="buscaAdmin" type="search" placeholder="Buscar producto…"><button class="btn salvia" id="btnNuevo">+ Nuevo producto</button></div>
@@ -164,14 +203,10 @@
         <div id="listaAgot" class="lista-agot"></div>
       </div>
       <form id="formAj" style="max-width:640px">
-        <h2 class="subt">Portada del catálogo</h2>
-        <p class="ayuda" style="margin-top:-6px">Es la imagen grande que aparece arriba de todo. Usá JPG o PNG.</p>
-        <div class="portadas">
-          <div class="slot"><b>Celular</b><span class="ayuda">1080 × 810 px (horizontal 4:3)</span><div class="vista movil" id="vistaMovil"></div>
-            <div class="dos"><button type="button" class="btn claro" data-subir="movil">Elegir imagen</button><button type="button" class="btn claro" data-quitar="movil">Quitar</button></div></div>
-          <div class="slot"><b>Computadora (opcional)</b><span class="ayuda">1920 × 640 px (apaisada 3:1)</span><div class="vista esc" id="vistaEsc"></div>
-            <div class="dos"><button type="button" class="btn claro" data-subir="escritorio">Elegir imagen</button><button type="button" class="btn claro" data-quitar="escritorio">Quitar</button></div></div>
-        </div>
+        <h2 class="subt">Portadas del catálogo</h2>
+        <p class="ayuda" style="margin-top:-6px">Las imágenes grandes de arriba de todo. Podés cargar hasta 5: se deslizan solas y el cliente también las puede pasar con el dedo. Para cada una subí la versión de celular (1080 × 810 px) y, si querés, la de computadora (1920 × 640 px).</p>
+        <div id="listaPortadas" class="lista-portadas"></div>
+        <button type="button" class="btn claro ancho" id="btnAgregarPortada">+ Agregar portada</button>
         <input type="file" id="ajArchivo" accept="image/*" hidden>
         <p class="ayuda" id="ajEstadoPortada"></p>
 
@@ -287,7 +322,11 @@
       <label class="interruptor"><span>Producto estrella<br><small class="ayuda">Aparece en una ventana apenas el cliente entra al catálogo (una vez por visita). Solo puede haber uno.</small></span><input type="checkbox" id="edEstrella"></label>
       <div class="campo" id="edPerfilCaja" hidden><span>Perfil para el test “Encontrá tu yerba ideal”</span>
         <small class="ayuda">Marcá lo que describe a este producto. El test recomienda el que más coincide con las respuestas del cliente. Sin marcas, no aparece en el test.</small>
-        <div class="chips-perfil" id="edPerfil"></div></div>
+        <div class="desp" id="edPerfil">
+          <button type="button" class="desp-btn" id="edPerfilBtn" aria-haspopup="true" aria-expanded="false" aria-controls="edPerfilPanel"><span id="edPerfilResumen">Elegí cómo es este producto</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+          <div class="desp-panel" id="edPerfilPanel" hidden></div>
+          <div class="desp-chips" id="edPerfilChips"></div>
+        </div></div>
       <p class="ayuda" id="edPedidos" style="margin:12px 0 0"></p>
       <label class="campo" style="margin-top:14px"><span>Orden (los números más chicos aparecen primero cuando no hay pedidos)</span><input id="edOrden" type="number" inputmode="numeric" step="1" placeholder="0"></label>
       <p class="error" id="edError" role="alert"></p>
@@ -305,14 +344,14 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261218c"></script>
-<script src="js/supabase.min.js?v=20261218c"></script>
-<script src="js/datos.js?v=20261218c"></script>
-<script src="js/Sortable.min.js?v=20261218c"></script>
-<script src="js/jspdf.min.js?v=20261218c"></script>
-<script src="js/xlsx.mini.min.js?v=20261218c"></script>
-<script src="js/planes-base.js?v=20261218c"></script>
-<script src="js/planes-admin.js?v=20261218c"></script>
-<script src="js/admin.js?v=20261218c"></script>
+<script src="js/config.js?v=20261218e"></script>
+<script src="js/supabase.min.js?v=20261218e"></script>
+<script src="js/datos.js?v=20261218e"></script>
+<script src="js/Sortable.min.js?v=20261218e"></script>
+<script src="js/jspdf.min.js?v=20261218e"></script>
+<script src="js/xlsx.mini.min.js?v=20261218e"></script>
+<script src="js/planes-base.js?v=20261218e"></script>
+<script src="js/planes-admin.js?v=20261218e"></script>
+<script src="js/admin.js?v=20261218e"></script>
 </body>
 </html>
