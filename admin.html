@@ -13,8 +13,8 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261218e">
-<link rel="stylesheet" href="css/planes.css?v=20261218e">
+<link rel="stylesheet" href="css/estilos.css?v=20261219b">
+<link rel="stylesheet" href="css/planes.css?v=20261219b">
 <style>
 /* desplegable "Perfil para el test" */
 .desp{position:relative;margin-top:8px}
@@ -210,8 +210,8 @@
         <input type="file" id="ajArchivo" accept="image/*" hidden>
         <p class="ayuda" id="ajEstadoPortada"></p>
 
-        <h2 class="subt">Debajo de la portada</h2>
-        <p class="ayuda" style="margin-top:-6px">Dos recuadros entre la portada y el buscador. En computadora van uno al lado del otro (test a la izquierda, ofertas a la derecha); en celular, uno debajo del otro. Se guardan con “Guardar ajustes”.</p>
+        <h2 class="subt">Test y ofertas</h2>
+        <p class="ayuda" style="margin-top:-6px">El test va entre la portada y el buscador. Los textos se guardan con “Guardar ajustes”.</p>
         <div class="bloque-sec">
           <label class="interruptor"><span><b>Test “Encontrá tu yerba ideal”</b><br><small class="ayuda">Ayuda a elegir con 3 preguntas. Qué yerba recomienda depende del “Perfil para el test” de cada producto.</small></span><input type="checkbox" id="ajTestActivo"></label>
           <div class="campos-sec" id="camposTest">
@@ -223,13 +223,11 @@
           </div>
         </div>
         <div class="bloque-sec">
-          <label class="interruptor"><span><b>Ofertas</b><br><small class="ayuda">Lista corta de productos con precio a la vista y botón para agregar.</small></span><input type="checkbox" id="ajOfActivo"></label>
+          <label class="interruptor"><span><b>Categoría de ofertas</b><br><small class="ayuda">Aparece primera en “Categorías”, destacada con %, para que el cliente vea de un toque lo que está más barato.</small></span><input type="checkbox" id="ajOfActivo"></label>
           <div class="campos-sec" id="camposOf">
-            <label class="campo"><span>Etiqueta</span><input id="ajOfEtiqueta" maxlength="24" placeholder="Ofertas"></label>
-            <label class="campo"><span>Título</span><input id="ajOfTitulo" maxlength="50" placeholder="Aprovechá esta semana"></label>
-            <label class="campo"><span>Subtítulo</span><input id="ajOfSub" maxlength="80" placeholder="Precios especiales por tiempo limitado"></label>
-            <b class="mini-t">Productos en ofertas <span class="ayuda" id="resumenOf"></span></b>
-            <p class="ayuda" style="margin:2px 0 8px">Marcá hasta 5. El cambio se guarda al instante. Si no marcás ninguno, se muestran solos los que tienen descuento. Para que se vea el precio tachado, cargale el descuento al producto.</p>
+            <label class="campo"><span>Nombre de la categoría</span><input id="ajOfTitulo" maxlength="40" placeholder="Yerbas en oferta"></label>
+            <b class="mini-t">Productos en oferta <span class="ayuda" id="resumenOf"></span></b>
+            <p class="ayuda" style="margin:2px 0 8px">Marcá los que quieras. El cambio se guarda al instante. Si no marcás ninguno, entran solos los que tienen descuento. Para que se vea el precio tachado, cargale el descuento al producto.</p>
             <div id="listaOf" class="lista-agot"></div>
           </div>
         </div>
@@ -318,7 +316,7 @@
       <label class="interruptor"><span>Visible en el catálogo</span><input type="checkbox" id="edActivo" checked></label>
       <label class="interruptor"><span>Agotado<br><small class="ayuda">Se sigue viendo con la etiqueta “Agotado”, pero no se puede pedir.</small></span><input type="checkbox" id="edAgotado"></label>
       <label class="interruptor"><span>Más elegidas<br><small class="ayuda">Siempre aparece en “Más elegidas”. Los más pedidos también se suman solos.</small></span><input type="checkbox" id="edDestacado"></label>
-      <label class="interruptor"><span>En ofertas<br><small class="ayuda">Aparece en el recuadro “Ofertas” debajo de la portada (hasta 5).</small></span><input type="checkbox" id="edOferta"></label>
+      <label class="interruptor"><span>En oferta<br><small class="ayuda">Aparece en la categoría de ofertas, la primera de “Categorías”.</small></span><input type="checkbox" id="edOferta"></label>
       <label class="interruptor"><span>Producto estrella<br><small class="ayuda">Aparece en una ventana apenas el cliente entra al catálogo (una vez por visita). Solo puede haber uno.</small></span><input type="checkbox" id="edEstrella"></label>
       <div class="campo" id="edPerfilCaja" hidden><span>Perfil para el test “Encontrá tu yerba ideal”</span>
         <small class="ayuda">Marcá lo que describe a este producto. El test recomienda el que más coincide con las respuestas del cliente. Sin marcas, no aparece en el test.</small>
@@ -344,14 +342,14 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261218e"></script>
-<script src="js/supabase.min.js?v=20261218e"></script>
-<script src="js/datos.js?v=20261218e"></script>
-<script src="js/Sortable.min.js?v=20261218e"></script>
-<script src="js/jspdf.min.js?v=20261218e"></script>
-<script src="js/xlsx.mini.min.js?v=20261218e"></script>
-<script src="js/planes-base.js?v=20261218e"></script>
-<script src="js/planes-admin.js?v=20261218e"></script>
-<script src="js/admin.js?v=20261218e"></script>
+<script src="js/config.js?v=20261219b"></script>
+<script src="js/supabase.min.js?v=20261219b"></script>
+<script src="js/datos.js?v=20261219b"></script>
+<script src="js/Sortable.min.js?v=20261219b"></script>
+<script src="js/jspdf.min.js?v=20261219b"></script>
+<script src="js/xlsx.mini.min.js?v=20261219b"></script>
+<script src="js/planes-base.js?v=20261219b"></script>
+<script src="js/planes-admin.js?v=20261219b"></script>
+<script src="js/admin.js?v=20261219b"></script>
 </body>
 </html>

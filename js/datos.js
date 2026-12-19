@@ -47,11 +47,21 @@
   const revisarClave = (c) => REGLAS_CLAVE.map(([id, texto, ok]) => ({ id, texto, ok: ok(String(c || "")) }));
   const claveSegura = (c) => revisarClave(c).every((r) => r.ok);
 
+  /* ---------- categorías: orden y explicación corta ----------
+     Las guarda el plan Max desde el panel (ajustes.categorias); si no hay, salen de config.js. */
+  function infoCategorias(a) {
+    const lista = a && Array.isArray(a.categorias) ? a.categorias : ((window.CONFIG || {}).CATEGORIAS || []);
+    return lista.filter((c) => c && typeof c.nombre === "string" && c.nombre.trim())
+      .map((c) => ({ nombre: c.nombre.trim().slice(0, 40), detalle: typeof c.detalle === "string" ? c.detalle.trim().slice(0, 120) : "" }));
+  }
+
   /* ---------- textos de las secciones de inicio (editables en Ajustes) ---------- */
   function secciones(a) {
     const T = (window.CONFIG || {}).TEST || {}, g = (a && a.secciones) || {};
     const test = { activo: true, etiqueta: "Novedad", titulo: T.titulo || "¿No sabés cuál elegir?", subtitulo: T.subtitulo || "", boton: "Empezar el test", nota: "Tarda menos de un minuto", ...(g.test || {}) };
-    const ofertas = { activo: true, etiqueta: "Ofertas", titulo: "Aprovechá esta semana", subtitulo: "Precios especiales por tiempo limitado", ...(g.ofertas || {}) };
+    const ofertas = { activo: true, titulo: "Yerbas en oferta", ...(g.ofertas || {}) };
+    // títulos guardados en la versión anterior (recuadro de ofertas) no sirven como nombre de categoría
+    if (!g.ofertas || !g.ofertas.nombreCategoria) ofertas.titulo = "Yerbas en oferta";
     return { test, ofertas };
   }
 
@@ -265,7 +275,7 @@
     async guardarAjustes(a) {
       return ok(await cliente().from("ajustes").upsert({ id: 1, whatsapp: soloDigitos(a.whatsapp), instagram: a.instagram, texto_envio: a.texto_envio,
         direccion: a.direccion, alias_pago: a.alias_pago || null, titular_pago: a.titular_pago || null, portada_movil: a.portada_movil || null, portada_escritorio: a.portada_escritorio || null,
-        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null }).select().single());
+        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null, categorias: Array.isArray(a.categorias) ? a.categorias.slice(0, 60) : null }).select().single());
     },
     async ingresar(usuario, clave, captchaToken) {
       const email = usuario.includes("@") ? usuario.trim() : `${usuario.trim().toLowerCase()}@${C.DOMINIO_USUARIO}`;
@@ -310,5 +320,5 @@
   };
 
   window.Datos = Object.assign(MODO === "supabase" ? nube : demo, { modo: MODO, MAX_FOTOS, PORTADA });
-  window.Util = { secciones, portadas, MAX_PORTADAS, revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
+  window.Util = { secciones, infoCategorias, portadas, MAX_PORTADAS, revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
 })();

@@ -152,7 +152,7 @@
     const sec = Util.secciones(aj);
     $("ajTestActivo").checked = sec.test.activo !== false; $("ajTestEtiqueta").value = sec.test.etiqueta || ""; $("ajTestTitulo").value = sec.test.titulo || "";
     $("ajTestSub").value = sec.test.subtitulo || ""; $("ajTestBoton").value = sec.test.boton || ""; $("ajTestNota").value = sec.test.nota || "";
-    $("ajOfActivo").checked = sec.ofertas.activo !== false; $("ajOfEtiqueta").value = sec.ofertas.etiqueta || ""; $("ajOfTitulo").value = sec.ofertas.titulo || ""; $("ajOfSub").value = sec.ofertas.subtitulo || "";
+    $("ajOfActivo").checked = sec.ofertas.activo !== false; $("ajOfTitulo").value = sec.ofertas.titulo || "";
     mostrarCamposSec(); pintarOfertasAdmin();
     vistaMensaje();
     document.dispatchEvent(new CustomEvent("ey:panel"));
@@ -172,7 +172,7 @@
     try { productos = await Datos.productos({ todos: true }); }
     catch (err) { $("listaAdmin").replaceChildren(el("p", { class: "error", text: "No se pudieron cargar los productos: " + err.message })); return; }
     pintar(); pintarAgotados(); pintarOfertasAdmin();
-    $("listaCat").replaceChildren(...[...new Set(productos.map((p) => p.categoria).filter(Boolean))].map((c) => el("option", { value: c })));
+    $("listaCat").replaceChildren(...[...new Set([...Util.infoCategorias(aj).map((c) => c.nombre), ...productos.map((p) => p.categoria).filter(Boolean)])].map((c) => el("option", { value: c })));
   }
   function pintar() {
     const q = $("buscaAdmin").value.trim().toLowerCase();
@@ -218,22 +218,20 @@
     }) : [el("p", { class: "ayuda", style: "padding:14px", text: solo ? "No hay productos agotados." : "Sin resultados." })]));
   }
   /* ---------- ofertas (Ajustes): qué productos aparecen en el recuadro ---------- */
-  const MAX_OFERTAS = 5;
   function mostrarCamposSec() { $("camposTest").hidden = !$("ajTestActivo").checked; $("camposOf").hidden = !$("ajOfActivo").checked; }
   $("ajTestActivo").addEventListener("change", mostrarCamposSec);
   $("ajOfActivo").addEventListener("change", mostrarCamposSec);
   function pintarOfertasAdmin() {
     const n = productos.filter((p) => p.oferta).length;
-    $("resumenOf").textContent = `· ${n} de ${MAX_OFERTAS}`;
+    $("resumenOf").textContent = n ? `· ${n} ${n === 1 ? "marcado" : "marcados"}` : "· ninguno (entran los que tienen descuento)";
     $("listaOf").replaceChildren(...productos.map((p) => {
       const f = (p.imagenes || [])[0];
       const chk = el("input", { type: "checkbox", "aria-label": `${p.titulo}: en ofertas` });
       chk.checked = !!p.oferta;
       chk.addEventListener("change", async () => {
         const valor = chk.checked;
-        if (valor && productos.filter((x) => x.oferta).length >= MAX_OFERTAS) { chk.checked = false; avisar(`Ya hay ${MAX_OFERTAS} productos en ofertas. Sacá uno para sumar otro.`); return; }
         chk.disabled = true;
-        try { await Datos.guardarProducto({ ...p, oferta: valor }); p.oferta = valor; pintar(); pintarOfertasAdmin(); avisar(valor ? `“${p.titulo}” en ofertas ✓` : `“${p.titulo}” salió de ofertas ✓`); }
+        try { await Datos.guardarProducto({ ...p, oferta: valor }); p.oferta = valor; pintar(); pintarOfertasAdmin(); avisar(valor ? `“${p.titulo}” en oferta ✓` : `“${p.titulo}” salió de ofertas ✓`); }
         catch (err) { chk.checked = !valor; chk.disabled = false; avisar("No se pudo guardar: " + err.message); }
       });
       const det = Util.tieneDescuento(p) ? ` · −${Util.porcentaje(p)}%` : "";
@@ -498,7 +496,7 @@
         secciones: {
           test: { activo: $("ajTestActivo").checked, etiqueta: $("ajTestEtiqueta").value.trim(), titulo: $("ajTestTitulo").value.trim() || "¿No sabés cuál elegir?",
             subtitulo: $("ajTestSub").value.trim(), boton: $("ajTestBoton").value.trim() || "Empezar el test", nota: $("ajTestNota").value.trim() },
-          ofertas: { activo: $("ajOfActivo").checked, etiqueta: $("ajOfEtiqueta").value.trim(), titulo: $("ajOfTitulo").value.trim() || "Ofertas", subtitulo: $("ajOfSub").value.trim() } } };
+          ofertas: { activo: $("ajOfActivo").checked, titulo: $("ajOfTitulo").value.trim() || "Yerbas en oferta", nombreCategoria: true } } };
       if (!/\{productos\}/.test(aj.mensaje_pedido || "{productos}")) { avisar("El mensaje tiene que incluir {productos}."); $("btnGuardarAj").disabled = false; return; }
       aj.portadas = (aj.portadas || []).filter((x) => x.movil || x.escritorio);
       aj.portada_movil = aj.portadas[0]?.movil || ""; aj.portada_escritorio = aj.portadas[0]?.escritorio || "";

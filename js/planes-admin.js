@@ -443,6 +443,93 @@
      MAX: revendedores
      ========================================================= */
   if (!P.tiene("max")) return;
+
+  /* ---------- categorías (Max): renombrar de una vez, ordenar, explicación, ver cantidad y eliminar ---------- */
+  const tarjetaCats = el("div", { class: "pro-card catm" });
+  let filasCat = null;
+  function armarFilasCat() {
+    const prods = A().productos(), info = Util.infoCategorias(A().ajustes());
+    const usadas = [...new Set(prods.map((p) => p.categoria).filter(Boolean))];
+    const nombres = [...info.map((c) => c.nombre), ...usadas.filter((c) => !info.some((x) => x.nombre === c)).sort((a, b) => a.localeCompare(b, "es"))];
+    return nombres.map((n) => ({ orig: n, nombre: n, detalle: (info.find((x) => x.nombre === n) || {}).detalle || "", n: prods.filter((p) => p.categoria === n).length, borrar: null }));
+  }
+  function pintarCats() {
+    if (!window.Admin) return; // el panel todavía no cargó: se pinta con el evento "ey:panel"
+    if (!filasCat) filasCat = armarFilasCat();
+    const vivas = filasCat.filter((f) => !f.borrar);
+    const cambios = () => { aviso.hidden = false; };
+    const aviso = el("p", { class: "catm-aviso", hidden: "", text: "Tenés cambios sin guardar." });
+    const lista = el("div", { class: "catm-lista" }, ...vivas.map((f, i) => {
+      const nombre = el("input", { value: f.nombre, maxlength: "40", "aria-label": "Nombre de la categoría", placeholder: "Nombre de la categoría" });
+      const detalle = el("textarea", { rows: "2", maxlength: "120", "aria-label": "Explicación corta", placeholder: "Explicación corta (opcional), ej.: sin palo, rinde mucho" });
+      detalle.value = f.detalle;
+      nombre.addEventListener("input", () => { f.nombre = nombre.value; cambios(); });
+      detalle.addEventListener("input", () => { f.detalle = detalle.value; cambios(); });
+      const mover = (d) => { const a = filasCat.indexOf(f), b = filasCat.indexOf(vivas[i + d]); [filasCat[a], filasCat[b]] = [filasCat[b], filasCat[a]]; pintarCats(); tarjetaCats.querySelector(".catm-aviso:not(.borr)").hidden = false; };
+      const confirmar = el("div", { class: "catm-borrar", hidden: "" });
+      const pedirBorrar = () => {
+        if (!f.n) { f.borrar = { a: "" }; pintarCats(); tarjetaCats.querySelector(".catm-aviso:not(.borr)").hidden = false; return; }
+        const otras = vivas.filter((x) => x !== f);
+        const destino = el("select", { "aria-label": "Mover los productos a" }, ...otras.map((x) => el("option", { value: String(filasCat.indexOf(x)), text: x.nombre || "(sin nombre)" })), el("option", { value: "", text: "Sin categoría" }));
+        confirmar.hidden = false;
+        confirmar.replaceChildren(
+          el("b", { text: f.n === 1 ? "¿A qué categoría pasa su producto?" : `¿A qué categoría pasan sus ${f.n} productos?` }), destino,
+          el("div", { class: "catm-acc" },
+            el("button", { type: "button", class: "btn claro", text: "Cancelar", onclick: () => { confirmar.hidden = true; } }),
+            el("button", { type: "button", class: "btn rojo", text: "Eliminar y mover", onclick: () => { f.borrar = { a: destino.value === "" ? "" : filasCat[Number(destino.value)] }; pintarCats(); tarjetaCats.querySelector(".catm-aviso:not(.borr)").hidden = false; } })));
+        destino.focus();
+      };
+      return el("div", { class: "catm-item" },
+        el("div", { class: "catm-cab" },
+          el("span", { class: "catm-n" + (f.n ? "" : " vacia"), text: f.orig === null ? "Nueva" : `${f.n} ${f.n === 1 ? "producto" : "productos"}` }),
+          el("div", { class: "acc" },
+            el("button", { type: "button", "aria-label": "Subir", title: "Subir", text: "↑", disabled: i === 0 ? "" : null, onclick: () => mover(-1) }),
+            el("button", { type: "button", "aria-label": "Bajar", title: "Bajar", text: "↓", disabled: i === vivas.length - 1 ? "" : null, onclick: () => mover(1) }),
+            el("button", { type: "button", class: "borrar", "aria-label": `Eliminar ${f.nombre}`, title: "Eliminar categoría", text: "✕", onclick: pedirBorrar }))),
+        nombre, detalle, confirmar);
+    }));
+    const borradas = filasCat.filter((f) => f.borrar && f.orig !== null);
+    const guardar = el("button", { type: "button", class: "btn salvia ancho", text: "Guardar categorías" });
+    guardar.onclick = async () => {
+      const vivas2 = filasCat.filter((f) => !f.borrar);
+      for (const f of vivas2) f.nombre = f.nombre.trim().replace(/\s+/g, " ");
+      const vacia = vivas2.find((f) => !f.nombre);
+      if (vacia) { A().avisar("Hay una categoría sin nombre. Escribile uno o eliminala."); return; }
+      const vistos = new Set();
+      for (const f of vivas2) { const k = f.nombre.toLocaleLowerCase("es"); if (vistos.has(k)) { A().avisar(`“${f.nombre}” está repetida. Cambiale el nombre a una.`); return; } vistos.add(k); }
+      // nombre final de cada categoría original (renombradas, o adonde se mueven las eliminadas)
+      const final = (f) => (!f ? "" : f.borrar ? final(f.borrar.a || null) : f.nombre);
+      const mapa = new Map(filasCat.filter((f) => f.orig !== null).map((f) => [f.orig, final(f)]));
+      guardar.disabled = true; guardar.textContent = "Guardando…";
+      try {
+        let movidos = 0;
+        for (const p of A().productos()) {
+          if (!mapa.has(p.categoria)) continue;
+          const nueva = mapa.get(p.categoria);
+          if (nueva !== p.categoria) { await Datos.guardarProducto({ ...p, categoria: nueva }); movidos++; }
+        }
+        const aj = A().ajustes();
+        aj.categorias = vivas2.map((f) => ({ nombre: f.nombre, detalle: f.detalle.trim() }));
+        await Datos.guardarAjustes(aj);
+        const ren = vivas2.filter((f) => f.orig !== null && f.orig !== f.nombre).length, elim = filasCat.filter((f) => f.borrar && f.orig !== null).length;
+        filasCat = null; await A().cargar();
+        A().avisar(["Categorías guardadas ✓", ren ? `${ren} renombrada${ren > 1 ? "s" : ""}` : "", elim ? `${elim} eliminada${elim > 1 ? "s" : ""}` : "", movidos ? `${movidos} producto${movidos > 1 ? "s" : ""} actualizado${movidos > 1 ? "s" : ""}` : ""].filter(Boolean).join(" · "));
+      } catch (err) { A().avisar("No se pudo guardar: " + err.message); }
+      pintarCats();
+    };
+    tarjetaCats.replaceChildren(...[
+      el("div", { class: "pro-card-cab" }, el("b", { text: "Categorías" }), el("span", { class: "pro-tag", text: "Plan Max" })),
+      el("p", { class: "ayuda", text: "Cambiá el nombre (se actualiza en todos sus productos a la vez), el orden en que aparecen y la explicación corta que ve el cliente. Los cambios se aplican al tocar “Guardar categorías”." }),
+      lista,
+      borradas.length ? el("p", { class: "catm-aviso borr", text: `Se van a eliminar: ${borradas.map((f) => f.orig).join(", ")}.` }, " ", el("button", { type: "button", class: "enlace", text: "Deshacer", onclick: () => { borradas.forEach((f) => { f.borrar = null; }); pintarCats(); } })) : null,
+      el("button", { type: "button", class: "btn claro ancho", text: "+ Nueva categoría", onclick: () => { filasCat.push({ orig: null, nombre: "", detalle: "", n: 0, borrar: null }); pintarCats(); tarjetaCats.querySelector(".catm-item:last-child input")?.focus(); tarjetaCats.querySelector(".catm-aviso:not(.borr)").hidden = false; } }),
+      aviso, guardar].filter(Boolean));
+    if (borradas.length) aviso.hidden = false;
+  }
+  pintarCats();
+  (document.querySelector("#panelAj .pro-cards") || $("panelAj").firstElementChild)?.after(tarjetaCats);
+  document.addEventListener("ey:panel", () => { if (!tarjetaCats.querySelector(".catm-aviso:not([hidden])")) { filasCat = null; pintarCats(); } });
+
   nuevaPestana("Rev", "Revendedores", pintarRev);
   function pintarRev(sec) {
     const r = P.rev(), prods = A().productos();

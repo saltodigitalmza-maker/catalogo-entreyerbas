@@ -31,8 +31,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261218e">
-<link rel="stylesheet" href="css/planes.css?v=20261218e">
+<link rel="stylesheet" href="css/estilos.css?v=20261219b">
+<link rel="stylesheet" href="css/planes.css?v=20261219b">
 </head>
 <body>
 
@@ -81,31 +81,6 @@
 .elegir{padding:22px 0 6px}
 .elegir .envoltura{display:grid;gap:16px}
 @media (min-width:960px){.elegir .envoltura.dos{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);align-items:stretch}.elegir .envoltura.dos .test{max-width:none;margin:0;display:flex;flex-direction:column;justify-content:center;align-items:center}.elegir .envoltura.dos .test>*{width:100%}.elegir .envoltura.dos .test>.novedad,.elegir .envoltura.dos .test>.cta,.elegir .envoltura.dos .test>.enlace{width:auto}}
-.ofertas{border-radius:28px;border:1px solid var(--linea);background:var(--fondo);padding:20px 0 16px;min-width:0;display:flex;flex-direction:column}
-.ofertas .of-cab{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 18px;margin-bottom:12px}
-.ofertas .of-cab .novedad{margin-bottom:8px}
-.ofertas h2{font-size:clamp(24px,6vw,30px);line-height:1.05}
-.ofertas .of-cab p{margin:4px 0 0;color:var(--suave);font-size:14.5px}
-.of-flechas{display:none;gap:8px;flex:none}
-.of-flechas button{width:40px;height:40px;border-radius:50%;border:1.5px solid var(--linea);background:var(--fondo);color:var(--tinta);display:grid;place-items:center;cursor:pointer}
-.of-flechas button:disabled{opacity:.35;cursor:default}
-.of-flechas svg{width:18px;height:18px}
-@media (hover:hover) and (pointer:fine){.of-flechas{display:flex}}
-.of-pista{display:grid;grid-auto-flow:column;grid-auto-columns:42%;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 18px;padding:0 18px 4px;scrollbar-width:none;overscroll-behavior-x:contain;scroll-behavior:smooth}
-.of-pista::-webkit-scrollbar{display:none}
-@media (min-width:600px){.of-pista{grid-auto-columns:30%}}
-@media (min-width:960px){.elegir .envoltura.dos .of-pista{grid-auto-columns:calc((100% - 36px - 12px) / 2)}}
-.ofc{scroll-snap-align:start;min-width:0;cursor:pointer;display:flex;flex-direction:column}
-.ofc .ft{position:relative;aspect-ratio:1;border-radius:18px;overflow:hidden;background:var(--crema)}
-.ofc .ft img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .3s}
-.ofc:hover .ft img{transform:scale(1.04)}
-.ofc .pct{position:absolute;top:8px;left:8px;font-size:12px;font-weight:700;color:#fff;background:var(--oliva);border-radius:999px;padding:3px 9px}
-.ofc .mas{position:absolute;right:8px;bottom:8px;width:40px;height:40px;border-radius:50%;border:0;background:var(--tinta);color:#fff;font-size:22px;line-height:1;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 12px #0003}
-.ofc .nom{margin-top:8px;font-size:14.5px;font-weight:600;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.5em}
-.ofc .pr{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;margin-top:3px}
-.ofc .pr b{font-size:16px}
-.ofc .pr s{font-size:13px;color:var(--suave)}
-@media (min-width:960px){.elegir .envoltura.dos .ofertas{justify-content:center}}
 .test{scroll-margin-top:84px;margin:0;text-align:center;border-radius:28px;background:var(--crema2);border:1px solid var(--linea);padding:26px 18px 22px;position:relative;overflow:hidden}
 .test::before{content:"";position:absolute;inset:auto -60px -90px auto;width:220px;height:220px;border-radius:50%;background:var(--crema);opacity:.8;pointer-events:none}
 .test>*{position:relative}
@@ -164,7 +139,6 @@
 .test .pie-res{margin-top:14px;display:flex;flex-direction:column;align-items:center;gap:0}
 @media (min-width:700px){.test{padding:34px 32px 28px}.op{min-height:104px;font-size:16px}}
 .detalle-cat{margin:-8px 0 14px;color:var(--suave);font-size:14.5px}
-.opcion-cat small.det{display:block;margin-top:2px;color:var(--tinta);opacity:.75}
 
 /* ---------- Ventana del producto estrella (se abre al entrar) ---------- */
 .capa.promo{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:18px;background:#1d1f1680;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);scrollbar-width:none}
@@ -200,7 +174,6 @@
 <section class="elegir" id="elegir" hidden aria-label="Test y ofertas">
   <div class="envoltura" id="elegirCaja">
     <section class="test" id="test" hidden aria-live="polite"></section>
-    <aside class="ofertas" id="ofertas" hidden aria-labelledby="ofTitulo"></aside>
   </div>
 </section>
 
@@ -363,7 +336,7 @@
 </footer>
 
 <style>
-/* Safari (iPhone) tiñe su barra con lo fijo y ancho pegado al borde de abajo: el botón es una píldora angosta a la derecha, así la barra queda transparente */
+/* Safari (iPhone) tiñe su barra con lo fijo y ANCHO pegado al borde de abajo: el botón es una píldora centrada del ancho de su contenido, no una barra de lado a lado */
 .comprobante{margin:14px 0 4px;padding:14px;border:1px solid var(--linea);border-radius:16px;background:var(--fondo);transition:box-shadow .3s,border-color .3s}
 .comprobante.resaltar{border-color:var(--oliva);box-shadow:0 0 0 4px #71764e33}
 .comprobante h3{font-family:var(--sans);font-size:15.5px;font-weight:700;margin:0 0 4px}
@@ -386,7 +359,7 @@
 .comp-paso p{margin:0 0 12px}
 .comp-paso .comp-elegido{grid-template-columns:52px 1fr;margin-bottom:14px}
 .comp-paso .btn{margin-bottom:10px}
-.flotante{position:fixed;left:auto;right:14px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:auto;max-width:calc(100% - 28px);visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .2s,transform .25s,visibility 0s .25s}
+.flotante{position:fixed;left:0;right:0;margin-inline:auto;bottom:calc(18px + env(safe-area-inset-bottom));z-index:40;width:fit-content;max-width:calc(100% - 28px);visibility:hidden;opacity:0;transform:translateY(24px);transition:opacity .2s,transform .25s,visibility 0s .25s}
 .flotante.ver{visibility:visible;opacity:1;transform:none;transition:opacity .2s,transform .25s}
 .flotante .btn{width:auto;min-height:54px;justify-content:space-between;gap:12px;padding:0 8px 0 16px;border-radius:999px;background:var(--oliva);border-color:var(--oliva);color:#fff;box-shadow:0 2px 8px -2px #2c2f2340,0 -4px 16px -6px #2c2f2330}
 /* iPhone (Safari 26): la sombra no baja hasta el borde, así la barra de Safari deja ver la página */
@@ -497,29 +470,36 @@ legend{font-size:14px;font-weight:600;margin-bottom:6px}
 </div>
 
 <style>
-.lista-cat{display:grid;gap:10px}
-@media (min-width:520px){.lista-cat{grid-template-columns:1fr 1fr}}
-.opcion-cat{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:10px 16px;border-radius:14px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;text-align:left}
-.opcion-cat b{font-family:var(--serif);font-size:20px;font-weight:500;display:block;line-height:1.15}
-.opcion-cat small{color:var(--suave);font-size:13px}
-.opcion-cat i{width:24px;height:24px;border-radius:50%;border:1.5px solid var(--linea);flex:none;display:grid;place-items:center;font-style:normal;font-size:13px;color:#fff}
+.lista-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.opcion-cat{display:flex;align-items:center;gap:8px;min-height:48px;padding:6px 12px 6px 10px;border-radius:14px;border:1.5px solid var(--linea);background:#fff;cursor:pointer;font:inherit;font-size:14.5px;line-height:1.2;color:var(--tinta);text-align:left;transition:background .15s,border-color .15s}
+.opcion-cat:hover{border-color:var(--salvia)}
+.opcion-cat i{width:20px;height:20px;border-radius:6px;border:1.5px solid var(--linea);flex:none;display:grid;place-items:center;background:#fff}
+.opcion-cat small{margin-left:auto;color:var(--suave);font-size:12.5px}
+.opcion-cat.oferta{grid-column:1/-1}
 .opcion-cat[aria-checked=true]{border-color:var(--oliva);background:var(--crema2)}
 .opcion-cat[aria-checked=true] i{background:var(--oliva);border-color:var(--oliva)}
+.opcion-cat[aria-checked=true] i::after{content:"";width:5px;height:9px;border:solid #fff;border-width:0 2px 2px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.opcion-cat.oferta{border-color:var(--oliva);font-weight:600}
+.opcion-cat.oferta .pct{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--oliva);color:#fff;font-size:11px;font-weight:700}
+.cat-pie{position:sticky;bottom:0;display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center;margin:18px -20px -24px;padding:12px 20px calc(12px + env(safe-area-inset-bottom));background:var(--fondo);border-top:1px solid var(--linea)}
+.cat-pie .enlace{margin:0;border:0;background:none;padding:10px 6px;font:inherit;font-weight:600;font-size:15px;color:var(--oliva);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cat-ayuda{margin:-4px 0 12px;color:var(--suave);font-size:14px}
 </style>
 <div class="capa" id="capaCategorias" role="dialog" aria-modal="true" aria-labelledby="catTitulo">
   <div class="hoja">
     <div class="hoja-cab"><h2 id="catTitulo">Categorías</h2><button class="icono" data-cerrar aria-label="Cerrar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
-    <div class="hoja-cuerpo"><div class="lista-cat" id="listaCat" role="radiogroup" aria-labelledby="catTitulo"></div></div>
+    <div class="hoja-cuerpo"><p class="cat-ayuda">Podés elegir más de una.</p><div class="lista-cat" id="listaCat" role="group" aria-labelledby="catTitulo"></div>
+      <div class="cat-pie"><button type="button" class="enlace" id="catLimpiar">Limpiar</button><button type="button" class="btn ancho" id="catVer">Ver productos</button></div></div>
   </div>
 </div>
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261218e"></script>
-<script src="js/supabase.min.js?v=20261218e"></script>
-<script src="js/datos.js?v=20261218e"></script>
-<script src="js/planes-base.js?v=20261218e"></script>
-<script src="js/planes-catalogo.js?v=20261218e"></script>
-<script src="js/catalogo.js?v=20261218e"></script>
+<script src="js/config.js?v=20261219b"></script>
+<script src="js/supabase.min.js?v=20261219b"></script>
+<script src="js/datos.js?v=20261219b"></script>
+<script src="js/planes-base.js?v=20261219b"></script>
+<script src="js/planes-catalogo.js?v=20261219b"></script>
+<script src="js/catalogo.js?v=20261219b"></script>
 </body>
 </html>

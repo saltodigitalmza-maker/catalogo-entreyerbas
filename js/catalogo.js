@@ -9,7 +9,7 @@
 
   let productos = [];
   let ajustes = { whatsapp: (window.CONFIG || {}).WHATSAPP };
-  let filtro = { texto: "", cat: "Todos" };
+  let filtro = { texto: "", cats: new Set() }; // cats vacío = todas; OFERTA = categoría "Yerbas en oferta"
   const MAX_ELEGIDAS = 8;
   let carrito = leerCarrito();
   let actual = null, cantDet = 1;
@@ -94,33 +94,56 @@
   }
 
   /* ---------- categorías (filtro) ---------- */
-  // Orden y explicación de cada categoría: vienen de CONFIG.CATEGORIAS; las demás van después, por nombre.
-  const infoCat = (window.CONFIG || {}).CATEGORIAS || [];
-  const posCat = (c) => { const i = infoCat.findIndex((x) => x.nombre === c); return i < 0 ? 999 : i; };
-  const detalleCat = (c) => (infoCat.find((x) => x.nombre === c) || {}).detalle || "";
+  // Orden y explicación de cada categoría: Ajustes (plan Max) o config.js; las demás van después, por nombre.
+  const infoCat = () => Util.infoCategorias(ajustes);
+  const posCat = (c) => { const i = infoCat().findIndex((x) => x.nombre === c); return i < 0 ? 999 : i; };
+  const detalleCat = (c) => (infoCat().find((x) => x.nombre === c) || {}).detalle || "";
   function categorias() { return [...new Set(productos.map((p) => p.categoria).filter(Boolean))].sort((a, b) => posCat(a) - posCat(b) || a.localeCompare(b, "es")); }
-  function pintarCategorias() {
-    const op = (valor, nombre, n) => el("button", { class: "opcion-cat", type: "button", role: "radio", "aria-checked": String(filtro.cat === valor),
-      onclick: () => { filtro.cat = valor; cerrar("capaCategorias"); pintarCategorias(); pintarLista(); document.getElementById("tituloLista").scrollIntoView({ behavior: "smooth", block: "start" }); } },
-      el("span", {}, el("b", { text: nombre }), detalleCat(valor) ? el("small", { class: "det", text: detalleCat(valor) }) : null, el("small", { text: `${n} ${n === 1 ? "producto" : "productos"}` })), el("i", { text: filtro.cat === valor ? "✓" : "" }));
-    $("listaCat").replaceChildren(op("Todos", "Todas", productos.length), ...categorias().map((c) => op(c, c, productos.filter((p) => p.categoria === c).length)));
-    const activa = filtro.cat !== "Todos";
-    $("catActual").textContent = activa ? filtro.cat : "Categorías";
-    $("btnCategorias").classList.toggle("activo", activa);
-    $("btnCategorias").setAttribute("aria-label", activa ? `Categoría: ${filtro.cat}. Cambiar categoría` : "Elegir categoría");
+  const OFERTA = "__oferta";
+  const nombreOferta = () => Util.secciones(ajustes).ofertas.titulo || "Yerbas en oferta";
+  const nombreCat = (c) => (c === OFERTA ? nombreOferta() : c);
+  // en la categoría de ofertas: los marcados "En ofertas"; si no hay ninguno, los que tienen descuento
+  function enOferta() {
+    if (Util.secciones(ajustes).ofertas.activo === false) return new Set();
+    const visibles = productos.filter((p) => p.activo !== false);
+    const marcadas = visibles.filter((p) => p.oferta);
+    return new Set((marcadas.length ? marcadas : visibles.filter(tieneDescuento)).map((p) => p.id));
   }
-  $("btnCategorias").onclick = () => { pintarCategorias(); abrir("capaCategorias"); };
-  $("btnLimpiar").onclick = () => { filtro.cat = "Todos"; pintarCategorias(); pintarLista(); };
+  const estaEn = (p, c, ofs) => (c === OFERTA ? ofs.has(p.id) : p.categoria === c);
+  const pasaFiltro = (p, ofs) => !filtro.cats.size || [...filtro.cats].some((c) => estaEn(p, c, ofs));
+  const textoCats = (cats) => { const l = [...cats].map(nombreCat); return !l.length ? "" : l.length === 1 ? l[0] : l.length === 2 ? `${l[0]} y ${l[1]}` : `${l.length} categorías`; };
+  let selCats = new Set(); // lo marcado en la hoja, antes de tocar "Ver productos"
+  function pintarCategorias() {
+    const ofs = enOferta();
+    const cats = [...(ofs.size ? [OFERTA] : []), ...categorias()];
+    const cuenta = (c) => productos.filter((p) => estaEn(p, c, ofs)).length;
+    $("listaCat").replaceChildren(...cats.map((c) => el("button", { class: "opcion-cat" + (c === OFERTA ? " oferta" : ""), type: "button", role: "checkbox", "aria-checked": String(selCats.has(c)),
+      onclick: () => { selCats.has(c) ? selCats.delete(c) : selCats.add(c); pintarCategorias(); } },
+      el("i"), c === OFERTA ? el("span", { class: "pct", text: "%", "aria-hidden": "true" }) : null, el("span", { text: nombreCat(c) }), el("small", { text: String(cuenta(c)) }))));
+    const n = productos.filter((p) => !selCats.size || [...selCats].some((c) => estaEn(p, c, ofs))).length;
+    $("catVer").textContent = selCats.size ? `Ver ${n} ${n === 1 ? "producto" : "productos"}` : "Ver todos los productos";
+    $("catLimpiar").hidden = !selCats.size;
+    const activa = filtro.cats.size > 0;
+    $("catActual").textContent = activa ? textoCats(filtro.cats) : "Categorías";
+    $("btnCategorias").classList.toggle("activo", activa);
+    $("btnCategorias").setAttribute("aria-label", activa ? `Categorías: ${textoCats(filtro.cats)}. Cambiar` : "Elegir categorías");
+  }
+  $("btnCategorias").onclick = () => { selCats = new Set(filtro.cats); pintarCategorias(); abrir("capaCategorias"); };
+  $("catLimpiar").onclick = () => { selCats.clear(); pintarCategorias(); };
+  $("catVer").onclick = () => { filtro.cats = new Set(selCats); cerrar("capaCategorias"); pintarCategorias(); pintarLista(); document.getElementById("tituloLista").scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("btnLimpiar").onclick = () => { filtro.cats.clear(); selCats.clear(); pintarCategorias(); pintarLista(); };
 
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   function pintarLista() {
     const q = norm(filtro.texto);
     // El producto estrella (ej.: Box Descubrimiento) va siempre primero en la lista.
     const primero = (x) => (x.estrella && !agotado(x) ? 1 : 0);
-    const lista = ordenar(productos.filter((p) => (filtro.cat === "Todos" || p.categoria === filtro.cat) && (!q || norm(`${p.titulo} ${p.descripcion} ${p.categoria}`).includes(q)))).sort((a, b) => primero(b) - primero(a));
-    $("tituloLista").textContent = q ? "Resultados" : filtro.cat === "Todos" ? "Todos los productos" : filtro.cat;
-    $("btnLimpiar").hidden = filtro.cat === "Todos";
-    const det = !q && filtro.cat !== "Todos" ? detalleCat(filtro.cat) : "";
+    const ofs = enOferta();
+    const lista = ordenar(productos.filter((p) => pasaFiltro(p, ofs) && (!q || norm(`${p.titulo} ${p.descripcion} ${p.categoria}`).includes(q)))).sort((a, b) => primero(b) - primero(a));
+    $("tituloLista").textContent = q ? "Resultados" : filtro.cats.size ? textoCats(filtro.cats) : "Todos los productos";
+    $("btnLimpiar").hidden = !filtro.cats.size;
+    const unica = filtro.cats.size === 1 ? [...filtro.cats][0] : "";
+    const det = !q && unica ? (unica === OFERTA ? "Productos con precio especial por tiempo limitado" : detalleCat(unica)) : "";
     $("detalleCat").hidden = !det; $("detalleCat").textContent = det;
     pintarElegir();
     $("grilla").replaceChildren(...(lista.length ? lista.map(tarjeta) : [el("p", { class: "vacio", text: productos.length ? "No encontramos productos con esa búsqueda." : "Pronto vas a ver los productos acá." })]));
@@ -191,7 +214,7 @@
 
   /* ---------- test "Encontrá tu yerba ideal" ---------- */
   let test = { paso: -1, resp: [] }; // paso -1: sin empezar · 0..n-1: preguntando · n: resultado
-  const NOMBRES_PASO = ["Tu mate", "Sensación", "Hoy tomás"];
+  const NOMBRES_PASO = ["Tu mate", "Sensación", "¿Qué tomás hoy?"];
   // Puntaje: cada paso suma su peso si el producto tiene la primera etiqueta de la opción
   // elegida, y la mitad si tiene alguna de las otras.
   function puntajeTest(p) {
@@ -278,48 +301,9 @@
     if (r.top < 70 || r.top > innerHeight * 0.45) c.scrollIntoView({ behavior: "smooth", block: "start" });
     setTimeout(() => (c.querySelector(".op, .ganadora .btn, .cta") || c).focus?.({ preventScroll: true }), 80);
   }
-  /* ---------- ofertas (al lado del test en computadora, debajo en celular) ---------- */
-  // Los que la tienda marca "En ofertas" en el panel; si no marcó ninguno, los que tienen descuento.
-  function listaOfertas() {
-    const conStock = productos.filter((p) => !agotado(p) && p.activo !== false);
-    const marcadas = conStock.filter((p) => p.oferta);
-    const base = marcadas.length ? marcadas : conStock.filter(tieneDescuento);
-    return [...base].sort((a, b) => (b.estrella ? 1 : 0) - (a.estrella ? 1 : 0) || (marcadas.length ? (a.orden ?? 0) - (b.orden ?? 0) : porcentaje(b) - porcentaje(a))).slice(0, 5);
-  }
-  const FLECHA = (d) => { const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("fill", "none"); svg.setAttribute("stroke", "currentColor"); svg.setAttribute("stroke-width", "2"); svg.setAttribute("stroke-linecap", "round"); svg.setAttribute("stroke-linejoin", "round"); const pa = document.createElementNS("http://www.w3.org/2000/svg", "path"); pa.setAttribute("d", d); svg.append(pa); return svg; };
-  function pintarOfertas() {
-    const tx = Util.secciones(ajustes).ofertas, lista = listaOfertas(), caja = $("ofertas");
-    caja.hidden = tx.activo === false || !lista.length;
-    if (caja.hidden) return;
-    const pista = el("div", { class: "of-pista", tabindex: "0", "aria-label": `${tx.titulo}, desplazable` }, ...lista.map((p) => {
-      const c = el("article", { class: "ofc", tabindex: "0", "aria-label": p.titulo },
-        el("div", { class: "ft" }, el("img", { src: fotoDe(p), alt: "", loading: "lazy" }),
-          tieneDescuento(p) ? el("span", { class: "pct", text: `−${porcentaje(p)}%` }) : null,
-          el("button", { class: "mas", type: "button", text: "+", "aria-label": `Agregar ${p.titulo}`, onclick: (e) => { e.stopPropagation(); agregar(p.id); } })),
-        el("div", { class: "nom", text: p.titulo }),
-        el("div", { class: "pr" }, el("b", { text: sinPrecio(p) ? "Consultar" : plata(precioFinal(p)) }), tieneDescuento(p) ? el("s", { text: plata(p.precio) }) : null));
-      c.onclick = () => abrirProducto(p.id); c.onkeydown = (e) => { if (e.key === "Enter" && e.target === c) abrirProducto(p.id); };
-      return c;
-    }));
-    const izq = el("button", { type: "button", "aria-label": "Anteriores" }), der = el("button", { type: "button", "aria-label": "Siguientes" });
-    izq.append(FLECHA("M15 18l-6-6 6-6")); der.append(FLECHA("M9 18l6-6-6-6"));
-    const paso = () => (pista.querySelector(".ofc")?.getBoundingClientRect().width || 160) + 12;
-    izq.onclick = () => pista.scrollBy({ left: -paso(), behavior: "smooth" });
-    der.onclick = () => pista.scrollBy({ left: paso(), behavior: "smooth" });
-    const estado = () => { izq.disabled = pista.scrollLeft < 4; der.disabled = pista.scrollLeft + pista.clientWidth >= pista.scrollWidth - 4; };
-    pista.addEventListener("scroll", estado, { passive: true });
-    caja.replaceChildren(
-      el("div", { class: "of-cab" },
-        el("div", {}, tx.etiqueta ? el("span", { class: "novedad", text: tx.etiqueta }) : null, el("h2", { id: "ofTitulo", text: tx.titulo }), tx.subtitulo ? el("p", { text: tx.subtitulo }) : null),
-        el("div", { class: "of-flechas" }, izq, der)),
-      pista);
-    requestAnimationFrame(estado);
-  }
   function pintarElegir() {
-    pintarTest(); pintarOfertas();
-    const t = !$("test").hidden, o = !$("ofertas").hidden;
-    $("elegir").hidden = !t && !o;
-    $("elegirCaja").classList.toggle("dos", t && o);
+    pintarTest();
+    $("elegir").hidden = $("test").hidden;
     if (!$("capaPromo").classList.contains("abierta")) return;
     const p = estrella(); if (p) pintarPromo(p); // precios al día (p. ej. revendedor en el plan Max)
   }
