@@ -113,3 +113,16 @@
 .rev-acc .btn{min-height:40px;font-size:14px;padding:0 16px}
 .pestanas{flex-wrap:wrap}
 #capaMp .btn{justify-content:center;text-align:center}
+.ver-unidades{border:0;background:none;padding:4px 0;font:inherit;font-size:14px;font-weight:600;color:var(--oliva);text-decoration:underline;text-underline-offset:3px;cursor:pointer;white-space:nowrap}
+.pd-cab{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.pd-cab div{background:var(--crema2);border-radius:12px;padding:8px 10px;min-width:0}
+.pd-cab small{display:block;font-size:11.5px;color:var(--suave)}
+.pd-cab b{font-size:14px;display:block;overflow-wrap:anywhere}
+.pd-items{display:grid;gap:8px}
+.pd-item{display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:12px;background:#fff;border:1px solid var(--linea);border-radius:12px;padding:8px 12px}
+.pd-item img,.pd-item i{width:48px;height:48px;border-radius:8px;object-fit:cover;background:var(--crema)}
+.pd-item b{display:block;font-size:15px}
+.pd-item span{font-size:13px;color:var(--suave)}
+.pd-item strong{font-size:15px}
+.pd-total{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding:12px 14px;border-radius:12px;background:var(--tinta);color:#fff}
+.pd-total b{font-size:18px}

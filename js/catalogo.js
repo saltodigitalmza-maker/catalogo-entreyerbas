@@ -63,6 +63,7 @@
         el("button", { class: "mini sig", type: "button", "aria-label": "Foto siguiente", onclick: (e) => { e.stopPropagation(); ir(1); } }, flechaSvg("M9 6l6 6-6 6")));
     }
     const ins = insignia(p); if (ins) caja.append(ins);
+    if (p.estrella && !agotado(p)) caja.append(el("span", { class: "cinta-nuevo", text: "Nuevo" }));
     return caja;
   }
   function tarjeta(p) {
@@ -93,11 +94,15 @@
   }
 
   /* ---------- categorías (filtro) ---------- */
-  function categorias() { return [...new Set(productos.map((p) => p.categoria).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es")); }
+  // Orden y explicación de cada categoría: vienen de CONFIG.CATEGORIAS; las demás van después, por nombre.
+  const infoCat = (window.CONFIG || {}).CATEGORIAS || [];
+  const posCat = (c) => { const i = infoCat.findIndex((x) => x.nombre === c); return i < 0 ? 999 : i; };
+  const detalleCat = (c) => (infoCat.find((x) => x.nombre === c) || {}).detalle || "";
+  function categorias() { return [...new Set(productos.map((p) => p.categoria).filter(Boolean))].sort((a, b) => posCat(a) - posCat(b) || a.localeCompare(b, "es")); }
   function pintarCategorias() {
     const op = (valor, nombre, n) => el("button", { class: "opcion-cat", type: "button", role: "radio", "aria-checked": String(filtro.cat === valor),
       onclick: () => { filtro.cat = valor; cerrar("capaCategorias"); pintarCategorias(); pintarLista(); document.getElementById("tituloLista").scrollIntoView({ behavior: "smooth", block: "start" }); } },
-      el("span", {}, el("b", { text: nombre }), el("small", { text: `${n} ${n === 1 ? "producto" : "productos"}` })), el("i", { text: filtro.cat === valor ? "✓" : "" }));
+      el("span", {}, el("b", { text: nombre }), detalleCat(valor) ? el("small", { class: "det", text: detalleCat(valor) }) : null, el("small", { text: `${n} ${n === 1 ? "producto" : "productos"}` })), el("i", { text: filtro.cat === valor ? "✓" : "" }));
     $("listaCat").replaceChildren(op("Todos", "Todas", productos.length), ...categorias().map((c) => op(c, c, productos.filter((p) => p.categoria === c).length)));
     const activa = filtro.cat !== "Todos";
     $("catActual").textContent = activa ? filtro.cat : "Categorías";
@@ -110,9 +115,14 @@
   const norm = (s) => String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   function pintarLista() {
     const q = norm(filtro.texto);
-    const lista = ordenar(productos.filter((p) => (filtro.cat === "Todos" || p.categoria === filtro.cat) && (!q || norm(`${p.titulo} ${p.descripcion} ${p.categoria}`).includes(q))));
+    // El producto estrella (ej.: Box Descubrimiento) va siempre primero en la lista.
+    const primero = (x) => (x.estrella && !agotado(x) ? 1 : 0);
+    const lista = ordenar(productos.filter((p) => (filtro.cat === "Todos" || p.categoria === filtro.cat) && (!q || norm(`${p.titulo} ${p.descripcion} ${p.categoria}`).includes(q)))).sort((a, b) => primero(b) - primero(a));
     $("tituloLista").textContent = q ? "Resultados" : filtro.cat === "Todos" ? "Todos los productos" : filtro.cat;
     $("btnLimpiar").hidden = filtro.cat === "Todos";
+    const det = !q && filtro.cat !== "Todos" ? detalleCat(filtro.cat) : "";
+    $("detalleCat").hidden = !det; $("detalleCat").textContent = det;
+    pintarElegir();
     $("grilla").replaceChildren(...(lista.length ? lista.map(tarjeta) : [el("p", { class: "vacio", text: productos.length ? "No encontramos productos con esa búsqueda." : "Pronto vas a ver los productos acá." })]));
     const dest = masElegidas();
     $("secDestacados").hidden = !dest.length || !!q;
@@ -146,6 +156,161 @@
   const soltarRiel = () => { arrastrandoRiel = false; $("destacados").style.scrollBehavior = ""; };
   $("riel").addEventListener("pointerup", soltarRiel); $("riel").addEventListener("pointercancel", soltarRiel);
   const obsRiel = new ResizeObserver(moverRiel); obsRiel.observe($("destacados"));
+
+
+  /* ---------- producto estrella: ventana al entrar ---------- */
+  const TEST = (window.CONFIG || {}).TEST;
+  const estrella = () => productos.find((p) => p.estrella && !agotado(p));
+  const fotoDe = (p) => (p.imagenes || [])[0] || "img/logo.jpg";
+  const K_PROMO = "ey_promo_vista";
+  // "Una orgánica suave: amable…" → "Una orgánica suave" (las 4 primeras viñetas con dos puntos)
+  const queTrae = (p) => (p.descripcion || "").split("\n").map((l) => l.trim()).filter((l) => /^[•\-*]\s*.+:/.test(l))
+    .map((l) => l.replace(/^[•\-*]\s*/, "").split(":")[0].trim()).slice(0, 4);
+  function pintarPromo(p) {
+    const [titulo, ...resto] = p.titulo.split(":"), lema = resto.join(":").trim();
+    $("promoFoto").src = fotoDe(p);
+    $("promoTitulo").textContent = titulo.trim();
+    $("promoLema").textContent = lema; $("promoLema").hidden = !lema;
+    const items = queTrae(p);
+    $("promoTrae").hidden = items.length < 2;
+    $("promoTrae").replaceChildren(...items.map((t, i) => el("li", {}, el("span", { text: String(i + 1).padStart(2, "0") }), t)));
+    const fin = precioFinal(p);
+    $("promoPrecio").replaceChildren(...(sinPrecio(p) ? [el("b", { text: "Consultar precio" })] : [
+      el("b", { text: plata(fin) }),
+      tieneDescuento(p) ? el("s", { text: plata(p.precio) }) : null,
+      tieneDescuento(p) ? el("em", { text: `−${porcentaje(p)}%` }) : null].filter(Boolean)));
+    $("promoAgregar").onclick = () => { cerrar("capaPromo"); agregar(p.id); };
+    $("promoVer").onclick = () => { cerrar("capaPromo"); abrirProducto(p.id); };
+  }
+  function mostrarPromo() {
+    const p = estrella(); if (!p) return;
+    try { if (sessionStorage.getItem(K_PROMO)) return; sessionStorage.setItem(K_PROMO, "1"); } catch {}
+    if (location.hash.startsWith("#producto-") || document.querySelector(".capa.abierta")) return;
+    pintarPromo(p); abrir("capaPromo"); setTimeout(() => document.querySelector(".tarjeta-promo").focus({ preventScroll: true }), 120); emitir("vista", { id: p.id, origen: "ventana" });
+  }
+
+  /* ---------- test "Encontrá tu yerba ideal" ---------- */
+  let test = { paso: -1, resp: [] }; // paso -1: sin empezar · 0..n-1: preguntando · n: resultado
+  const NOMBRES_PASO = ["Tu mate", "Sensación", "Hoy tomás"];
+  // Puntaje: cada paso suma su peso si el producto tiene la primera etiqueta de la opción
+  // elegida, y la mitad si tiene alguna de las otras.
+  function puntajeTest(p) {
+    const tags = new Set(p.perfil || []); let pts = 0; const motivos = [];
+    test.resp.forEach((r, i) => {
+      const paso = TEST.pasos[i], op = paso.opciones[r]; if (!op) return;
+      const [pri, ...resto] = op.etiquetas || [];
+      if (tags.has(pri)) { pts += paso.peso || 1; motivos.push(pri); }
+      else { const otra = resto.find((t) => tags.has(t)); if (otra) { pts += (paso.peso || 1) / 2; motivos.push(otra); } }
+    });
+    return { pts, motivos: [...new Set(motivos)] };
+  }
+  function recomendar() {
+    return productos.filter((p) => !agotado(p) && (p.perfil || []).length).map((p) => ({ p, ...puntajeTest(p) }))
+      .sort((a, b) => b.pts - a.pts || puntaje(b.p) - puntaje(a.p) || (a.p.orden ?? 0) - (b.p.orden ?? 0));
+  }
+  const razonDe = (id) => ((TEST.etiquetas || []).find((e) => e.id === id) || {}).razon;
+  function ruta(actual) {
+    const n = TEST.pasos.length;
+    return el("ol", { class: "ruta", "aria-label": actual < n ? `Paso ${actual + 1} de ${n}` : "Test completo" },
+      ...TEST.pasos.map((_, i) => el("li", { class: i < actual ? "hecho" : i === actual ? "ahora" : "" },
+        el("i", { text: i < actual ? "✓" : String(i + 1) }), el("span", { text: NOMBRES_PASO[i] || `Paso ${i + 1}` }))));
+  }
+  function irA(paso) { test.paso = paso; pintarTest(); enfocarTest(); }
+  function pintarTest() {
+    const caja = $("test");
+    caja.hidden = !TEST || Util.secciones(ajustes).test.activo === false || !productos.some((p) => (p.perfil || []).length);
+    if (caja.hidden) return;
+    const n = TEST.pasos.length;
+    if (test.paso < 0) {
+      const tx = Util.secciones(ajustes).test;
+      caja.replaceChildren(
+        tx.etiqueta ? el("span", { class: "novedad", text: tx.etiqueta }) : null,
+        el("h2", { text: tx.titulo }), tx.subtitulo ? el("p", { class: "sub", text: tx.subtitulo }) : null,
+        ruta(-1),
+        el("button", { class: "btn cta", type: "button", text: tx.boton || "Empezar", onclick: () => { test = { paso: 0, resp: [] }; irA(0); emitir("test", { etapa: "inicio" }); } }),
+        tx.nota ? el("span", { class: "nota", text: tx.nota }) : null);
+      return;
+    }
+    if (test.paso < n) {
+      const paso = TEST.pasos[test.paso];
+      caja.replaceChildren(
+        ruta(test.paso),
+        el("h3", { text: paso.pregunta }),
+        el("div", { class: "opciones-t", role: "group", "aria-label": paso.pregunta }, ...paso.opciones.map((op, i) =>
+          el("button", { class: "op", type: "button", "aria-pressed": String(test.resp[test.paso] === i), onclick: () => {
+            test.resp[test.paso] = i; irA(test.paso + 1);
+            if (test.paso === n) emitir("test", { etapa: "resultado", respuestas: [...test.resp], id: recomendar()[0]?.p.id });
+          } }, el("b", { text: "ABCDEF"[i] }), el("span", { text: op.texto })))),
+        el("button", { class: "enlace volver", type: "button", text: test.paso ? "← Volver al paso anterior" : "Cancelar", onclick: () => irA(test.paso ? test.paso - 1 : -1) }));
+      return;
+    }
+    const lista = recomendar(), mejor = lista[0];
+    if (!mejor) { test = { paso: -1, resp: [] }; return pintarTest(); }
+    const otras = lista.slice(1, 4).filter((x) => x.pts > 0);
+    const box = estrella(), p = mejor.p;
+    const foto = el("div", { class: "foto", role: "button", tabindex: "0", "aria-label": `Ver ${p.titulo}` }, el("img", { src: fotoDe(p), alt: "" }));
+    foto.onclick = () => abrirProducto(p.id); foto.onkeydown = (e) => { if (e.key === "Enter") abrirProducto(p.id); };
+    caja.replaceChildren(
+      ruta(n),
+      el("span", { class: "novedad", text: "Tu yerba ideal" }),
+      el("h3", { text: "Te recomendamos" }),
+      el("article", { class: "ganadora" }, foto, el("h4", { text: p.titulo }), bloquePrecio(p),
+        mejor.motivos.length ? el("ul", { class: "razones", "aria-label": "Por qué te la recomendamos" }, ...mejor.motivos.slice(0, 3).map(razonDe).filter(Boolean).map((t) => el("li", { text: t }))) : null,
+        el("div", { class: "acciones-t" },
+          el("button", { class: "btn ancho", type: "button", text: "Agregar al pedido", onclick: () => agregar(p.id) }),
+          el("button", { class: "enlace", type: "button", text: "Ver detalle", onclick: () => abrirProducto(p.id) }))),
+      otras.length ? el("div", { class: "otras" }, el("h5", { text: "También te pueden gustar" }), ...otras.map(({ p: o }) => {
+        const fila = el("div", { class: "otra", role: "button", tabindex: "0", "aria-label": `Ver ${o.titulo}` },
+          el("img", { src: fotoDe(o), alt: "" }),
+          el("span", { class: "nom", text: o.titulo }),
+          el("span", { class: "pr" }, el("b", { text: sinPrecio(o) ? "Consultar" : plata(precioFinal(o)) }), tieneDescuento(o) ? el("s", { text: plata(o.precio) }) : null),
+          el("button", { class: "mas", type: "button", text: "+", "aria-label": `Agregar ${o.titulo}`, onclick: (e) => { e.stopPropagation(); agregar(o.id); } }));
+        fila.onclick = () => abrirProducto(o.id); fila.onkeydown = (e) => { if (e.key === "Enter" && e.target === fila) abrirProducto(o.id); };
+        return fila;
+      })) : null,
+      el("div", { class: "pie-res" },
+        box && box.id !== p.id ? el("button", { class: "enlace", type: "button", text: `¿Todavía dudás? Probá el ${box.titulo.split(":")[0].trim()}`, onclick: () => abrirProducto(box.id) }) : null,
+        el("button", { class: "enlace", type: "button", text: "Hacer el test de nuevo", onclick: () => { test = { paso: 0, resp: [] }; irA(0); } })));
+  }
+  function enfocarTest() {
+    const c = $("test"), r = c.getBoundingClientRect();
+    if (r.top < 70 || r.top > innerHeight * 0.45) c.scrollIntoView({ behavior: "smooth", block: "start" });
+    setTimeout(() => (c.querySelector(".op, .ganadora .btn, .cta") || c).focus?.({ preventScroll: true }), 80);
+  }
+  /* ---------- ofertas (al lado del test en computadora, debajo en celular) ---------- */
+  // Los que la tienda marca "En ofertas" en el panel; si no marcó ninguno, los que tienen descuento.
+  function listaOfertas() {
+    const conStock = productos.filter((p) => !agotado(p) && p.activo !== false);
+    const marcadas = conStock.filter((p) => p.oferta);
+    const base = marcadas.length ? marcadas : conStock.filter(tieneDescuento);
+    return [...base].sort((a, b) => (b.estrella ? 1 : 0) - (a.estrella ? 1 : 0) || (marcadas.length ? (a.orden ?? 0) - (b.orden ?? 0) : porcentaje(b) - porcentaje(a))).slice(0, 5);
+  }
+  function pintarOfertas() {
+    const tx = Util.secciones(ajustes).ofertas, lista = listaOfertas(), caja = $("ofertas");
+    caja.hidden = tx.activo === false || !lista.length;
+    if (caja.hidden) return;
+    caja.replaceChildren(
+      el("div", { class: "cab" }, tx.etiqueta ? el("span", { class: "novedad", text: tx.etiqueta }) : null,
+        el("h2", { id: "ofTitulo", text: tx.titulo }), tx.subtitulo ? el("p", { text: tx.subtitulo }) : null),
+      ...lista.map((p) => {
+        const fila = el("div", { class: "of", role: "button", tabindex: "0", "aria-label": `Ver ${p.titulo}` },
+          el("div", { class: "ft" }, el("img", { src: fotoDe(p), alt: "", loading: "lazy" })),
+          el("div", {}, el("div", { class: "nom", text: p.titulo }),
+            el("div", { class: "pr" }, el("b", { text: sinPrecio(p) ? "Consultar" : plata(precioFinal(p)) }), tieneDescuento(p) ? el("s", { text: plata(p.precio) }) : null,
+              tieneDescuento(p) ? el("span", { class: "pct", text: `−${porcentaje(p)}%` }) : null)),
+          el("button", { class: "mas", type: "button", text: "+", "aria-label": `Agregar ${p.titulo}`, onclick: (e) => { e.stopPropagation(); agregar(p.id); } }));
+        fila.onclick = () => abrirProducto(p.id); fila.onkeydown = (e) => { if (e.key === "Enter" && e.target === fila) abrirProducto(p.id); };
+        return fila;
+      }));
+  }
+  function pintarElegir() {
+    pintarTest(); pintarOfertas();
+    const t = !$("test").hidden, o = !$("ofertas").hidden;
+    $("elegir").hidden = !t && !o;
+    $("elegirCaja").classList.toggle("dos", t && o);
+    if (!$("capaPromo").classList.contains("abierta")) return;
+    const p = estrella(); if (p) pintarPromo(p); // precios al día (p. ej. revendedor en el plan Max)
+  }
 
   /* ---------- detalle ---------- */
   function abrirProducto(id, desdeHash) {
@@ -352,6 +517,7 @@
     carrito = carrito.filter((c) => prod(c.id));
     pintarCategorias(); pintarLista(); pintarCarrito(); revisarHash();
     emitir("listo", {});
+    setTimeout(mostrarPromo, 700);
   })();
 
   /* ---------- API para los planes (Pro / Max) ---------- */

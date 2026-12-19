@@ -149,6 +149,11 @@
     $("ajWsp").value = aj.whatsapp || ""; $("ajIg").value = aj.instagram || ""; $("ajEnvio").value = aj.texto_envio || ""; $("ajDir").value = aj.direccion || ""; $("ajAlias").value = aj.alias_pago || ""; $("ajTitular").value = aj.titular_pago || ""; $("ajAuto").checked = aj.orden_automatico !== false;
     pintarPortadas();
     $("ajMensaje").value = aj.mensaje_pedido && aj.mensaje_pedido.trim() ? aj.mensaje_pedido : MENSAJE_PREDETERMINADO;
+    const sec = Util.secciones(aj);
+    $("ajTestActivo").checked = sec.test.activo !== false; $("ajTestEtiqueta").value = sec.test.etiqueta || ""; $("ajTestTitulo").value = sec.test.titulo || "";
+    $("ajTestSub").value = sec.test.subtitulo || ""; $("ajTestBoton").value = sec.test.boton || ""; $("ajTestNota").value = sec.test.nota || "";
+    $("ajOfActivo").checked = sec.ofertas.activo !== false; $("ajOfEtiqueta").value = sec.ofertas.etiqueta || ""; $("ajOfTitulo").value = sec.ofertas.titulo || ""; $("ajOfSub").value = sec.ofertas.subtitulo || "";
+    mostrarCamposSec(); pintarOfertasAdmin();
     vistaMensaje();
     document.dispatchEvent(new CustomEvent("ey:panel"));
   }
@@ -166,7 +171,7 @@
     $("listaAdmin").replaceChildren(el("p", { class: "ayuda", text: "Cargando productos…" }));
     try { productos = await Datos.productos({ todos: true }); }
     catch (err) { $("listaAdmin").replaceChildren(el("p", { class: "error", text: "No se pudieron cargar los productos: " + err.message })); return; }
-    pintar(); pintarAgotados();
+    pintar(); pintarAgotados(); pintarOfertasAdmin();
     $("listaCat").replaceChildren(...[...new Set(productos.map((p) => p.categoria).filter(Boolean))].map((c) => el("option", { value: c })));
   }
   function pintar() {
@@ -182,7 +187,7 @@
       const fila = el("div", { class: "fila", tabindex: "0", role: "button", "aria-label": `Editar ${p.titulo}` },
         f ? el("img", { src: f, alt: "" }) : el("div", { class: "sinfoto" }),
         el("div", {}, el("h3", { text: p.titulo }), el("div", { class: "det", text: det })),
-        el("span", { class: "estado" + (p.activo === false ? " off" : agotado(p) ? " agot" : ""), text: p.activo === false ? "Oculto" : agotado(p) ? "Agotado" : (p.destacado ? "Más elegidas" : "Visible") }));
+        el("span", { class: "estado" + (p.activo === false ? " off" : agotado(p) ? " agot" : ""), text: p.activo === false ? "Oculto" : agotado(p) ? "Agotado" : (p.estrella ? "★ Estrella" : p.destacado ? "Más elegidas" : "Visible") }));
       fila.onclick = () => abrirEditor(p);
       fila.onkeydown = (e) => { if (e.key === "Enter") abrirEditor(p); };
       return fila;
@@ -212,19 +217,43 @@
         el("span", { class: "nombre" }, f ? el("img", { src: f, alt: "" }) : el("i", { class: "sinfoto" }), el("span", { text: p.titulo })), chk);
     }) : [el("p", { class: "ayuda", style: "padding:14px", text: solo ? "No hay productos agotados." : "Sin resultados." })]));
   }
+  /* ---------- ofertas (Ajustes): qué productos aparecen en el recuadro ---------- */
+  const MAX_OFERTAS = 5;
+  function mostrarCamposSec() { $("camposTest").hidden = !$("ajTestActivo").checked; $("camposOf").hidden = !$("ajOfActivo").checked; }
+  $("ajTestActivo").addEventListener("change", mostrarCamposSec);
+  $("ajOfActivo").addEventListener("change", mostrarCamposSec);
+  function pintarOfertasAdmin() {
+    const n = productos.filter((p) => p.oferta).length;
+    $("resumenOf").textContent = `· ${n} de ${MAX_OFERTAS}`;
+    $("listaOf").replaceChildren(...productos.map((p) => {
+      const f = (p.imagenes || [])[0];
+      const chk = el("input", { type: "checkbox", "aria-label": `${p.titulo}: en ofertas` });
+      chk.checked = !!p.oferta;
+      chk.addEventListener("change", async () => {
+        const valor = chk.checked;
+        if (valor && productos.filter((x) => x.oferta).length >= MAX_OFERTAS) { chk.checked = false; avisar(`Ya hay ${MAX_OFERTAS} productos en ofertas. Sacá uno para sumar otro.`); return; }
+        chk.disabled = true;
+        try { await Datos.guardarProducto({ ...p, oferta: valor }); p.oferta = valor; pintar(); pintarOfertasAdmin(); avisar(valor ? `“${p.titulo}” en ofertas ✓` : `“${p.titulo}” salió de ofertas ✓`); }
+        catch (err) { chk.checked = !valor; chk.disabled = false; avisar("No se pudo guardar: " + err.message); }
+      });
+      const det = Util.tieneDescuento(p) ? ` · −${Util.porcentaje(p)}%` : "";
+      return el("label", { class: "interruptor" + (p.oferta ? " es-agot" : "") },
+        el("span", { class: "nombre" }, f ? el("img", { src: f, alt: "" }) : el("i", { class: "sinfoto" }), el("span", { text: p.titulo + det })), chk);
+    }));
+  }
   $("buscaAgot").addEventListener("input", pintarAgotados);
   $("soloAgot").addEventListener("change", pintarAgotados);
   $("btnNuevo").onclick = () => abrirEditor(null);
 
   /* ---------- editor ---------- */
   function abrirEditor(p) {
-    ed = p ? JSON.parse(JSON.stringify(p)) : { titulo: "", categoria: "", descripcion: "", precio: "", descuento_tipo: "ninguno", descuento_valor: 0, imagenes: [], activo: true, destacado: false, orden: productos.length + 1 };
+    ed = p ? JSON.parse(JSON.stringify(p)) : { titulo: "", categoria: "", descripcion: "", precio: "", descuento_tipo: "ninguno", descuento_valor: 0, imagenes: [], activo: true, destacado: false, estrella: false, oferta: false, perfil: [], orden: productos.length + 1 };
     subidasNuevas = []; quitadas = [];
     $("edTitulo").textContent = p ? "Editar producto" : "Nuevo producto";
     $("edNombre").value = ed.titulo; $("edCat").value = ed.categoria || ""; $("edDesc").value = ed.descripcion || "";
     $("edPrecio").value = ed.precio === "" ? "" : Number(ed.precio);
     $("edTipo").value = ed.descuento_tipo || "ninguno"; $("edValor").value = Number(ed.descuento_valor) || "";
-    $("edActivo").checked = ed.activo !== false; $("edDestacado").checked = !!ed.destacado; $("edAgotado").checked = !!ed.agotado; $("edOrden").value = ed.orden ?? "";
+    $("edActivo").checked = ed.activo !== false; $("edDestacado").checked = !!ed.destacado; $("edEstrella").checked = !!ed.estrella; $("edOferta").checked = !!ed.oferta; pintarPerfil(); $("edAgotado").checked = !!ed.agotado; $("edOrden").value = ed.orden ?? "";
     $("edBorrar").hidden = !p; $("edError").textContent = "";
     const nPed = Number(ed.pedidos) || 0;
     $("edPedidos").textContent = p ? (nPed ? `Pedido ${nPed} ${nPed === 1 ? "vez" : "veces"} por WhatsApp (unidades).` : "Todavía no se pidió por WhatsApp.") : "";
@@ -290,11 +319,19 @@
     if (ed) pintarFotos();
   });
 
+  /* perfil del producto para el test del catálogo (etiquetas definidas en config.js → TEST) */
+  function pintarPerfil() {
+    const etiquetas = ((window.CONFIG || {}).TEST || {}).etiquetas || [];
+    $("edPerfilCaja").hidden = !etiquetas.length;
+    const marcadas = new Set(ed.perfil || []);
+    $("edPerfil").replaceChildren(...etiquetas.map((t) => el("label", {}, el("input", { type: "checkbox", value: t.id, checked: marcadas.has(t.id) }), el("span", { text: t.nombre }))));
+  }
   function leerForm() {
     return { ...ed, titulo: $("edNombre").value.trim(), categoria: $("edCat").value.trim(), descripcion: $("edDesc").value.trim(),
       precio: Number($("edPrecio").value) || 0, descuento_tipo: $("edTipo").value,
       descuento_valor: $("edTipo").value === "ninguno" ? 0 : Number($("edValor").value) || 0,
-      activo: $("edActivo").checked, destacado: $("edDestacado").checked, agotado: $("edAgotado").checked, orden: Number($("edOrden").value) || 0 };
+      activo: $("edActivo").checked, destacado: $("edDestacado").checked, estrella: $("edEstrella").checked, oferta: $("edOferta").checked, agotado: $("edAgotado").checked, orden: Number($("edOrden").value) || 0,
+      perfil: [...document.querySelectorAll("#edPerfil input:checked")].map((i) => i.value) };
   }
   function vistaPrecio() {
     const t = $("edTipo").value;
@@ -320,7 +357,9 @@
     if (p.descuento_tipo === "monto" && (p.descuento_valor <= 0 || p.descuento_valor >= p.precio)) { $("edError").textContent = "El descuento en pesos tiene que ser menor que el precio."; $("edValor").focus(); return; }
     ocupado = true; $("edGuardar").disabled = true; $("edGuardar").textContent = "Guardando…";
     try {
-      await Datos.guardarProducto(p);
+      const guardado = await Datos.guardarProducto(p);
+      // Solo un producto estrella: al marcar uno, se desmarca el anterior.
+      if (p.estrella) for (const o of productos.filter((x) => x.estrella && x.id !== (p.id || guardado?.id))) { try { await Datos.guardarProducto({ ...o, estrella: false }); } catch {} }
       for (const u of quitadas) { try { await Datos.borrarFoto(u); } catch {} }
       subidasNuevas = []; ocupado = false;
       await cerrarEditor(true);
@@ -414,7 +453,11 @@
     $("btnGuardarAj").disabled = true;
     try {
       aj = { ...aj, whatsapp: w, instagram: $("ajIg").value.trim().replace(/^@/, ""), texto_envio: $("ajEnvio").value.trim(), direccion: $("ajDir").value.trim(), alias_pago: alias, titular_pago: alias ? titular : "", orden_automatico: $("ajAuto").checked,
-        mensaje_pedido: $("ajMensaje").value.trim() === MENSAJE_PREDETERMINADO.trim() ? "" : $("ajMensaje").value.trim() };
+        mensaje_pedido: $("ajMensaje").value.trim() === MENSAJE_PREDETERMINADO.trim() ? "" : $("ajMensaje").value.trim(),
+        secciones: {
+          test: { activo: $("ajTestActivo").checked, etiqueta: $("ajTestEtiqueta").value.trim(), titulo: $("ajTestTitulo").value.trim() || "¿No sabés cuál elegir?",
+            subtitulo: $("ajTestSub").value.trim(), boton: $("ajTestBoton").value.trim() || "Empezar el test", nota: $("ajTestNota").value.trim() },
+          ofertas: { activo: $("ajOfActivo").checked, etiqueta: $("ajOfEtiqueta").value.trim(), titulo: $("ajOfTitulo").value.trim() || "Ofertas", subtitulo: $("ajOfSub").value.trim() } } };
       if (!/\{productos\}/.test(aj.mensaje_pedido || "{productos}")) { avisar("El mensaje tiene que incluir {productos}."); $("btnGuardarAj").disabled = false; return; }
       await Datos.guardarAjustes(aj);
       for (const u of portadasViejas) { try { await Datos.borrarFoto(u); } catch {} }

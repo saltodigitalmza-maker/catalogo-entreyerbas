@@ -13,8 +13,22 @@
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261216e">
-<link rel="stylesheet" href="css/planes.css?v=20261216e">
+<link rel="stylesheet" href="css/estilos.css?v=20261218c">
+<link rel="stylesheet" href="css/planes.css?v=20261218c">
+<style>
+.chips-perfil{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.chips-perfil label{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;font-size:14px;cursor:pointer;user-select:none}
+.chips-perfil input{position:absolute;opacity:0;pointer-events:none}
+.chips-perfil label:has(input:checked){background:var(--oliva);border-color:var(--oliva);color:#fff}
+.chips-perfil label:has(input:focus-visible){outline:2px solid var(--oliva);outline-offset:2px}
+</style>
+<style>
+.bloque-sec{border:1px solid var(--linea);border-radius:16px;padding:6px 14px 12px;margin-bottom:14px;background:#fff}
+.bloque-sec>.interruptor{border-bottom:0}
+.campos-sec[hidden]{display:none}
+.campos-sec .campo{margin-bottom:10px}
+.mini-t{display:block;margin-top:6px;font-size:15px}
+</style>
 </head>
 <body>
 
@@ -161,6 +175,30 @@
         <input type="file" id="ajArchivo" accept="image/*" hidden>
         <p class="ayuda" id="ajEstadoPortada"></p>
 
+        <h2 class="subt">Debajo de la portada</h2>
+        <p class="ayuda" style="margin-top:-6px">Dos recuadros entre la portada y el buscador. En computadora van uno al lado del otro (test a la izquierda, ofertas a la derecha); en celular, uno debajo del otro. Se guardan con “Guardar ajustes”.</p>
+        <div class="bloque-sec">
+          <label class="interruptor"><span><b>Test “Encontrá tu yerba ideal”</b><br><small class="ayuda">Ayuda a elegir con 3 preguntas. Qué yerba recomienda depende del “Perfil para el test” de cada producto.</small></span><input type="checkbox" id="ajTestActivo"></label>
+          <div class="campos-sec" id="camposTest">
+            <label class="campo"><span>Etiqueta</span><input id="ajTestEtiqueta" maxlength="24" placeholder="Novedad"><span class="ayuda">La pastilla de arriba. Vacía = no se muestra.</span></label>
+            <label class="campo"><span>Título</span><input id="ajTestTitulo" maxlength="60" placeholder="¿No sabés cuál elegir?"></label>
+            <label class="campo"><span>Subtítulo</span><input id="ajTestSub" maxlength="90" placeholder="Encontrá tu yerba ideal en 3 pasos"></label>
+            <label class="campo"><span>Texto del botón</span><input id="ajTestBoton" maxlength="30" placeholder="Empezar el test"></label>
+            <label class="campo"><span>Nota debajo del botón</span><input id="ajTestNota" maxlength="60" placeholder="Tarda menos de un minuto"></label>
+          </div>
+        </div>
+        <div class="bloque-sec">
+          <label class="interruptor"><span><b>Ofertas</b><br><small class="ayuda">Lista corta de productos con precio a la vista y botón para agregar.</small></span><input type="checkbox" id="ajOfActivo"></label>
+          <div class="campos-sec" id="camposOf">
+            <label class="campo"><span>Etiqueta</span><input id="ajOfEtiqueta" maxlength="24" placeholder="Ofertas"></label>
+            <label class="campo"><span>Título</span><input id="ajOfTitulo" maxlength="50" placeholder="Aprovechá esta semana"></label>
+            <label class="campo"><span>Subtítulo</span><input id="ajOfSub" maxlength="80" placeholder="Precios especiales por tiempo limitado"></label>
+            <b class="mini-t">Productos en ofertas <span class="ayuda" id="resumenOf"></span></b>
+            <p class="ayuda" style="margin:2px 0 8px">Marcá hasta 5. El cambio se guarda al instante. Si no marcás ninguno, se muestran solos los que tienen descuento. Para que se vea el precio tachado, cargale el descuento al producto.</p>
+            <div id="listaOf" class="lista-agot"></div>
+          </div>
+        </div>
+
         <h2 class="subt">Datos de la tienda</h2>
         <label class="campo"><span>WhatsApp que recibe los pedidos</span><input id="ajWsp" inputmode="tel" placeholder="5492614123456"><span class="ayuda">549 + código de área sin 0 + número sin 15. Ej: 261 412-3456 → 5492614123456</span></label>
         <label class="campo"><span>Dirección del local</span><input id="ajDir" maxlength="140" placeholder="Ej: Av. San Martín 1234, Ciudad, Mendoza"><span class="ayuda">Aparece al pie del catálogo con un link al mapa y en los pedidos con retiro.</span></label>
@@ -245,6 +283,11 @@
       <label class="interruptor"><span>Visible en el catálogo</span><input type="checkbox" id="edActivo" checked></label>
       <label class="interruptor"><span>Agotado<br><small class="ayuda">Se sigue viendo con la etiqueta “Agotado”, pero no se puede pedir.</small></span><input type="checkbox" id="edAgotado"></label>
       <label class="interruptor"><span>Más elegidas<br><small class="ayuda">Siempre aparece en “Más elegidas”. Los más pedidos también se suman solos.</small></span><input type="checkbox" id="edDestacado"></label>
+      <label class="interruptor"><span>En ofertas<br><small class="ayuda">Aparece en el recuadro “Ofertas” debajo de la portada (hasta 5).</small></span><input type="checkbox" id="edOferta"></label>
+      <label class="interruptor"><span>Producto estrella<br><small class="ayuda">Aparece en una ventana apenas el cliente entra al catálogo (una vez por visita). Solo puede haber uno.</small></span><input type="checkbox" id="edEstrella"></label>
+      <div class="campo" id="edPerfilCaja" hidden><span>Perfil para el test “Encontrá tu yerba ideal”</span>
+        <small class="ayuda">Marcá lo que describe a este producto. El test recomienda el que más coincide con las respuestas del cliente. Sin marcas, no aparece en el test.</small>
+        <div class="chips-perfil" id="edPerfil"></div></div>
       <p class="ayuda" id="edPedidos" style="margin:12px 0 0"></p>
       <label class="campo" style="margin-top:14px"><span>Orden (los números más chicos aparecen primero cuando no hay pedidos)</span><input id="edOrden" type="number" inputmode="numeric" step="1" placeholder="0"></label>
       <p class="error" id="edError" role="alert"></p>
@@ -262,14 +305,14 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261216e"></script>
-<script src="js/supabase.min.js?v=20261216e"></script>
-<script src="js/datos.js?v=20261216e"></script>
-<script src="js/Sortable.min.js?v=20261216e"></script>
-<script src="js/jspdf.min.js?v=20261216e"></script>
-<script src="js/xlsx.mini.min.js?v=20261216e"></script>
-<script src="js/planes-base.js?v=20261216e"></script>
-<script src="js/planes-admin.js?v=20261216e"></script>
-<script src="js/admin.js?v=20261216e"></script>
+<script src="js/config.js?v=20261218c"></script>
+<script src="js/supabase.min.js?v=20261218c"></script>
+<script src="js/datos.js?v=20261218c"></script>
+<script src="js/Sortable.min.js?v=20261218c"></script>
+<script src="js/jspdf.min.js?v=20261218c"></script>
+<script src="js/xlsx.mini.min.js?v=20261218c"></script>
+<script src="js/planes-base.js?v=20261218c"></script>
+<script src="js/planes-admin.js?v=20261218c"></script>
+<script src="js/admin.js?v=20261218c"></script>
 </body>
 </html>
