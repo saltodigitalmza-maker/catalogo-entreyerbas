@@ -434,10 +434,11 @@
       pasosBox);
   }
 
-  const cards = el("div", { class: "pro-cards" });
-  function repintarCards() { cards.replaceChildren(tarjetaMp(), tarjetaDominio()); }
+  // cada tarjeta en su propia caja, así Ajustes las ubica en su sección (Cobros / Dominio)
+  const cards = el("div", { class: "pro-cards", "data-sec": "cobros" }), cardsDom = el("div", { class: "pro-cards", "data-sec": "dominio" });
+  function repintarCards() { cards.replaceChildren(tarjetaMp()); cardsDom.replaceChildren(tarjetaDominio()); }
   repintarCards();
-  $("panelAj").prepend(cards);
+  $("panelAj").prepend(cards, cardsDom);
 
   /* =========================================================
      MAX: revendedores
@@ -445,7 +446,7 @@
   if (!P.tiene("max")) return;
 
   /* ---------- categorías (Max): renombrar de una vez, ordenar, explicación, ver cantidad y eliminar ---------- */
-  const tarjetaCats = el("div", { class: "pro-card catm" });
+  const tarjetaCats = el("div", { class: "pro-card catm", "data-sec": "categorias" });
   let filasCat = null;
   function armarFilasCat() {
     const prods = A().productos(), info = Util.infoCategorias(A().ajustes());

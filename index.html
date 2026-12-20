@@ -31,8 +31,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261219c">
-<link rel="stylesheet" href="css/planes.css?v=20261219c">
+<link rel="stylesheet" href="css/estilos.css?v=20261220c">
+<link rel="stylesheet" href="css/planes.css?v=20261220c">
+<script src="js/tema-inicio.js?v=20261220c"></script>
 </head>
 <body>
 
@@ -223,6 +224,7 @@
   <div class="envoltura">
     <div class="filtros"><label class="buscar"><span class="sr">Buscar</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="buscador" type="search" placeholder="Buscar yerba…" autocomplete="off"></label>
     <button class="btn-filtro" id="btnCategorias" type="button" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M7 12h10M10 18h4"/></svg><span id="catActual">Categorías</span></button></div>
+    <div class="chips-cat" id="chipsCat" role="group" aria-label="Categorías rápidas"></div>
   </div>
 </div>
 
@@ -494,11 +496,13 @@ legend{font-size:14px;font-weight:600;margin-bottom:6px}
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261219c"></script>
-<script src="js/supabase.min.js?v=20261219c"></script>
-<script src="js/datos.js?v=20261219c"></script>
-<script src="js/planes-base.js?v=20261219c"></script>
-<script src="js/planes-catalogo.js?v=20261219c"></script>
-<script src="js/catalogo.js?v=20261219c"></script>
+<script src="js/config.js?v=20261220c"></script>
+<script src="js/supabase.min.js?v=20261220c"></script>
+<script src="js/datos.js?v=20261220c"></script>
+<script src="js/planes-base.js?v=20261220c"></script>
+<script src="js/planes-catalogo.js?v=20261220c"></script>
+<script src="js/catalogo.js?v=20261220c"></script>
+<script src="js/temas-lista.js?v=20261220c"></script>
+<script src="js/tema.js?v=20261220c"></script>
 </body>
 </html>

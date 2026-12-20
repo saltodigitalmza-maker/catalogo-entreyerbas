@@ -127,6 +127,16 @@
     $("catActual").textContent = activa ? textoCats(filtro.cats) : "Categorías";
     $("btnCategorias").classList.toggle("activo", activa);
     $("btnCategorias").setAttribute("aria-label", activa ? `Categorías: ${textoCats(filtro.cats)}. Cambiar` : "Elegir categorías");
+    pintarChips(ofs, cats);
+  }
+  // Categorías rápidas en fila (las muestran los temas que las usan; con CSS se ocultan en los demás)
+  function pintarChips(ofs, cats) {
+    const caja = document.getElementById("chipsCat"); if (!caja) return;
+    const uno = filtro.cats.size === 1 ? [...filtro.cats][0] : null;
+    const chip = (c, txt) => el("button", { class: "chip" + (c === OFERTA ? " oferta" : ""), type: "button", "aria-pressed": String(c === null ? !filtro.cats.size : uno === c),
+      onclick: () => { filtro.cats = c === null ? new Set() : new Set([c]); selCats = new Set(filtro.cats); pintarCategorias(); pintarLista(); } }, txt);
+    caja.replaceChildren(chip(null, "Todo"), ...cats.map((c) => chip(c, nombreCat(c))));
+    const act = caja.querySelector('[aria-pressed="true"]'); if (act && act.scrollIntoView && caja.scrollWidth > caja.clientWidth) caja.scrollTo({ left: Math.max(0, act.offsetLeft - 18), behavior: "smooth" });
   }
   $("btnCategorias").onclick = () => { selCats = new Set(filtro.cats); pintarCategorias(); abrir("capaCategorias"); };
   $("catLimpiar").onclick = () => { selCats.clear(); pintarCategorias(); };
@@ -214,7 +224,7 @@
 
   /* ---------- test "Encontrá tu yerba ideal" ---------- */
   let test = { paso: -1, resp: [] }; // paso -1: sin empezar · 0..n-1: preguntando · n: resultado
-  const NOMBRES_PASO = ["Tu mate", "Sensación", "¿Qué tomás hoy?"];
+  const NOMBRES_PASO = ((window.CONFIG || {}).TEST || {}).nombresPasos || ["Tu mate", "Sensación", "¿Qué tomás hoy?"];
   // Puntaje: cada paso suma su peso si el producto tiene la primera etiqueta de la opción
   // elegida, y la mitad si tiene alguna de las otras.
   function puntajeTest(p) {
@@ -276,7 +286,7 @@
     foto.onclick = () => abrirProducto(p.id); foto.onkeydown = (e) => { if (e.key === "Enter") abrirProducto(p.id); };
     caja.replaceChildren(
       ruta(n),
-      el("span", { class: "novedad", text: "Tu yerba ideal" }),
+      el("span", { class: "novedad", text: ((window.CONFIG || {}).TEST || {}).etiquetaResultado || "Tu yerba ideal" }),
       el("h3", { text: "Te recomendamos" }),
       el("article", { class: "ganadora" }, foto, el("h4", { text: p.titulo }), bloquePrecio(p),
         mejor.motivos.length ? el("ul", { class: "razones", "aria-label": "Por qué te la recomendamos" }, ...mejor.motivos.slice(0, 3).map(razonDe).filter(Boolean).map((t) => el("li", { text: t }))) : null,
@@ -359,7 +369,7 @@
     $("detAnt").hidden = $("detSig").hidden = fotos.length < 2;
     $("detPista").scrollLeft = 0;
     const link = enlaceProducto(p);
-    $("detCompartir").href = "https://wa.me/?text=" + encodeURIComponent(`Mirá esto en Entre Yerbas 🧉\n${p.titulo} — ${plata(precioFinal(p))}${tieneDescuento(p) ? ` (${porcentaje(p)}% OFF)` : ""}\n${link}`);
+    $("detCompartir").href = "https://wa.me/?text=" + encodeURIComponent(`Mirá esto en ${(window.CONFIG || {}).NOMBRE || "Entre Yerbas"} ${(window.CONFIG || {}).EMOJI || "🧉"}\n${p.titulo} — ${plata(precioFinal(p))}${tieneDescuento(p) ? ` (${porcentaje(p)}% OFF)` : ""}\n${link}`);
     abrir("capaProducto");
     if (!desdeHash) try { history.replaceState(null, "", "#producto-" + p.id); } catch {}
   }
@@ -525,8 +535,8 @@
   /* ---------- compartir catálogo ---------- */
   $("btnCompartir").onclick = async () => {
     const url = location.href.split("#")[0];
-    const texto = "Catálogo de Entre Yerbas 🧉 Yerbas, blends y accesorios. Pedí por WhatsApp:";
-    try { if (navigator.share) { await navigator.share({ title: "Entre Yerbas", text: texto, url }); return; } } catch (e) { if (e.name === "AbortError") return; }
+    const texto = (window.CONFIG || {}).COMPARTIR || "Catálogo de Entre Yerbas 🧉 Yerbas, blends y accesorios. Pedí por WhatsApp:";
+    try { if (navigator.share) { await navigator.share({ title: (window.CONFIG || {}).NOMBRE || "Entre Yerbas", text: texto, url }); return; } } catch (e) { if (e.name === "AbortError") return; }
     const a = el("a", { href: "https://wa.me/?text=" + encodeURIComponent(`${texto}\n${url}`), target: "_blank", rel: "noopener" });
     document.body.append(a); a.click(); a.remove();
   };
@@ -555,7 +565,7 @@
     $("avisoDemo").classList.toggle("oculto", Datos.modo !== "demo");
     try {
       const [lista, aj] = await Promise.all([Datos.productos(), Datos.ajustes()]);
-      productos = lista; ajustes = aj;
+      productos = lista; ajustes = aj; if (window.Tema) Tema.desdeAjustes(aj);
       const sacados = carrito.filter((c) => agotado(prod(c.id)));
       if (sacados.length) { carrito = carrito.filter((c) => !agotado(prod(c.id))); guardarCarrito(); setTimeout(() => avisar(sacados.length === 1 ? "Sacamos de tu pedido un producto que se agotó" : "Sacamos de tu pedido productos que se agotaron"), 600); }
     } catch (err) {

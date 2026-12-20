@@ -59,15 +59,16 @@
   function secciones(a) {
     const T = (window.CONFIG || {}).TEST || {}, g = (a && a.secciones) || {};
     const test = { activo: true, etiqueta: "Novedad", titulo: T.titulo || "¿No sabés cuál elegir?", subtitulo: T.subtitulo || "", boton: "Empezar el test", nota: "Tarda menos de un minuto", ...(g.test || {}) };
-    const ofertas = { activo: true, titulo: "Yerbas en oferta", ...(g.ofertas || {}) };
+    const titOf = (window.CONFIG || {}).OFERTAS_TITULO || "Yerbas en oferta";
+    const ofertas = { activo: true, titulo: titOf, ...(g.ofertas || {}) };
     // títulos guardados en la versión anterior (recuadro de ofertas) no sirven como nombre de categoría
-    if (!g.ofertas || !g.ofertas.nombreCategoria) ofertas.titulo = "Yerbas en oferta";
+    if (!g.ofertas || !g.ofertas.nombreCategoria) ofertas.titulo = titOf;
     return { test, ofertas };
   }
 
   /* ---------- mensaje del pedido (personalizable en Ajustes) ---------- */
   const MENSAJE_PREDETERMINADO = [
-    "¡Hola Entre Yerbas! 🧉 Quiero hacer este pedido:",
+    `¡Hola ${(window.CONFIG || {}).NOMBRE || "Entre Yerbas"}! ${(window.CONFIG || {}).EMOJI || "🧉"} Quiero hacer este pedido:`,
     "",
     "{productos}",
     "",
@@ -128,9 +129,10 @@
 
   const PORTADA = { movil: { ancho: 1080, alto: 810 }, escritorio: { ancho: 1920, alto: 640 } };
   // Portada fija del sitio: se muestra mientras no se suba otra desde el panel.
-  const PORTADA_FIJA = { movil: "img/portada-celular.jpg?v=2", escritorio: "img/portada-computadora.jpg?v=2" };
+  // CONFIG.DEMO_PORTADAS: portadas de ejemplo propias de cada negocio (opcional)
+  const PORTADA_FIJA = (Array.isArray(C.DEMO_PORTADAS) && C.DEMO_PORTADAS[0]) || { movil: "img/portada-celular.jpg?v=2", escritorio: "img/portada-computadora.jpg?v=2" };
   // Portadas de la presentación (se deslizan). Se usan mientras la tienda no cargue las suyas.
-  const PORTADAS_FIJAS = [PORTADA_FIJA, { movil: "img/portada-box-celular.jpg", escritorio: "img/portada-box-computadora.jpg" }];
+  const PORTADAS_FIJAS = Array.isArray(C.DEMO_PORTADAS) ? C.DEMO_PORTADAS : [PORTADA_FIJA, { movil: "img/portada-box-celular.jpg", escritorio: "img/portada-box-computadora.jpg" }];
   const MAX_PORTADAS = 5;
   // Lista de portadas {movil, escritorio}: la nueva columna "portadas" o, si no existe, la portada única de antes.
   function portadas(a) {
@@ -142,7 +144,8 @@
   const esEjemplo = (u) => u === undefined || u === null || String(u).startsWith("data:image/svg+xml");
 
   // Productos de Entre Yerbas. Vista de prueba: precios y pedidos SIMULADOS.
-  const EJEMPLOS = () => [
+  // CONFIG.DEMO_PRODUCTOS: productos de ejemplo propios de cada negocio (opcional)
+  const EJEMPLOS = () => (Array.isArray(C.DEMO_PRODUCTOS) ? C.DEMO_PRODUCTOS : [
     {"id": "ey-box-descubrimiento", "perfil": [], "estrella": true, "oferta": true, "titulo": "Box Descubrimiento: Mi primer salto del súper", "categoria": "Para empezar a probar", "descripcion": "¿Venís de las yerbas del súper y no sabés por dónde empezar? Probá 4 estilos distintos en paquetes chicos, sin gastar en un kilo de algo que no conocés.\n\n• Una orgánica suave: amable y sin acidez, ideal para arrancar.\n• Una barbacuá: sabor ahumado a leña, bien tradicional.\n• Una tipo uruguaya: intensa y rendidora.\n• Un blend especial: con café de algarroba, digestivo.\n• 4 paquetes fraccionados de 250 g (1 kg en total).\n• Cuando encuentres tu favorita, la pedís en 500 g.", "precio": 14800, "descuento_tipo": "monto", "descuento_valor": 900, "imagenes": ["img/productos/box-descubrimiento-fila.jpg", "img/productos/box-descubrimiento-2.jpg"], "activo": true, "destacado": false, "orden": 0, "pedidos": 6, "popularidad": 6},
     {"id": "ey-federal-premium", "perfil": ["suave", "rinde", "sin_acidez", "terere", "super", "clasica"], "estrella": false, "oferta": false, "titulo": "Federal Premium 500 g", "categoria": "Suaves y equilibradas", "descripcion": "Yerba de autor agroecológica de Santo Pipó, Misiones, hecha por una familia con tres generaciones yerbateras. Medalla de Oro en el Mundial del Mate.\n\n• Estacionamiento natural de 18 a 24 meses.\n• Secado en cinta y sin humo: sabor limpio, sin notas ahumadas.\n• Molienda gruesa, con palo equilibrado y muy poco polvo.\n• Sabor suave y equilibrado, sin aditivos ni acidez. Rinde en mateadas largas.\n• Presentación: 500 g.", "precio": 6900, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/federal-premium-1.jpg", "img/productos/federal-premium-2.jpg"], "activo": true, "destacado": false, "orden": 1, "pedidos": 5, "popularidad": 5},
     {"id": "ey-guapa", "perfil": ["suave", "energia", "super", "clasica"], "estrella": false, "oferta": false, "titulo": "Guapa 500 g", "categoria": "Suaves y equilibradas", "descripcion": "Yerba de cultivo agroecológico de Santo Pipó, Misiones, con historia yerbatera desde 1924. Gran Oro en el Mundial de la Yerba Mate.\n\n• Secado tradicional en cinta.\n• 12 meses de estacionamiento natural.\n• Molienda gruesa, con palo y bajo contenido de polvo.\n• Sabor suave, equilibrado y con cuerpo, con el amargor clásico del centro de Misiones.\n• Libre de gluten. Presentación: 500 g.", "precio": 5800, "descuento_tipo": "monto", "descuento_valor": 500, "imagenes": ["img/productos/guapa-1.jpg", "img/productos/guapa-2.jpg"], "activo": true, "destacado": true, "orden": 2, "pedidos": 7, "popularidad": 7},
@@ -155,14 +158,15 @@
     {"id": "ey-gurisa", "perfil": ["suave", "terere", "super"], "estrella": false, "oferta": false, "titulo": "Gurisa Orgánica 500 g", "categoria": "Naturales y orgánicas", "descripcion": "Yerba mate orgánica en dos versiones: Molienda Tradicional y Molienda Gruesa Suave.\n\n• Tradicional: elaborada con palo.\n• Suave: molienda gruesa, de sabor más amable.\n• Orgánica y libre de gluten (Sin TACC).\n• Presentación: 500 g cada una.", "precio": 7200, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/gurisa-1.jpg", "img/productos/gurisa-2.jpg"], "activo": true, "destacado": false, "orden": 9, "pedidos": 2, "popularidad": 2},
     {"id": "ey-eco-organico", "perfil": ["suave", "super"], "estrella": false, "oferta": false, "titulo": "Eco Orgánico Artesanal 500 g", "categoria": "Naturales y orgánicas", "descripcion": "Yerba mate de elaboración artesanal y producción orgánica, en bolsa de papel kraft.\n\n• Elaboración artesanal.\n• Libre de gluten (Sin TACC).\n• Presentación: 500 g.", "precio": 5500, "descuento_tipo": "porcentaje", "descuento_valor": 10, "imagenes": ["img/productos/eco-organico-1.jpg", "img/productos/eco-organico-2.jpg"], "activo": true, "destacado": false, "orden": 10, "pedidos": 0, "popularidad": 0},
     {"id": "ey-magia", "perfil": ["suave", "sin_acidez", "yuyos", "compuesta"], "estrella": false, "oferta": false, "titulo": "Magia con Café de Algarroba 500 g", "categoria": "Con hierbas y sabores", "descripcion": "Blend 100 % agroecológico de yerba mate con café de algarroba. Medalla de Oro en el Mundial de la Yerba Mate.\n\n• Sabor: notas tostadas que recuerdan al cacao y al café, con el dulzor suave de la algarroba equilibrando el amargor.\n• Café de algarroba: vainas de algarrobo tostadas y molidas. No tiene cafeína y aporta fibra, antioxidantes y minerales.\n• Perfil amable, conocido por ser antiácido y digestivo.\n• Presentación: 500 g.", "precio": 8200, "descuento_tipo": "ninguno", "descuento_valor": 0, "imagenes": ["img/productos/magia-1.jpg", "img/productos/magia-2.jpg"], "activo": true, "destacado": true, "orden": 11, "pedidos": 9, "popularidad": 9}
-  ].map((p) => ({ ...p, popularidad_at: new Date().toISOString() }));
+  ]).map((p) => ({ ...p, popularidad_at: new Date().toISOString() }));
 
   /* ---------- modo demo (navegador) ---------- */
   const LS = {
     leer(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
     guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } }
   };
-  const K_PROD = "ey_demo_productos_v8", K_AJ = "ey_demo_ajustes_v1", K_SES = "ey_demo_sesion_v1", K_CLAVE = "ey_demo_clave_v1", K_CORREO = "ey_demo_correo_v1";
+  const PFX = C.DEMO_CLAVE ? C.DEMO_CLAVE + "_" : ""; // cada demo guarda lo suyo por separado
+  const K_PROD = PFX + "ey_demo_productos_v8", K_AJ = PFX + "ey_demo_ajustes_v1", K_SES = PFX + "ey_demo_sesion_v1", K_CLAVE = PFX + "ey_demo_clave_v1", K_CORREO = PFX + "ey_demo_correo_v1";
   let memoria = null; // por si localStorage no está disponible
 
   const demo = {
@@ -193,7 +197,7 @@
     },
     async borrarFoto() {},
     async ajustes() {
-      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "", alias_pago: "luna.mate.ey", titular_pago: "Rosales Martín", ...LS.leer(K_AJ, {}) };
+      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "", alias_pago: "luna.mate.ey", titular_pago: "Rosales Martín", ...(C.DEMO_AJUSTES || {}), ...LS.leer(K_AJ, {}) };
       if (esEjemplo(a.portada_movil)) a.portada_movil = PORTADA_FIJA.movil;
       if (esEjemplo(a.portada_escritorio)) a.portada_escritorio = PORTADA_FIJA.escritorio;
       return a;
@@ -275,7 +279,7 @@
     async guardarAjustes(a) {
       return ok(await cliente().from("ajustes").upsert({ id: 1, whatsapp: soloDigitos(a.whatsapp), instagram: a.instagram, texto_envio: a.texto_envio,
         direccion: a.direccion, alias_pago: a.alias_pago || null, titular_pago: a.titular_pago || null, portada_movil: a.portada_movil || null, portada_escritorio: a.portada_escritorio || null,
-        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null, categorias: Array.isArray(a.categorias) ? a.categorias.slice(0, 60) : null }).select().single());
+        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, tema: a.tema || null, tema_fiestas: !!a.tema_fiestas, portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null, categorias: Array.isArray(a.categorias) ? a.categorias.slice(0, 60) : null }).select().single());
     },
     async ingresar(usuario, clave, captchaToken) {
       const email = usuario.includes("@") ? usuario.trim() : `${usuario.trim().toLowerCase()}@${C.DOMINIO_USUARIO}`;
