@@ -1,0 +1,163 @@
+/* Tema NAVIDAD Y AÑO NUEVO — rojo, verde pino y dorado sobre crema.
+   Guirnalda de luces, gorro de Papá Noel en el logo, nieve suave y cuenta regresiva (los agrega js/tema.js). */
+@font-face{font-family:"Fraunces";src:url(../fonts/fraunces-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(../fonts/fraunces-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Fraunces";src:url(../fonts/fraunces-600i.woff2) format("woff2");font-weight:600;font-style:italic;font-display:swap}
+@font-face{font-family:"Nunito";src:url(../fonts/nunito-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Nunito";src:url(../fonts/nunito-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Nunito";src:url(../fonts/nunito-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"Nunito";src:url(../fonts/nunito-800.woff2) format("woff2");font-weight:800;font-display:swap}
+
+[data-tema=navidad]{
+  --fondo:#fbf5ea; --crema:#f4e4cf; --crema2:#f8eddd; --salvia:#1f5c43; --oliva:#c8161f;
+  --tinta:#2c1713; --suave:#7a5b50; --linea:#ecd8c1; --wsp:#1f7a4c;
+  --rojo:#c8161f; --rojo2:#8e0d16; --pino:#123d2c; --oro:#d9a443;
+  --serif:"Fraunces",Georgia,serif; --sans:"Nunito",system-ui,sans-serif;
+  --radio:18px;
+}
+[data-tema=navidad] h1,[data-tema=navidad] h2,[data-tema=navidad] h3{font-weight:700;letter-spacing:-.01em}
+[data-tema=navidad] body{background:var(--fondo) radial-gradient(#ecd8c155 1.5px,transparent 2px) 0 0/26px 26px}
+
+/* Encabezado rojo con guirnalda */
+[data-tema=navidad] .cab{background:var(--rojo);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none;overflow:visible}
+[data-tema=navidad] .cab .icono{color:#fff}
+[data-tema=navidad] .cab .icono:hover{background:#ffffff22}
+[data-tema=navidad] .cab .burbuja{background:var(--oro);color:var(--rojo2)}
+[data-tema=navidad] .marca{position:relative;justify-self:center}
+[data-tema=navidad] .marca span{color:#fff;font-style:italic;font-weight:600;font-size:26px}
+[data-tema=navidad] .marca img{border:2px solid #ffffffaa}
+[data-tema=navidad] .gorro{position:absolute;left:-12px;top:-14px;width:40px;height:32px;transform:rotate(-18deg);pointer-events:none}
+[data-tema=navidad] .guirnalda{position:absolute;left:0;right:0;bottom:-15px;height:22px;display:flex;justify-content:space-around;pointer-events:none;z-index:1;
+  background:radial-gradient(120% 22px at 50% -8px,transparent 15px,#123d2c 16px,#123d2c 18px,transparent 19px) 0 0/58px 22px repeat-x;overflow:hidden}
+[data-tema=navidad] .guirnalda i{width:9px;height:13px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;margin-top:6px;background:var(--oro);box-shadow:0 0 8px 2px #ffd98a88;animation:luz 2.4s ease-in-out infinite}
+[data-tema=navidad] .guirnalda i:nth-child(3n+1){background:#ff4d4d;box-shadow:0 0 8px 2px #ff6b6b88;animation-delay:.8s}
+[data-tema=navidad] .guirnalda i:nth-child(3n+2){background:#4fd38a;box-shadow:0 0 8px 2px #6ee7a488;animation-delay:1.6s}
+[data-tema=navidad] .guirnalda i:nth-child(even){margin-top:10px}
+@media (max-width:700px){[data-tema=navidad] .guirnalda i:nth-child(n+15){display:none}}
+@keyframes luz{0%,100%{opacity:1;filter:brightness(1.15)}50%{opacity:.45;filter:brightness(.8)}}
+
+/* Nieve */
+[data-tema=navidad] .nieve{position:fixed;inset:0;pointer-events:none;z-index:45;overflow:hidden}
+[data-tema=navidad] .nieve i{position:absolute;top:-12px;border-radius:50%;background:#fff;box-shadow:0 0 4px #00000014;animation:cae linear infinite}
+@keyframes cae{0%{transform:translate(0,-10px)}50%{transform:translate(18px,50vh)}100%{transform:translate(-8px,105vh)}}
+
+/* Portada */
+[data-tema=navidad] .portada{background:var(--rojo)}
+[data-tema=navidad] .portada-puntos{background:#8e0d1688}
+[data-tema=navidad] .portada-puntos button[aria-selected=true]{background:var(--oro)}
+
+/* Cuenta regresiva */
+[data-tema=navidad] .cuenta{background:var(--pino);color:#fff;padding:18px 0;position:relative;overflow:hidden}
+[data-tema=navidad] .cuenta::before{content:"";position:absolute;inset:0;background:radial-gradient(#ffffff22 1.5px,transparent 2px) 0 0/22px 22px;pointer-events:none}
+[data-tema=navidad] .cuenta .envoltura{display:flex;align-items:center;justify-content:space-between;gap:16px;position:relative}
+[data-tema=navidad] .cuenta-tit{margin:0;font-family:var(--serif);font-style:italic;font-weight:600;font-size:clamp(19px,4.6vw,26px);line-height:1.15;color:#ffe3a3}
+[data-tema=navidad] .cuenta-sub{margin:4px 0 0;font-size:13.5px;color:#cfe3d7}
+[data-tema=navidad] .cuenta-reloj{display:flex;gap:8px;flex:none}
+[data-tema=navidad] .celda{display:grid;justify-items:center;min-width:56px;padding:8px 6px 6px;border-radius:14px;background:#fbf5ea;color:var(--rojo2)}
+[data-tema=navidad] .celda b{font-family:var(--serif);font-weight:700;font-size:26px;line-height:1}
+[data-tema=navidad] .celda span{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--suave)}
+@media (max-width:520px){[data-tema=navidad] .cuenta .envoltura{flex-direction:column;align-items:flex-start;gap:12px}[data-tema=navidad] .cuenta-reloj{width:100%}[data-tema=navidad] .celda{flex:1}}
+
+/* Test "¿Qué regalar?": tarjeta con borde cosido */
+[data-tema=navidad] .test{background:#fff;border:2px dashed #e7b9a8;border-radius:26px;box-shadow:0 0 0 8px #fff,0 18px 40px #8e0d1614}
+[data-tema=navidad] .test::before{background:radial-gradient(circle,#c8161f14 0 60%,transparent 61%);opacity:1}
+[data-tema=navidad] .novedad{color:var(--rojo);border-color:var(--rojo)}
+[data-tema=navidad] .novedad::before{background:var(--oro)}
+[data-tema=navidad] .test h2{color:var(--rojo2)}
+[data-tema=navidad] .test h2::before{content:"✦ ";color:var(--oro)}
+[data-tema=navidad] .test h2::after{content:" ✦";color:var(--oro)}
+[data-tema=navidad] .pasos-ini li,[data-tema=navidad] .op,[data-tema=navidad] .ganadora,[data-tema=navidad] .otra{background:var(--crema2);border-color:var(--linea)}
+[data-tema=navidad] .pasos-ini i,[data-tema=navidad] .ruta li.hecho i,[data-tema=navidad] .ruta li.ahora i{background:var(--pino);border-color:var(--pino)}
+[data-tema=navidad] .op b{background:#fff;color:var(--rojo)}
+[data-tema=navidad] .op[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo)}
+[data-tema=navidad] .op:hover{border-color:var(--oro)}
+[data-tema=navidad] .test .enlace{color:var(--rojo)}
+[data-tema=navidad] .razones li::before{background:#fde4df;color:var(--rojo)}
+
+/* Buscador y categorías */
+[data-tema=navidad] .barra{background:transparent;border-bottom:0;padding-top:18px}
+[data-tema=navidad] .filtros{grid-template-columns:1fr}
+[data-tema=navidad] .btn-filtro{display:none}
+[data-tema=navidad] .buscar input{border-color:var(--linea);background:#fff}
+[data-tema=navidad] .buscar input:focus{border-color:var(--rojo)}
+[data-tema=navidad] .chips-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:0 18px 4px}
+[data-tema=navidad] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=navidad] .chip{flex:none;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;font-weight:700;font-size:14px;color:var(--tinta);cursor:pointer;white-space:nowrap}
+[data-tema=navidad] .chip.oferta{border-color:var(--oro);background:#fff7e6;color:#9a6a12}
+[data-tema=navidad] .chip.oferta::before{content:"★ ";color:var(--oro)}
+[data-tema=navidad] .chip[aria-pressed=true]{background:var(--rojo);border-color:var(--rojo);color:#fff}
+
+/* Títulos */
+[data-tema=navidad] .seccion h2,[data-tema=navidad] .titulo-lista h2{color:var(--rojo2);font-size:clamp(28px,6.4vw,38px)}
+[data-tema=navidad] .seccion h2::after,[data-tema=navidad] .titulo-lista h2::after{content:" ❄";font-size:.6em;color:var(--oro);vertical-align:middle}
+[data-tema=navidad] .limpiar{color:var(--rojo)}
+[data-tema=navidad] .riel span{background:var(--rojo)}
+
+/* Tarjetas de producto */
+[data-tema=navidad] .tarjeta{background:#fff;border-radius:22px;padding:8px 8px 12px;box-shadow:0 1px 0 var(--linea),0 10px 26px #8e0d1612;margin-bottom:18px;transition:transform .2s}
+[data-tema=navidad] .tarjeta:hover{transform:translateY(-3px) rotate(-.4deg)}
+[data-tema=navidad] .carrusel .tarjeta{margin:0 0 14px}
+[data-tema=navidad] .tarjeta .foto{border-radius:16px}
+[data-tema=navidad] .tarjeta .texto,[data-tema=navidad] .tarjeta .valor{padding:0 4px}
+[data-tema=navidad] .tarjeta h3{font-size:clamp(17px,4.2vw,21px);font-weight:600}
+[data-tema=navidad] .precio .final{color:var(--rojo2);font-size:18px;font-weight:800}
+[data-tema=navidad] .ahorro{color:var(--salvia);font-weight:700}
+[data-tema=navidad] .tarjeta .btn.claro{margin:0 4px;background:var(--rojo);border-color:var(--rojo);color:#fff;font-weight:800}
+[data-tema=navidad] .tarjeta .btn.claro:hover{background:var(--rojo2)}
+[data-tema=navidad] .tarjeta .btn[disabled]{background:#eee3d6;border-color:#eee3d6;color:#8a776d}
+[data-tema=navidad] .insignia{background:var(--oro);color:var(--rojo2);box-shadow:0 0 0 3px #fff,0 4px 10px #0002}
+[data-tema=navidad] .cinta-nuevo{background:var(--pino);font-size:0;padding:6px 10px;top:auto;bottom:10px;right:auto;left:10px}
+[data-tema=navidad] .cinta-nuevo::before{content:"🎁 Ideal para regalar";font-size:11px;letter-spacing:.02em;text-transform:none}
+
+/* Botones */
+[data-tema=navidad] .btn{font-weight:800}
+[data-tema=navidad] .btn:not(.claro):not(.wsp){background:var(--rojo);border-color:var(--rojo)}
+[data-tema=navidad] .btn.claro{border-color:var(--rojo);color:var(--rojo)}
+[data-tema=navidad] .copiar{border-color:var(--rojo);color:var(--rojo)}
+[data-tema=navidad] .copiar.ok{background:var(--rojo);color:#fff}
+
+/* Carrito flotante */
+[data-tema=navidad] .flotante{z-index:46}
+[data-tema=navidad] .flotante .btn{background:var(--rojo);border-color:var(--rojo);box-shadow:0 0 0 3px #fbf5ea,0 10px 24px #8e0d1640}
+[data-tema=navidad] .flotante .bolsa b{background:var(--oro);color:var(--rojo2)}
+[data-tema=navidad] .flotante .total{background:#ffffff2e}
+
+/* Hojas y ventana promo */
+[data-tema=navidad] .hoja-cab h2{color:var(--rojo2)}
+[data-tema=navidad] .tarjeta-promo{border-radius:28px;box-shadow:0 0 0 6px #fbf5ea,0 30px 70px #2c171366}
+[data-tema=navidad] .promo-cinta{background:var(--pino);font-size:0!important}
+[data-tema=navidad] .promo-cinta::before{content:"🎄 Edición Navidad";font-size:12px;letter-spacing:.06em}
+[data-tema=navidad] .promo-cuerpo h2{color:var(--rojo2)}
+[data-tema=navidad] .promo-cuerpo .lema{font-style:italic;color:var(--salvia)}
+[data-tema=navidad] .promo-trae li span{color:var(--rojo)}
+[data-tema=navidad] .promo-precio b{color:var(--rojo2);font-family:var(--serif)}
+[data-tema=navidad] .promo-precio em{background:var(--oro);color:var(--rojo2)}
+
+/* Pie verde pino con borde de nieve */
+[data-tema=navidad] .pie{background:var(--pino);position:relative;margin-top:70px}
+[data-tema=navidad] .pie::before{content:"";position:absolute;left:0;right:0;top:-22px;height:24px;background:radial-gradient(circle at 18px 24px,var(--pino) 17px,transparent 18px) 0 0/36px 24px repeat-x}
+[data-tema=navidad] .pie h2{font-style:italic;color:#ffe3a3}
+[data-tema=navidad] .pie p{color:#cfe3d7}
+
+@media (prefers-reduced-motion:reduce){[data-tema=navidad] .nieve{display:none}}
+
+/* ---------- Carrito: "Tu lista de regalos" (encabezado rojo, etiquetas de regalo, costuras) ---------- */
+[data-tema=navidad] #capaPedido .hoja-cab{background:var(--rojo);border:0}
+[data-tema=navidad] #capaPedido .hoja-cab h2{color:#fff;font-style:italic;font-weight:600}
+[data-tema=navidad] #capaPedido .hoja-cab h2::before{content:"🎁 ";font-style:normal}
+[data-tema=navidad] #capaPedido .hoja-cab .icono{color:#fff}
+[data-tema=navidad] #capaPedido .item{background:#fff;border:0;border-radius:18px;padding:10px 12px;margin-bottom:10px;box-shadow:0 6px 16px #8e0d1612;position:relative;grid-template-columns:64px 1fr auto}
+[data-tema=navidad] #capaPedido .item::before{content:"";position:absolute;left:6px;top:6px;bottom:6px;width:4px;border-radius:4px;background:repeating-linear-gradient(var(--rojo) 0 8px,#fff 8px 12px,var(--pino) 12px 20px,#fff 20px 24px)}
+[data-tema=navidad] #capaPedido .item img{width:64px;height:64px;border-radius:14px;margin-left:8px}
+[data-tema=navidad] #capaPedido .item h3{font-family:var(--serif);font-weight:600;font-size:16px}
+[data-tema=navidad] .cantidad{border-color:var(--oro);background:#fff}
+[data-tema=navidad] #capaPedido .totales{background:var(--pino);color:#fff;border-radius:18px;padding:14px 16px}
+[data-tema=navidad] #capaPedido .totales .total{color:#ffe3a3;font-family:var(--serif)}
+[data-tema=navidad] #capaPedido .pago-transf,[data-tema=navidad] #capaPedido .comprobante,[data-tema=navidad] #pedForm{background:#fff;border:2px dashed #e7b9a8;border-radius:18px}
+[data-tema=navidad] #pedForm{padding:16px;margin-top:12px}
+[data-tema=navidad] #capaPedido .comp-zona{background:var(--crema2);border-color:var(--oro)}
+[data-tema=navidad] #capaPedido .comp-zona svg{stroke:var(--rojo)}
+[data-tema=navidad] #capaPedido .opciones label{background:var(--crema2);border-color:var(--linea);font-weight:700}
+[data-tema=navidad] #capaPedido .opciones label:has(input:checked){border-color:var(--rojo);background:#fde4df}
+[data-tema=navidad] #capaPedido .opciones input{accent-color:var(--rojo)}
+[data-tema=navidad] #pedEnviar{background:var(--pino);border-color:var(--pino)}

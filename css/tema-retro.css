@@ -1,0 +1,122 @@
+/* Tema RETRO — años 70, para heladerías, hamburgueserías, cafeterías, disquerías.
+   Naranja, mostaza y marrón, letra "groovy", rayos de sol, bordes marrones y carrito como ticket. */
+@font-face{font-family:"Shrikhand";src:url(../fonts/shrikhand-400.woff2) format("woff2");font-weight:400 700;font-display:swap}
+@font-face{font-family:"Rubik";src:url(../fonts/rubik-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Rubik";src:url(../fonts/rubik-500.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Rubik";src:url(../fonts/rubik-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
+
+[data-tema=retro]{
+  --fondo:#fff1d6; --crema:#ffe3b3; --crema2:#ffe9c4; --salvia:#f2b43c; --oliva:#f26b1d;
+  --tinta:#4a2812; --suave:#7d5a3f; --linea:#ecc996; --wsp:#2a9d8f;
+  --mostaza:#f2b43c; --marron:#6b3b1f; --rosa:#f49ac1; --teal:#2a9d8f;
+  --serif:"Shrikhand",Georgia,serif; --sans:"Rubik",system-ui,sans-serif;
+  --radio:22px;
+}
+[data-tema=retro] h1,[data-tema=retro] h2,[data-tema=retro] h3{font-weight:400}
+[data-tema=retro] body{background:var(--fondo) repeating-linear-gradient(0deg,transparent 0 38px,#ecc99633 38px 40px)}
+
+/* Encabezado con franjas */
+[data-tema=retro] .cab{background:var(--fondo);border-bottom:0;box-shadow:0 4px 0 var(--oliva),0 8px 0 var(--mostaza),0 12px 0 var(--teal)}
+[data-tema=retro] .marca span{font-family:var(--serif);color:var(--oliva);font-size:26px;text-shadow:2px 2px 0 var(--marron)}
+[data-tema=retro] .marca img{border:3px solid var(--marron)}
+[data-tema=retro] .icono{color:var(--marron)}
+[data-tema=retro] .burbuja{background:var(--teal)}
+[data-tema=retro] .cinta-tema{margin-top:12px;background:var(--marron);color:var(--mostaza);overflow:hidden;font-weight:800;font-size:13px;letter-spacing:.1em}
+[data-tema=retro] .cinta-pista{display:flex;width:max-content;animation:cinta-retro 24s linear infinite}
+[data-tema=retro] .cinta-fila{display:flex;padding:9px 0}
+[data-tema=retro] .cinta-fila span{flex:none;white-space:nowrap}
+[data-tema=retro] .cinta-fila span::after{content:"✸";margin:0 20px;color:var(--rosa)}
+@keyframes cinta-retro{to{transform:translateX(-50%)}}
+
+/* Portada como ventana redondeada con borde marrón */
+[data-tema=retro] .portada{width:min(1204px,calc(100% - 28px));margin:22px auto 0;border:5px solid var(--marron);border-radius:34px;overflow:hidden;box-shadow:8px 8px 0 var(--marron)}
+[data-tema=retro] .portada-puntos{background:var(--marron)}
+[data-tema=retro] .portada-puntos button[aria-selected=true]{background:var(--mostaza)}
+
+/* Buscador y categorías como fichas */
+[data-tema=retro] .barra{background:transparent;border-bottom:0;padding-top:26px}
+[data-tema=retro] .filtros{grid-template-columns:1fr}
+[data-tema=retro] .btn-filtro{display:none}
+[data-tema=retro] .buscar input{border:3px solid var(--marron);border-radius:999px;background:#fffaf0;font-weight:500}
+[data-tema=retro] .buscar svg{color:var(--marron)}
+[data-tema=retro] .chips-cat{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:0 18px 8px}
+[data-tema=retro] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=retro] .chip{flex:none;min-height:42px;padding:0 18px;border:3px solid var(--marron);border-radius:999px;background:#fffaf0;color:var(--marron);font-weight:800;font-size:14px;cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 var(--marron)}
+[data-tema=retro] .chip:nth-child(4n+2){background:#ffd8b0}
+[data-tema=retro] .chip:nth-child(4n+3){background:#cfeee9}
+[data-tema=retro] .chip:nth-child(4n){background:#ffe0ee}
+[data-tema=retro] .chip[aria-pressed=true]{background:var(--oliva);color:#fff1d6}
+
+/* Títulos groovy */
+[data-tema=retro] .seccion h2,[data-tema=retro] .titulo-lista h2{color:var(--oliva);font-size:clamp(32px,8vw,48px);text-shadow:3px 3px 0 var(--marron);transform:rotate(-2deg);transform-origin:left}
+[data-tema=retro] .limpiar{color:var(--marron)}
+[data-tema=retro] .riel::before{background:var(--linea)}
+[data-tema=retro] .riel span{background:var(--oliva)}
+[data-tema=retro] .flecha-c{border:3px solid var(--marron);background:#fffaf0;color:var(--marron)}
+
+/* Tarjetas con borde festoneado */
+[data-tema=retro] .tarjeta{background:#fffaf0;border:3px solid var(--marron);border-radius:26px;padding:10px 10px 14px;margin-bottom:22px;box-shadow:5px 5px 0 var(--marron)}
+[data-tema=retro] .carrusel .tarjeta{margin:0 0 10px}
+[data-tema=retro] .carrusel{padding:2px 8px 6px 2px}
+[data-tema=retro] .tarjeta .foto{border-radius:20px 20px 60px 20px;border:3px solid var(--marron)}
+[data-tema=retro] .tarjeta h3{font-family:var(--sans);font-weight:800;font-size:clamp(16px,4vw,19px);color:var(--marron)}
+[data-tema=retro] .precio .final{font-family:var(--serif);font-weight:400;font-size:22px;color:var(--oliva)}
+[data-tema=retro] .ahorro{color:var(--teal);font-weight:700}
+[data-tema=retro] .tarjeta .btn.claro{background:var(--mostaza);border:3px solid var(--marron);color:var(--marron);font-weight:800;box-shadow:3px 3px 0 var(--marron)}
+[data-tema=retro] .tarjeta .btn.claro:hover{background:var(--oliva);color:#fff1d6}
+[data-tema=retro] .insignia{background:var(--rosa);color:var(--marron);border:3px solid var(--marron);box-shadow:none;transform:rotate(-10deg)}
+[data-tema=retro] .insignia b{font-family:var(--serif);font-weight:400}
+[data-tema=retro] .cinta-nuevo{background:var(--teal);border:2px solid var(--marron);font-family:var(--serif);font-weight:400;letter-spacing:.02em;text-transform:none;font-size:13px}
+
+/* Botones */
+[data-tema=retro] .btn{border:3px solid var(--marron);font-weight:800}
+[data-tema=retro] .btn:not(.claro):not(.wsp){background:var(--oliva);color:#fff1d6;box-shadow:4px 4px 0 var(--marron)}
+[data-tema=retro] .btn.claro{color:var(--marron);background:#fffaf0}
+[data-tema=retro] .btn.wsp{border-color:var(--marron);box-shadow:4px 4px 0 var(--marron)}
+
+/* Carrito flotante */
+[data-tema=retro] .flotante .btn{background:var(--oliva);border:3px solid var(--marron);box-shadow:5px 5px 0 var(--marron);color:#fff1d6}
+[data-tema=retro] .flotante .bolsa b{background:var(--mostaza);color:var(--marron)}
+[data-tema=retro] .flotante .total{background:var(--marron);color:var(--mostaza)}
+
+/* Hojas, ventana y carrito como ticket de heladería */
+[data-tema=retro] .hoja{border:4px solid var(--marron);border-bottom:0}
+[data-tema=retro] .hoja-cab{border-bottom:3px dashed var(--marron)}
+[data-tema=retro] .hoja-cab h2{font-family:var(--serif);color:var(--oliva)}
+[data-tema=retro] .tarjeta-promo{border:5px solid var(--marron);box-shadow:8px 8px 0 var(--marron)}
+[data-tema=retro] .promo-foto{border-bottom:4px solid var(--marron)}
+[data-tema=retro] .promo-cinta{background:var(--teal);border:2px solid var(--marron)}
+[data-tema=retro] .promo-cuerpo h2{color:var(--oliva);text-shadow:2px 2px 0 var(--marron)}
+[data-tema=retro] .promo-cuerpo .lema{font-family:var(--sans);font-weight:700;color:var(--teal)}
+[data-tema=retro] .promo-trae,[data-tema=retro] .promo-trae li{border-color:var(--marron)}
+[data-tema=retro] .promo-trae li span{color:var(--oliva)}
+[data-tema=retro] .promo-precio b{font-family:var(--serif);font-weight:400;color:var(--oliva)}
+[data-tema=retro] .promo-precio em{background:var(--rosa);color:var(--marron)}
+[data-tema=retro] #capaPedido .hoja{background:#fffaf0;border:0;border-left:4px solid var(--marron)}
+[data-tema=retro] #capaPedido .hoja-cab{background:var(--oliva);border-bottom:0;box-shadow:0 4px 0 var(--mostaza),0 8px 0 var(--teal)}
+[data-tema=retro] #capaPedido .hoja-cab h2{color:#fff1d6;text-shadow:2px 2px 0 var(--marron)}
+[data-tema=retro] #capaPedido .hoja-cab .icono{color:#fff1d6}
+[data-tema=retro] #capaPedido .hoja-cuerpo{padding-top:24px;font-family:var(--sans)}
+[data-tema=retro] #pedItems::before{content:"TICKET N.º 0076 · HELADERÍA";display:block;text-align:center;font-weight:800;font-size:12px;letter-spacing:.2em;color:var(--suave);padding-bottom:10px;border-bottom:3px dashed var(--linea)}
+[data-tema=retro] #capaPedido .item{border-bottom:2px dashed var(--linea);grid-template-columns:56px 1fr auto}
+[data-tema=retro] #capaPedido .item img{width:56px;height:56px;border-radius:50%;border:3px solid var(--marron)}
+[data-tema=retro] #capaPedido .item h3{font-weight:800;color:var(--marron)}
+[data-tema=retro] .cantidad{border:3px solid var(--marron);background:#fff}
+[data-tema=retro] .cantidad button{color:var(--marron);font-weight:800}
+[data-tema=retro] #capaPedido .totales{background:var(--mostaza);border:3px solid var(--marron);border-radius:18px;padding:12px 16px;box-shadow:4px 4px 0 var(--marron)}
+[data-tema=retro] #capaPedido .totales .total{font-family:var(--serif);font-weight:400;color:var(--marron)}
+[data-tema=retro] #capaPedido .pago-transf,[data-tema=retro] #capaPedido .comprobante{background:#fff;border:3px solid var(--marron);border-radius:18px}
+[data-tema=retro] #capaPedido .comp-zona{background:#ffe0ee;border:3px dashed var(--marron)}
+[data-tema=retro] #capaPedido .comp-zona svg{stroke:var(--marron)}
+[data-tema=retro] #capaPedido .campo>span,[data-tema=retro] #capaPedido legend{font-weight:800;color:var(--marron)}
+[data-tema=retro] #capaPedido .campo input,[data-tema=retro] #capaPedido .campo textarea{border:3px solid var(--marron);border-radius:14px}
+[data-tema=retro] #capaPedido .opciones label{border:3px solid var(--marron);border-radius:999px;font-weight:700}
+[data-tema=retro] #capaPedido .opciones label:has(input:checked){background:var(--teal);color:#fff}
+[data-tema=retro] .opciones input{accent-color:var(--marron)}
+[data-tema=retro] #capaPedido .copiar{border:2px solid var(--marron);color:var(--marron)}
+[data-tema=retro] #pedEnviar{min-height:56px}
+
+/* Pie con rayos */
+[data-tema=retro] .pie{background:var(--oliva) repeating-conic-gradient(from 0deg at 80% 120%,#ffffff14 0 6deg,transparent 6deg 12deg);border-top:5px solid var(--marron)}
+[data-tema=retro] .pie h2{font-family:var(--serif);color:#fff1d6;text-shadow:3px 3px 0 var(--marron)}
+[data-tema=retro] .pie p{color:#ffe9c4}

@@ -1,0 +1,124 @@
+/* Tema PASTEL — tierno y redondeado, para pastelerías, cotillón, juguetería, ropa infantil.
+   Colores suaves (rosa, menta, lila), letra redondita, formas tipo burbuja y bordes ondulados. */
+@font-face{font-family:"Fredoka";src:url(../fonts/fredoka-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Fredoka";src:url(../fonts/fredoka-600.woff2) format("woff2");font-weight:600 700;font-display:swap}
+@font-face{font-family:"Quicksand";src:url(../fonts/quicksand-500.woff2) format("woff2");font-weight:400 500;font-display:swap}
+@font-face{font-family:"Quicksand";src:url(../fonts/quicksand-700.woff2) format("woff2");font-weight:600 800;font-display:swap}
+
+[data-tema=pastel]{
+  --fondo:#fff7fb; --crema:#ffe9f2; --crema2:#fff0f6; --salvia:#ffa3c4; --oliva:#ff5c93;
+  --tinta:#5b3a3a; --suave:#94706f; --linea:#f6d9e4; --wsp:#3dbb8c;
+  --menta:#8fdcc4; --lila:#c3b1ff; --manteca:#ffe08a;
+  --serif:"Fredoka",system-ui,sans-serif; --sans:"Quicksand",system-ui,sans-serif;
+  --radio:28px;
+}
+[data-tema=pastel] body{font-weight:600}
+[data-tema=pastel] h1,[data-tema=pastel] h2,[data-tema=pastel] h3{font-weight:600;letter-spacing:0}
+
+/* Encabezado con borde ondulado */
+[data-tema=pastel] .cab{background:#fff;border-bottom:0;position:sticky}
+[data-tema=pastel] .cab::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:12px;background:radial-gradient(circle at 12px 0,#fff 11px,transparent 12px) 0 0/24px 12px repeat-x;pointer-events:none}
+[data-tema=pastel] .marca span{color:var(--oliva);font-size:25px}
+[data-tema=pastel] .icono{background:var(--crema);color:var(--oliva)}
+[data-tema=pastel] .burbuja{background:var(--menta);color:var(--tinta)}
+[data-tema=pastel] .cinta-tema{background:var(--lila);color:#fff;font-size:13px;font-weight:700;overflow:hidden;padding-top:12px}
+[data-tema=pastel] .cinta-pista{display:flex;width:max-content;animation:cinta-pastel 30s linear infinite}
+[data-tema=pastel] .cinta-fila{display:flex;padding:7px 0}
+[data-tema=pastel] .cinta-fila span{flex:none;white-space:nowrap}
+[data-tema=pastel] .cinta-fila span::after{content:"♡";margin:0 18px}
+@keyframes cinta-pastel{to{transform:translateX(-50%)}}
+
+/* Portada en burbuja */
+[data-tema=pastel] .portada{width:min(1204px,calc(100% - 28px));margin:20px auto 0;border-radius:36px;overflow:hidden;box-shadow:0 14px 0 var(--crema)}
+[data-tema=pastel] .portada-puntos{background:#ffffffaa}
+[data-tema=pastel] .portada-puntos button{background:var(--salvia)}
+[data-tema=pastel] .portada-puntos button[aria-selected=true]{background:var(--oliva)}
+
+/* Buscador y categorías como gomitas */
+[data-tema=pastel] .barra{background:transparent;border-bottom:0;padding-top:26px}
+[data-tema=pastel] .filtros{grid-template-columns:1fr}
+[data-tema=pastel] .btn-filtro{display:none}
+[data-tema=pastel] .buscar input{border:2px solid var(--linea);border-radius:999px;min-height:52px;font-weight:600}
+[data-tema=pastel] .buscar svg{color:var(--oliva)}
+[data-tema=pastel] .chips-cat{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:0 18px 8px}
+[data-tema=pastel] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=pastel] .chip{flex:none;min-height:42px;padding:0 18px;border:0;border-radius:999px;background:#fff;color:var(--tinta);font-family:var(--serif);font-weight:500;font-size:15px;cursor:pointer;white-space:nowrap;box-shadow:0 4px 0 var(--linea)}
+[data-tema=pastel] .chip:nth-child(3n+1){background:#e6f8f2}
+[data-tema=pastel] .chip:nth-child(3n+2){background:#f1ecff}
+[data-tema=pastel] .chip[aria-pressed=true]{background:var(--oliva);color:#fff;box-shadow:0 4px 0 #d9407a}
+
+/* Títulos */
+[data-tema=pastel] .seccion h2,[data-tema=pastel] .titulo-lista h2{color:var(--oliva);font-size:clamp(30px,7vw,42px)}
+[data-tema=pastel] .seccion h2::before,[data-tema=pastel] .titulo-lista h2::before{content:"✿ ";color:var(--menta)}
+[data-tema=pastel] .limpiar{color:var(--oliva)}
+[data-tema=pastel] .riel::before{background:var(--linea);height:6px;border-radius:6px}
+[data-tema=pastel] .riel span{background:var(--oliva);height:6px;border-radius:6px}
+[data-tema=pastel] .flecha-c{border:0;background:#fff;color:var(--oliva);box-shadow:0 4px 0 var(--linea)}
+
+/* Tarjetas burbuja */
+[data-tema=pastel] .tarjeta{background:#fff;border-radius:30px;padding:10px 10px 14px;box-shadow:0 8px 0 var(--linea);margin-bottom:22px;transition:transform .2s}
+[data-tema=pastel] .tarjeta:hover{transform:translateY(-4px) rotate(-1deg)}
+[data-tema=pastel] .carrusel .tarjeta{margin:0 0 10px}
+[data-tema=pastel] .tarjeta .foto{border-radius:24px}
+[data-tema=pastel] .tarjeta .texto,[data-tema=pastel] .tarjeta .valor{text-align:center;justify-items:center;padding:0 4px}
+[data-tema=pastel] .precio{justify-content:center}
+[data-tema=pastel] .tarjeta h3{font-size:clamp(17px,4.4vw,21px)}
+[data-tema=pastel] .tarjeta p{font-weight:500}
+[data-tema=pastel] .precio .final{color:var(--oliva);font-family:var(--serif);font-weight:600;font-size:20px}
+[data-tema=pastel] .ahorro{color:#2fa57b}
+[data-tema=pastel] .tarjeta .btn.claro{background:var(--menta);border:0;color:var(--tinta);font-family:var(--serif);font-weight:600;font-size:16px;box-shadow:0 4px 0 #5fc3a5}
+[data-tema=pastel] .tarjeta .btn.claro:hover{background:var(--oliva);color:#fff;box-shadow:0 4px 0 #d9407a}
+[data-tema=pastel] .insignia{background:var(--manteca);color:var(--tinta);width:64px;height:64px;box-shadow:none;border-radius:42% 58% 55% 45%/50% 45% 55% 50%}
+[data-tema=pastel] .insignia b{font-family:var(--serif)}
+[data-tema=pastel] .cinta-nuevo{background:var(--lila);font-family:var(--serif);font-weight:500;letter-spacing:.02em;text-transform:none;font-size:13px}
+
+/* Botones */
+[data-tema=pastel] .btn{font-family:var(--serif);font-weight:600;letter-spacing:.01em}
+[data-tema=pastel] .btn:not(.claro):not(.wsp){background:var(--oliva);border-color:var(--oliva);box-shadow:0 4px 0 #d9407a}
+[data-tema=pastel] .btn.claro{border-color:var(--salvia);color:var(--oliva)}
+
+/* Carrito flotante */
+[data-tema=pastel] .flotante .btn{background:var(--oliva);border:0;box-shadow:0 6px 0 #d9407a,0 14px 30px #ff5c9333}
+[data-tema=pastel] .flotante .bolsa b{background:var(--manteca);color:var(--tinta)}
+[data-tema=pastel] .flotante .total{background:#ffffff33}
+
+/* Hojas, ventana y carrito "Tu cajita dulce" */
+[data-tema=pastel] .hoja{border-radius:34px 34px 0 0}
+@media (min-width:760px){[data-tema=pastel] .hoja{border-radius:34px}[data-tema=pastel] .capa.lateral .hoja{border-radius:34px 0 0 34px}}
+[data-tema=pastel] .hoja-cab h2{color:var(--oliva)}
+[data-tema=pastel] .tarjeta-promo{border-radius:36px;box-shadow:0 10px 0 var(--salvia),0 30px 60px #5b3a3a33}
+[data-tema=pastel] .promo-cinta{background:var(--lila)}
+[data-tema=pastel] .promo-cuerpo{text-align:center}
+[data-tema=pastel] .promo-cuerpo h2{color:var(--oliva)}
+[data-tema=pastel] .promo-cuerpo .lema{font-family:var(--serif);color:#2fa57b}
+[data-tema=pastel] .promo-trae{border:0;gap:8px}
+[data-tema=pastel] .promo-trae li{border:0;border-radius:18px;background:var(--crema2)}
+[data-tema=pastel] .promo-trae li span{color:var(--oliva)}
+[data-tema=pastel] .promo-precio b{font-family:var(--serif);color:var(--oliva)}
+[data-tema=pastel] .promo-precio em{background:var(--menta);color:var(--tinta)}
+[data-tema=pastel] #capaPedido .hoja{background:var(--crema2)}
+[data-tema=pastel] #capaPedido .hoja-cab{background:var(--crema2);border:0}
+[data-tema=pastel] #capaPedido .hoja-cab h2::before{content:"🧁 "}
+[data-tema=pastel] #capaPedido .item{background:#fff;border:0;border-radius:26px;padding:10px;margin-bottom:12px;box-shadow:0 5px 0 var(--linea);grid-template-columns:64px 1fr auto}
+[data-tema=pastel] #capaPedido .item img{width:64px;height:64px;border-radius:50%}
+[data-tema=pastel] #capaPedido .item h3{font-family:var(--serif);font-weight:500;font-size:16px}
+[data-tema=pastel] .cantidad{border:0;background:var(--crema)}
+[data-tema=pastel] .cantidad button{color:var(--oliva);font-weight:700}
+[data-tema=pastel] #capaPedido .totales{background:#fff;border-radius:26px;padding:14px 18px;box-shadow:0 5px 0 var(--linea)}
+[data-tema=pastel] #capaPedido .totales .total{color:var(--oliva);font-family:var(--serif);font-weight:600}
+[data-tema=pastel] #capaPedido .pago-transf,[data-tema=pastel] #capaPedido .comprobante,[data-tema=pastel] #pedForm{background:#fff;border:0;border-radius:26px;box-shadow:0 5px 0 var(--linea)}
+[data-tema=pastel] #pedForm{padding:18px;margin-top:12px}
+[data-tema=pastel] #capaPedido .comp-zona{background:#f1ecff;border:2px dashed var(--lila);border-radius:20px}
+[data-tema=pastel] #capaPedido .comp-zona svg{stroke:#8a72e8}
+[data-tema=pastel] #capaPedido .campo input,[data-tema=pastel] #capaPedido .campo textarea{border:2px solid var(--linea);border-radius:18px}
+[data-tema=pastel] #capaPedido .campo input:focus,[data-tema=pastel] #capaPedido .campo textarea:focus{border-color:var(--oliva)}
+[data-tema=pastel] #capaPedido .opciones label{border:0;border-radius:18px;background:var(--crema);font-family:var(--serif);font-weight:500}
+[data-tema=pastel] #capaPedido .opciones label:has(input:checked){background:var(--menta)}
+[data-tema=pastel] .opciones input{accent-color:var(--oliva)}
+[data-tema=pastel] #capaPedido .copiar{border-color:var(--oliva);color:var(--oliva);border-radius:999px}
+[data-tema=pastel] #pedEnviar{font-size:17px;min-height:56px;box-shadow:0 5px 0 #2a9a71}
+
+/* Pie con onda */
+[data-tema=pastel] .pie{background:var(--oliva);position:relative;margin-top:70px}
+[data-tema=pastel] .pie::before{content:"";position:absolute;left:0;right:0;top:-23px;height:24px;background:radial-gradient(circle at 20px 24px,var(--oliva) 20px,transparent 21px) 0 0/40px 24px repeat-x}
+[data-tema=pastel] .pie p{color:#ffe9f2}

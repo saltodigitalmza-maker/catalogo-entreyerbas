@@ -1,0 +1,133 @@
+/* Tema ALMACÉN — rápido y práctico, estilo app de pedidos.
+   Fondo blanco, productos en lista con foto a la derecha, categorías en fila y barra de búsqueda fija. */
+@font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bricolage-grotesque-800.woff2) format("woff2");font-weight:800;font-display:swap}
+@font-face{font-family:"Bricolage Grotesque";src:url(../fonts/bricolage-grotesque-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../fonts/dm-sans-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../fonts/dm-sans-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"DM Sans";src:url(../fonts/dm-sans-700.woff2) format("woff2");font-weight:700;font-display:swap}
+
+[data-tema=mercado]{
+  --fondo:#ffffff; --crema:#f4f2ea; --crema2:#f7f6f1; --salvia:#2f6b3f; --oliva:#1e5a34;
+  --tinta:#16211a; --suave:#5e6a62; --linea:#e8e7e0; --wsp:#1f9d55;
+  --amarillo:#ffcf3f; --rojo:#e0452b;
+  --serif:"Bricolage Grotesque",system-ui,sans-serif; --sans:"DM Sans",system-ui,sans-serif;
+  --radio:16px;
+}
+[data-tema=mercado] h1,[data-tema=mercado] h2,[data-tema=mercado] h3{font-weight:800;letter-spacing:-.02em}
+
+/* Encabezado verde */
+[data-tema=mercado] .cab{background:var(--oliva);border-bottom:0}
+[data-tema=mercado] .cab .icono{color:#fff}
+[data-tema=mercado] .cab .icono:hover{background:#ffffff1f}
+[data-tema=mercado] .cab .burbuja{background:var(--amarillo);color:var(--oliva)}
+[data-tema=mercado] .marca span{color:#fff;font-size:clamp(17px,4.8vw,22px);font-weight:800;white-space:nowrap}
+[data-tema=mercado] .marca img{border-radius:12px;width:38px;height:38px}
+
+/* Cinta fija con datos de envío */
+[data-tema=mercado] .cinta-tema{background:var(--amarillo);color:var(--oliva);font-size:13.5px;font-weight:700;overflow:hidden}
+[data-tema=mercado] .cinta-pista{display:flex;justify-content:center}
+[data-tema=mercado] .cinta-fila{display:flex;gap:22px;padding:8px 16px;white-space:nowrap;overflow-x:auto;scrollbar-width:none}
+[data-tema=mercado] .cinta-fila+.cinta-fila{display:none}
+[data-tema=mercado] .cinta-fila span{flex:none}
+[data-tema=mercado] .cinta-fila span+span::before{content:"•";margin-right:22px;opacity:.5}
+@media (max-width:759px){
+  [data-tema=mercado] .cinta-pista{justify-content:flex-start;width:max-content;animation:cinta-mov 24s linear infinite}
+  [data-tema=mercado] .cinta-fila,[data-tema=mercado] .cinta-fila+.cinta-fila{display:flex;overflow:visible;padding:8px 0;gap:0}
+  [data-tema=mercado] .cinta-fila span+span::before{content:none}
+  [data-tema=mercado] .cinta-fila span::after{content:"•";margin:0 18px;opacity:.5}
+}
+@keyframes cinta-mov{to{transform:translateX(-50%)}}
+
+/* Portada como tarjeta redondeada */
+[data-tema=mercado] .portada{background:none;width:min(1204px,calc(100% - 28px));margin:14px auto 0;border-radius:22px;overflow:hidden}
+[data-tema=mercado] .portada-puntos{background:#16211a55}
+
+/* Buscador fijo + categorías en fila */
+[data-tema=mercado] .barra{position:sticky;top:calc(64px + env(safe-area-inset-top));z-index:25;padding:12px 0 10px;border-bottom:1px solid var(--linea);background:#fffffff2;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+[data-tema=mercado] .filtros{grid-template-columns:1fr}
+[data-tema=mercado] .btn-filtro{display:none}
+[data-tema=mercado] .buscar input{background:var(--crema2);border-color:transparent;border-radius:14px;min-height:46px}
+[data-tema=mercado] .buscar input:focus{border-color:var(--oliva);background:#fff}
+[data-tema=mercado] .chips-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:10px -18px 0;padding:0 18px;scroll-padding-inline:18px}
+[data-tema=mercado] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=mercado] .chip{flex:none;min-height:38px;padding:0 16px;border-radius:999px;border:1.5px solid var(--linea);background:#fff;font-weight:700;font-size:14px;color:var(--tinta);cursor:pointer;white-space:nowrap}
+[data-tema=mercado] .chip.oferta{color:var(--rojo);border-color:#f6c7bd;background:#fff5f2}
+[data-tema=mercado] .chip[aria-pressed=true]{background:var(--oliva);border-color:var(--oliva);color:#fff}
+
+/* Títulos de sección */
+[data-tema=mercado] .seccion{padding-top:22px}
+[data-tema=mercado] .seccion h2,[data-tema=mercado] .titulo-lista h2{font-size:clamp(23px,4.6vw,30px)}
+[data-tema=mercado] .limpiar{color:var(--oliva)}
+
+/* Más pedidos: tarjetas chicas */
+[data-tema=mercado] .carrusel{grid-auto-columns:calc((100% - 28px) / 2.4)}
+@media (min-width:760px){[data-tema=mercado] .carrusel{grid-auto-columns:calc((100% - 56px) / 5)}}
+[data-tema=mercado] .carrusel .tarjeta .foto{border-radius:16px}
+[data-tema=mercado] .carrusel .tarjeta h3{font-size:16px;font-weight:700;letter-spacing:0;font-family:var(--sans)}
+[data-tema=mercado] .carrusel .tarjeta p{display:none}
+[data-tema=mercado] .carrusel .tarjeta .btn{min-height:38px;border-radius:12px;background:var(--crema2);border-color:var(--crema2);color:var(--oliva);font-weight:700}
+
+/* Lista de productos: texto a la izquierda, foto a la derecha, botón + sobre la foto */
+[data-tema=mercado] .grilla{grid-template-columns:1fr;row-gap:0;column-gap:36px}
+@media (min-width:760px){[data-tema=mercado] .grilla{grid-template-columns:1fr 1fr}}
+@media (min-width:1100px){[data-tema=mercado] .grilla{grid-template-columns:1fr 1fr 1fr}}
+[data-tema=mercado] .grilla .tarjeta{grid-row:auto;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 116px;grid-template-areas:"texto foto" "valor foto";column-gap:16px;row-gap:8px;margin:0;padding:16px 0;border-bottom:1px solid var(--linea);position:relative}
+[data-tema=mercado] .grilla .tarjeta .foto{grid-area:foto;width:116px;height:116px;aspect-ratio:auto;border-radius:16px}
+[data-tema=mercado] .grilla .tarjeta .texto{grid-area:texto;gap:4px}
+[data-tema=mercado] .grilla .tarjeta .valor{grid-area:valor;align-self:end}
+[data-tema=mercado] .grilla .tarjeta h3{font-family:var(--sans);font-weight:700;letter-spacing:0;font-size:16.5px;line-height:1.25}
+[data-tema=mercado] .grilla .tarjeta p{font-size:13.5px}
+[data-tema=mercado] .grilla .tarjeta .btn{position:absolute;right:-6px;bottom:8px;width:42px;height:42px;min-height:0;padding:0;border-radius:50%;font-size:0;background:#fff;border:1.5px solid var(--linea);box-shadow:0 4px 12px #16211a22;color:var(--oliva)}
+[data-tema=mercado] .grilla .tarjeta .btn::before{content:"+";font-size:26px;font-weight:500;line-height:1}
+[data-tema=mercado] .grilla .tarjeta .btn:hover{background:var(--oliva);color:#fff;border-color:var(--oliva)}
+[data-tema=mercado] .grilla .tarjeta .btn[disabled]::before{content:"–"}
+[data-tema=mercado] .tarjeta .mini{display:none}
+
+/* Precios y etiquetas */
+[data-tema=mercado] .precio .final{font-size:17px;font-weight:700}
+[data-tema=mercado] .ahorro{color:var(--rojo)}
+[data-tema=mercado] .insignia{top:8px;left:8px;width:auto;height:auto;border-radius:8px;padding:4px 7px;background:var(--rojo);display:flex;gap:3px;align-items:baseline;box-shadow:none}
+[data-tema=mercado] .insignia b{font-size:13px}
+[data-tema=mercado] .insignia small{font-size:9px;margin:0}
+[data-tema=mercado] .cinta-nuevo{top:auto;bottom:8px;right:auto;left:8px;background:var(--amarillo);color:var(--oliva);font-size:10.5px;padding:4px 8px;border-radius:7px}
+[data-tema=mercado] .grilla .tarjeta .cinta-nuevo{bottom:auto;top:8px;left:auto;right:8px}
+
+/* Botones */
+[data-tema=mercado] .btn{border-radius:14px}
+[data-tema=mercado] .btn:not(.claro):not(.wsp){background:var(--oliva);border-color:var(--oliva)}
+
+/* Carrito flotante como barra de app */
+[data-tema=mercado] .flotante .btn{border-radius:18px;width:min(520px,calc(100vw - 28px));background:var(--oliva);border-color:var(--oliva)}
+[data-tema=mercado] .flotante .bolsa b{background:var(--amarillo);color:var(--oliva)}
+
+/* Hojas y ventanas */
+[data-tema=mercado] .hoja{border-radius:24px 24px 0 0}
+@media (min-width:760px){[data-tema=mercado] .hoja{border-radius:24px}}
+[data-tema=mercado] .tarjeta-promo{border-radius:24px}
+[data-tema=mercado] .promo-cinta{background:var(--amarillo);color:var(--oliva)!important}
+[data-tema=mercado] .promo-precio em{background:var(--rojo)}
+[data-tema=mercado] .promo-cuerpo .lema{font-family:var(--sans);font-weight:500;font-size:18px;color:var(--suave)}
+
+/* Pie */
+[data-tema=mercado] .pie{background:#123b22}
+
+/* ---------- Carrito: estilo app de pedidos (tarjetas grises, cantidades en píldora verde) ---------- */
+[data-tema=mercado] #capaPedido .hoja{background:var(--crema2)}
+[data-tema=mercado] #capaPedido .hoja-cab{background:var(--oliva);border:0}
+[data-tema=mercado] #capaPedido .hoja-cab h2{color:#fff;font-size:22px}
+[data-tema=mercado] #capaPedido .hoja-cab .icono{color:#fff}
+[data-tema=mercado] #capaPedido .item{background:#fff;border:0;border-radius:18px;padding:10px;margin-bottom:10px;grid-template-columns:64px 1fr auto}
+[data-tema=mercado] #capaPedido .item img{width:64px;height:64px;border-radius:12px}
+[data-tema=mercado] #capaPedido .item h3{font-weight:700}
+[data-tema=mercado] #capaPedido .cantidad,[data-tema=mercado] #capaProducto .cantidad{background:var(--oliva);border-color:var(--oliva);color:#fff}
+[data-tema=mercado] #capaPedido .cantidad button,[data-tema=mercado] #capaProducto .cantidad button{color:#fff}
+[data-tema=mercado] #capaPedido .totales{background:#fff;border-radius:18px;padding:14px 16px}
+[data-tema=mercado] #capaPedido .totales .total{color:var(--oliva)}
+[data-tema=mercado] #capaPedido .pago-transf,[data-tema=mercado] #capaPedido .comprobante{background:#fff;border:0;border-radius:18px}
+[data-tema=mercado] #capaPedido .comp-zona{background:var(--crema2);border-color:var(--salvia)}
+[data-tema=mercado] #pedForm{background:#fff;border-radius:18px;padding:16px;margin-top:12px}
+[data-tema=mercado] #capaPedido .campo input,[data-tema=mercado] #capaPedido .campo textarea{background:var(--crema2);border-color:transparent;border-radius:12px}
+[data-tema=mercado] #capaPedido .campo input:focus,[data-tema=mercado] #capaPedido .campo textarea:focus{border-color:var(--oliva);background:#fff}
+[data-tema=mercado] #capaPedido .opciones label{border-radius:12px;background:var(--crema2);border-color:transparent;font-weight:700}
+[data-tema=mercado] #capaPedido .opciones label:has(input:checked){background:#e6f1e8;border-color:var(--oliva)}
+[data-tema=mercado] #pedEnviar{border-radius:14px;min-height:54px;font-size:16px}

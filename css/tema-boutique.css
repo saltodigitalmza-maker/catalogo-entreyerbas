@@ -1,0 +1,151 @@
+/* Tema BOUTIQUE — editorial y minimalista, estilo tienda de diseño europea.
+   Fondo hueso, tipografía con serifa fina, fotos verticales sin bordes, esquinas rectas y botones finos. */
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-600.woff2) format("woff2");font-weight:600;font-display:swap}
+@font-face{font-family:"Cormorant Garamond";src:url(../fonts/cormorant-garamond-500i.woff2) format("woff2");font-weight:500;font-style:italic;font-display:swap}
+@font-face{font-family:"Jost";src:url(../fonts/jost-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Jost";src:url(../fonts/jost-500.woff2) format("woff2");font-weight:500 700;font-display:swap}
+
+[data-tema=boutique]{
+  --fondo:#f7f4ef; --crema:#ece6dc; --crema2:#f1ece4; --salvia:#8a7b68; --oliva:#1f1c19;
+  --tinta:#1f1c19; --suave:#7b736a; --linea:#e0d9ce; --acento:#a5623a; --wsp:#1f1c19;
+  --serif:"Cormorant Garamond",Georgia,serif; --sans:"Jost",system-ui,sans-serif;
+  --radio:0px;
+}
+[data-tema=boutique] body{font-size:15px;letter-spacing:.01em}
+[data-tema=boutique] h1,[data-tema=boutique] h2,[data-tema=boutique] h3{font-weight:500;letter-spacing:0}
+
+/* Cinta de anuncio negra arriba de todo */
+[data-tema=boutique] .cinta-tema{background:var(--tinta);color:#efe7da;text-align:center;font-size:11.5px;letter-spacing:.22em;text-transform:uppercase;padding:9px 12px}
+[data-tema=boutique] .cinta-fila+.cinta-fila{display:none}
+
+/* Encabezado: marca en mayúsculas espaciadas, sin logo */
+[data-tema=boutique] .cab{background:#f7f4efee;border-bottom:1px solid var(--linea)}
+[data-tema=boutique] .cab .envoltura{height:70px}
+[data-tema=boutique] .marca img{display:none}
+[data-tema=boutique] .marca span{font-family:var(--serif);font-weight:600;font-size:30px;letter-spacing:.34em;text-transform:uppercase;padding-left:.34em}
+[data-tema=boutique] .icono{border-radius:0}
+[data-tema=boutique] .icono:hover{background:transparent;opacity:.6}
+[data-tema=boutique] .icono svg{stroke-width:1.3}
+[data-tema=boutique] .burbuja{background:var(--tinta);border-radius:0;top:6px}
+
+/* Portada a todo el ancho, indicadores como rayas */
+[data-tema=boutique] .portada{background:var(--crema)}
+[data-tema=boutique] .portada-puntos{background:none;backdrop-filter:none;-webkit-backdrop-filter:none;gap:8px;bottom:16px}
+[data-tema=boutique] .portada-puntos button{width:24px;height:2px;border-radius:0;background:#1f1c1940}
+[data-tema=boutique] .portada-puntos button[aria-selected=true]{width:40px;background:var(--tinta)}
+[data-tema=boutique] .portada-flecha{border-radius:0;background:#f7f4efcc;box-shadow:none}
+
+/* Test del aroma: sin caja, con líneas finas */
+[data-tema=boutique] .elegir{padding:44px 0 10px}
+[data-tema=boutique] .test{background:transparent;border:0;border-top:1px solid var(--tinta);border-bottom:1px solid var(--linea);border-radius:0;padding:34px 8px 30px}
+[data-tema=boutique] .test::before{display:none}
+[data-tema=boutique] .novedad{border:0;padding:0;letter-spacing:.24em;font-size:11px;font-weight:500;color:var(--suave)}
+[data-tema=boutique] .novedad::before{display:none}
+[data-tema=boutique] .test h2{font-size:clamp(34px,9vw,52px);font-style:italic}
+[data-tema=boutique] .test h3{font-style:italic}
+[data-tema=boutique] .pasos-ini li,[data-tema=boutique] .op,[data-tema=boutique] .ganadora,[data-tema=boutique] .otra{border-radius:0;background:transparent;border-color:var(--linea)}
+[data-tema=boutique] .pasos-ini i,[data-tema=boutique] .ruta i{border-radius:0;font-family:var(--serif);font-size:16px}
+[data-tema=boutique] .pasos-ini i{background:transparent;color:var(--tinta);border:1px solid var(--tinta)}
+[data-tema=boutique] .pasos-ini b{font-family:var(--serif);font-size:19px;font-weight:500}
+[data-tema=boutique] .op{font-family:var(--serif);font-size:19px}
+[data-tema=boutique] .op b{border-radius:0;background:transparent;border:1px solid var(--linea);font-family:var(--sans)}
+[data-tema=boutique] .op:hover{transform:none;box-shadow:none;border-color:var(--tinta)}
+[data-tema=boutique] .op[aria-pressed=true]{background:var(--tinta);color:#f7f4ef}
+[data-tema=boutique] .ganadora .foto,[data-tema=boutique] .otra img{border-radius:0}
+[data-tema=boutique] .otra .mas{border-radius:0}
+[data-tema=boutique] .razones li::before{border-radius:0}
+
+/* Buscador con línea y categorías como pestañas de texto */
+[data-tema=boutique] .barra{border-bottom:0;padding:26px 0 4px}
+[data-tema=boutique] .filtros{grid-template-columns:1fr}
+[data-tema=boutique] .btn-filtro{display:none}
+[data-tema=boutique] .buscar input{border:0;border-bottom:1px solid var(--tinta);border-radius:0;background:transparent;padding-left:32px}
+[data-tema=boutique] .buscar svg{left:0;stroke-width:1.5}
+[data-tema=boutique] .chips-cat{display:flex;gap:26px;overflow-x:auto;scrollbar-width:none;margin:18px -18px 0;padding:0 18px 2px}
+[data-tema=boutique] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=boutique] .chip{flex:none;border:0;background:none;padding:8px 0;font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;color:var(--suave);cursor:pointer;border-bottom:1px solid transparent;white-space:nowrap}
+[data-tema=boutique] .chip[aria-pressed=true]{color:var(--tinta);border-bottom-color:var(--tinta)}
+[data-tema=boutique] .chip.oferta{color:var(--acento)}
+@media (min-width:760px){[data-tema=boutique] .chips-cat{justify-content:center}}
+
+/* Títulos centrados, en itálica */
+[data-tema=boutique] .seccion{padding-top:40px}
+[data-tema=boutique] .seccion h2,[data-tema=boutique] .titulo-lista h2{font-style:italic;font-size:clamp(32px,7vw,46px)}
+[data-tema=boutique] .cab-seccion{justify-content:center;position:relative}
+[data-tema=boutique] .cab-seccion .flechas{position:absolute;right:0}
+[data-tema=boutique] .titulo-lista{justify-content:center;flex-direction:column;align-items:center;gap:4px}
+[data-tema=boutique] .detalle-cat,[data-tema=boutique] .demo{text-align:center}
+[data-tema=boutique] .limpiar{color:var(--tinta);font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:500}
+[data-tema=boutique] .flecha-c{border-radius:0;background:transparent}
+
+/* Productos: foto vertical 4:5, texto mínimo */
+[data-tema=boutique] .grilla{column-gap:14px}
+@media (min-width:960px){[data-tema=boutique] .grilla{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:28px}}
+[data-tema=boutique] .tarjeta{margin-bottom:34px;row-gap:6px}
+[data-tema=boutique] .tarjeta .foto{aspect-ratio:4/5;border-radius:0;background:var(--crema)}
+[data-tema=boutique] .tarjeta .pista img{transition:transform .6s ease}
+[data-tema=boutique] .tarjeta:hover .pista img{transform:scale(1.035)}
+[data-tema=boutique] .tarjeta .texto{text-align:center;margin-top:8px}
+[data-tema=boutique] .tarjeta h3{font-size:clamp(19px,4.6vw,23px);line-height:1.15}
+[data-tema=boutique] .tarjeta p{display:none}
+[data-tema=boutique] .tarjeta .valor{justify-items:center}
+[data-tema=boutique] .precio{justify-content:center}
+[data-tema=boutique] .precio .final{font-weight:400;font-size:15px;letter-spacing:.04em}
+[data-tema=boutique] .ahorro{display:none}
+[data-tema=boutique] .tarjeta .btn{min-height:40px;border-radius:0;border:1px solid var(--tinta);background:transparent;color:var(--tinta);font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase}
+[data-tema=boutique] .tarjeta .btn:hover{background:var(--tinta);color:#f7f4ef}
+[data-tema=boutique] .tarjeta .mini{border-radius:0}
+[data-tema=boutique] .insignia{width:auto;height:auto;border-radius:0;background:var(--acento);padding:5px 8px;box-shadow:none;display:block}
+[data-tema=boutique] .insignia b{font-size:12px;font-weight:500;letter-spacing:.06em}
+[data-tema=boutique] .insignia small{display:none}
+[data-tema=boutique] .cinta-nuevo{border-radius:0;background:#f7f4ef;color:var(--tinta);font-weight:500;letter-spacing:.22em;font-size:10px;padding:6px 10px}
+[data-tema=boutique] .riel span{background:var(--tinta)}
+[data-tema=boutique] .riel::before,[data-tema=boutique] .riel span{border-radius:0;height:1px}
+
+/* Botones generales rectos y en mayúsculas */
+[data-tema=boutique] .btn{border-radius:0;font-weight:500;letter-spacing:.14em;text-transform:uppercase;font-size:12.5px}
+[data-tema=boutique] .btn.wsp{background:var(--tinta);border-color:var(--tinta)}
+[data-tema=boutique] .campo input,[data-tema=boutique] .campo select,[data-tema=boutique] .campo textarea,[data-tema=boutique] .copiar,[data-tema=boutique] .pago-transf,[data-tema=boutique] .comprobante,[data-tema=boutique] .comp-zona{border-radius:0}
+
+/* Carrito flotante: barra negra recta */
+[data-tema=boutique] .flotante .btn{border-radius:0;background:var(--tinta);border-color:var(--tinta);letter-spacing:.16em;font-size:12px}
+[data-tema=boutique] .flotante .total{border-radius:0;letter-spacing:.06em}
+[data-tema=boutique] .flotante .bolsa b{border-radius:0;color:var(--tinta)}
+
+/* Hojas y ventana promo */
+[data-tema=boutique] .hoja,[data-tema=boutique] .tarjeta-promo{border-radius:0}
+[data-tema=boutique] .hoja-cab h2{font-style:italic;font-size:28px}
+[data-tema=boutique] .promo-x{border-radius:0}
+[data-tema=boutique] .promo-cinta{border-radius:0;background:var(--tinta)}
+[data-tema=boutique] .promo-cuerpo{text-align:center}
+[data-tema=boutique] .promo-cuerpo h2{font-size:clamp(34px,9vw,42px)}
+[data-tema=boutique] .promo-cuerpo .lema{font-style:italic;color:var(--suave)}
+[data-tema=boutique] .promo-trae li span{color:var(--acento)}
+[data-tema=boutique] .promo-precio b{font-weight:400}
+[data-tema=boutique] .promo-precio em{background:var(--acento);border-radius:0}
+
+/* Pie oscuro */
+[data-tema=boutique] .pie{background:var(--tinta);color:#efe7da}
+[data-tema=boutique] .pie h2{font-size:34px;letter-spacing:.3em;text-transform:uppercase;font-weight:600}
+[data-tema=boutique] .pie p{color:#cfc4b4}
+
+/* ---------- Carrito: cajón editorial (esquinas rectas, campos con línea, mayúsculas espaciadas) ---------- */
+[data-tema=boutique] #capaPedido .hoja-cab{border-bottom:1px solid var(--tinta);padding:18px 14px 14px 22px}
+[data-tema=boutique] #capaPedido .hoja-cab h2{font-size:30px}
+[data-tema=boutique] #capaPedido .item{grid-template-columns:76px 1fr auto;padding:16px 0}
+[data-tema=boutique] #capaPedido .item img{width:76px;height:95px;border-radius:0}
+[data-tema=boutique] #capaPedido .item h3{font-family:var(--serif);font-size:20px;font-weight:500}
+[data-tema=boutique] #capaPedido .quitar{font-size:11px;letter-spacing:.16em;text-transform:uppercase;text-decoration:none;border-bottom:1px solid currentColor;padding:2px 0}
+[data-tema=boutique] .cantidad{border-radius:0;border-color:var(--tinta)}
+[data-tema=boutique] #capaPedido .totales{border-top:1px solid var(--tinta);padding-top:14px}
+[data-tema=boutique] #capaPedido .totales .total{font-family:var(--serif);font-weight:500;font-size:26px}
+[data-tema=boutique] #capaPedido .pago-transf,[data-tema=boutique] #capaPedido .comprobante{background:transparent;border:1px solid var(--linea)}
+[data-tema=boutique] #capaPedido .pago-transf h3,[data-tema=boutique] #capaPedido .comprobante h3,[data-tema=boutique] #capaPedido .campo>span,[data-tema=boutique] #capaPedido legend{font-family:var(--sans);font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase}
+[data-tema=boutique] #capaPedido .campo input,[data-tema=boutique] #capaPedido .campo textarea{border:0;border-bottom:1px solid var(--tinta);background:transparent;padding-left:0}
+[data-tema=boutique] #capaPedido .opciones label{border-radius:0;background:transparent;letter-spacing:.06em}
+[data-tema=boutique] #capaPedido .opciones label:has(input:checked){background:var(--tinta);color:#f7f4ef;border-color:var(--tinta)}
+[data-tema=boutique] #capaPedido .opciones input{accent-color:#f7f4ef}
+[data-tema=boutique] #capaPedido .comp-zona{background:transparent;border:1px dashed var(--tinta)}
+[data-tema=boutique] #capaPedido .comp-zona svg{stroke:var(--tinta)}
+[data-tema=boutique] #pedEnviar{min-height:54px}

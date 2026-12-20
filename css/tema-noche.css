@@ -1,0 +1,138 @@
+/* Tema NOCHE — oscuro y elegante, para vinotecas, cervecerías, licores, perfumes.
+   Fondo carbón, detalles dorados, tipografía clásica con itálicas y fotos con foco de luz. */
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-600.woff2) format("woff2");font-weight:500 700;font-display:swap}
+@font-face{font-family:"Playfair Display";src:url(../fonts/playfair-display-600i.woff2) format("woff2");font-weight:500 700;font-style:italic;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Manrope";src:url(../fonts/manrope-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
+
+[data-tema=noche]{
+  color-scheme:dark;
+  --fondo:#14110f; --crema:#211b18; --crema2:#1b1714; --salvia:#8a6a3a; --oliva:#c9a45c;
+  --tinta:#efe6d8; --suave:#a99c8b; --linea:#3a312b; --wsp:#c9a45c; --vino:#6e1423; --panel:#1d1815;
+  --serif:"Playfair Display",Georgia,serif; --sans:"Manrope",system-ui,sans-serif;
+  --radio:4px;
+}
+[data-tema=noche] h1,[data-tema=noche] h2,[data-tema=noche] h3{font-weight:600}
+[data-tema=noche] ::selection{background:var(--oliva);color:#14110f}
+
+/* Superficies que en el diseño base son blancas */
+[data-tema=noche] .buscar input,[data-tema=noche] .btn-filtro,[data-tema=noche] .campo input,[data-tema=noche] .campo select,[data-tema=noche] .campo textarea,
+[data-tema=noche] .opcion-cat,[data-tema=noche] .opcion-cat i,[data-tema=noche] .copiar,[data-tema=noche] .comp-elegido,[data-tema=noche] .flecha-c{background:var(--panel);color:var(--tinta)}
+[data-tema=noche] .icono{color:var(--tinta)}
+[data-tema=noche] .icono:hover{background:#ffffff10}
+
+/* Encabezado */
+[data-tema=noche] .cab{background:#14110fe8;border-bottom:1px solid var(--linea)}
+[data-tema=noche] .marca img{border-radius:2px;width:36px;height:36px}
+[data-tema=noche] .marca span{font-style:italic;font-size:25px;color:var(--tinta)}
+[data-tema=noche] .burbuja{background:var(--oliva);color:#14110f}
+[data-tema=noche] .cinta-tema{border-bottom:1px solid var(--linea);color:var(--oliva);font-size:11.5px;letter-spacing:.2em;text-transform:uppercase;text-align:center;padding:9px 12px}
+[data-tema=noche] .cinta-fila{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+[data-tema=noche] .cinta-fila+.cinta-fila{display:none}
+@media (max-width:600px){[data-tema=noche] .cinta-fila span+span{display:none}}
+
+/* Portada con marco dorado fino */
+[data-tema=noche] .portada{background:#0f0c0b}
+[data-tema=noche] .portada::after{content:"";position:absolute;inset:12px;border:1px solid #c9a45c66;pointer-events:none}
+[data-tema=noche] .portada-puntos{background:#00000066}
+[data-tema=noche] .portada-puntos button[aria-selected=true]{background:var(--oliva)}
+[data-tema=noche] .portada-flecha{background:#14110fcc;color:var(--oliva);border:1px solid var(--oliva)}
+
+/* Test del vino */
+[data-tema=noche] .test{background:var(--panel);border:1px solid var(--linea);border-radius:4px}
+[data-tema=noche] .test::before{background:radial-gradient(circle,#6e142355,transparent 70%);opacity:1}
+[data-tema=noche] .novedad{color:var(--oliva);border-color:var(--oliva);border-radius:2px}
+[data-tema=noche] .novedad::before{background:var(--oliva)}
+[data-tema=noche] .test h2{font-style:italic}
+[data-tema=noche] .pasos-ini li,[data-tema=noche] .op,[data-tema=noche] .ganadora,[data-tema=noche] .otra{background:var(--fondo);border-color:var(--linea);border-radius:4px}
+[data-tema=noche] .pasos-ini i,[data-tema=noche] .ruta li.hecho i,[data-tema=noche] .ruta li.ahora i{background:var(--oliva);border-color:var(--oliva);color:#14110f}
+[data-tema=noche] .ruta i{background:var(--panel)}
+[data-tema=noche] .op b{background:var(--panel);color:var(--oliva)}
+[data-tema=noche] .op:hover{border-color:var(--oliva);box-shadow:none}
+[data-tema=noche] .op[aria-pressed=true]{background:var(--vino);border-color:var(--oliva);color:#fff}
+[data-tema=noche] .otra .mas{background:var(--oliva);border-color:var(--oliva);color:#14110f}
+
+/* Buscador y categorías */
+[data-tema=noche] .barra{background:var(--fondo)}
+[data-tema=noche] .filtros{grid-template-columns:1fr}
+[data-tema=noche] .btn-filtro{display:none}
+[data-tema=noche] .buscar input{border-radius:2px;border-color:var(--linea)}
+[data-tema=noche] .buscar input:focus{border-color:var(--oliva)}
+[data-tema=noche] .chips-cat{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:0 18px}
+[data-tema=noche] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=noche] .chip{flex:none;min-height:38px;padding:0 16px;border:1px solid var(--linea);border-radius:2px;background:transparent;color:var(--suave);font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;cursor:pointer;white-space:nowrap}
+[data-tema=noche] .chip[aria-pressed=true]{border-color:var(--oliva);color:var(--oliva);background:#c9a45c14}
+[data-tema=noche] .chip.oferta{color:#e3a0a8}
+
+/* Títulos con filete dorado */
+[data-tema=noche] .seccion h2,[data-tema=noche] .titulo-lista h2{font-style:italic;font-size:clamp(30px,6.6vw,42px)}
+[data-tema=noche] .seccion h2::after,[data-tema=noche] .titulo-lista h2::after{content:"";display:block;width:48px;height:1px;background:var(--oliva);margin-top:12px}
+[data-tema=noche] .limpiar{color:var(--oliva)}
+[data-tema=noche] .riel::before{background:var(--linea)}
+
+/* Tarjetas */
+[data-tema=noche] .tarjeta{background:var(--panel);border:1px solid var(--linea);padding:0 0 14px;margin-bottom:18px;transition:border-color .2s}
+[data-tema=noche] .tarjeta:hover{border-color:#c9a45c88}
+[data-tema=noche] .carrusel .tarjeta{margin:0}
+[data-tema=noche] .tarjeta .foto{border-radius:0;background:#1a1513}
+[data-tema=noche] .tarjeta .texto,[data-tema=noche] .tarjeta .valor{padding:0 12px}
+[data-tema=noche] .tarjeta h3{font-size:clamp(17px,4.2vw,21px)}
+[data-tema=noche] .tarjeta p{color:var(--suave)}
+[data-tema=noche] .precio .final{color:var(--oliva);font-weight:700}
+[data-tema=noche] .ahorro{color:#e3a0a8}
+[data-tema=noche] .tarjeta .btn.claro{margin:0 12px;border-radius:2px;border:1px solid var(--oliva);color:var(--oliva);background:transparent;letter-spacing:.14em;text-transform:uppercase;font-size:12px}
+[data-tema=noche] .tarjeta .btn.claro:hover{background:var(--oliva);color:#14110f}
+[data-tema=noche] .insignia{background:var(--vino);border:1px solid var(--oliva);border-radius:2px;width:auto;height:auto;padding:5px 8px;display:flex;gap:3px;align-items:baseline}
+[data-tema=noche] .cinta-nuevo{background:var(--oliva);color:#14110f;border-radius:2px}
+[data-tema=noche] .tarjeta .mini,[data-tema=noche] .galeria .flecha{background:#14110fcc;color:var(--oliva)}
+
+/* Botones */
+[data-tema=noche] .btn{border-radius:2px;letter-spacing:.06em}
+[data-tema=noche] .btn:not(.claro){background:var(--oliva);border-color:var(--oliva);color:#14110f}
+[data-tema=noche] .btn.claro{border-color:var(--oliva);color:var(--oliva)}
+[data-tema=noche] .btn.claro:hover{background:#c9a45c14}
+
+/* Carrito flotante */
+[data-tema=noche] .flotante .btn{border-radius:2px;background:var(--oliva);color:#14110f;box-shadow:0 10px 30px #00000088}
+[data-tema=noche] .flotante .bolsa b{background:#14110f;color:var(--oliva)}
+[data-tema=noche] .flotante .total{background:#14110f22;border-radius:2px}
+
+/* Hojas, ventanas y carrito "Tu selección" */
+[data-tema=noche] .capa{background:#000000a8}
+[data-tema=noche] .hoja,[data-tema=noche] .tarjeta-promo{background:var(--fondo);border:1px solid var(--linea);border-radius:4px 4px 0 0}
+@media (min-width:760px){[data-tema=noche] .hoja{border-radius:4px}}
+[data-tema=noche] .hoja-cab{background:var(--fondo);border-color:var(--linea)}
+[data-tema=noche] .hoja-cab h2{font-style:italic}
+[data-tema=noche] .detalle .desc{color:var(--suave)}
+[data-tema=noche] .promo-x{background:#14110fcc;color:var(--tinta)}
+[data-tema=noche] .promo-cinta{background:var(--vino);border:1px solid var(--oliva)}
+[data-tema=noche] .promo-cuerpo .lema{font-style:italic;color:var(--oliva)}
+[data-tema=noche] .promo-trae,[data-tema=noche] .promo-trae li{border-color:var(--linea)}
+[data-tema=noche] .promo-trae li span{color:var(--oliva)}
+[data-tema=noche] .promo-precio em{background:var(--vino)}
+[data-tema=noche] .promo-links button:first-child{color:var(--tinta)}
+[data-tema=noche] #capaPedido .hoja-cab{border-bottom:1px solid var(--oliva)}
+[data-tema=noche] #capaPedido .item{border-color:var(--linea);grid-template-columns:60px 1fr auto}
+[data-tema=noche] #capaPedido .item img{width:60px;height:72px;border-radius:2px;background:#1a1513}
+[data-tema=noche] #capaPedido .item h3{font-family:var(--serif);font-size:17px}
+[data-tema=noche] .cantidad{border-color:var(--linea);border-radius:2px}
+[data-tema=noche] .cantidad button{color:var(--oliva)}
+[data-tema=noche] #capaPedido .totales{border:1px solid var(--linea);padding:14px 16px;background:var(--panel)}
+[data-tema=noche] #capaPedido .totales .total{color:var(--oliva);font-family:var(--serif);font-style:italic}
+[data-tema=noche] #capaPedido .pago-transf,[data-tema=noche] #capaPedido .comprobante{background:var(--panel);border-color:var(--linea);border-radius:4px}
+[data-tema=noche] #capaPedido .comp-zona{background:var(--fondo);border-color:var(--salvia);border-radius:4px}
+[data-tema=noche] #capaPedido .comp-zona svg{stroke:var(--oliva)}
+[data-tema=noche] #capaPedido .campo input,[data-tema=noche] #capaPedido .campo textarea{border-radius:2px;border-color:var(--linea)}
+[data-tema=noche] #capaPedido .campo input:focus,[data-tema=noche] #capaPedido .campo textarea:focus{border-color:var(--oliva)}
+[data-tema=noche] #capaPedido .opciones label{border-radius:2px;border-color:var(--linea)}
+[data-tema=noche] #capaPedido .opciones label:has(input:checked){border-color:var(--oliva);background:#c9a45c14}
+[data-tema=noche] .opciones input{accent-color:var(--oliva)}
+[data-tema=noche] #pedEnviar{color:#14110f}
+[data-tema=noche] .aviso{background:var(--oliva);color:#14110f}
+
+/* Pie */
+[data-tema=noche] .pie{background:#0d0b0a;border-top:1px solid var(--linea);color:var(--tinta)}
+[data-tema=noche] .pie h2{font-style:italic;color:var(--oliva)}
+[data-tema=noche] .pie p{color:var(--suave)}
+[data-tema=noche] .pie a{color:var(--tinta)}

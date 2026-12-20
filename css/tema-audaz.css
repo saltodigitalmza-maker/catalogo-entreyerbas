@@ -1,0 +1,148 @@
+/* Tema AUDAZ — colorido y con personalidad (estilo "neo-brutalista").
+   Bordes negros gruesos, sombras duras, colores fuertes, stickers girados y cinta de anuncios en movimiento. */
+@font-face{font-family:"Archivo Black";src:url(../fonts/archivo-black-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(../fonts/space-grotesk-700.woff2) format("woff2");font-weight:600 800;font-display:swap}
+
+[data-tema=audaz]{
+  --fondo:#fff3df; --crema:#ffe7bd; --crema2:#ffeccc; --salvia:#ff5a36; --oliva:#121212;
+  --tinta:#121212; --suave:#4b443d; --linea:#121212; --wsp:#121212;
+  --tomate:#ff5a36; --azul:#3d5afe; --lima:#c6f432; --rosa:#ffb4dc; --amarillo:#ffd23f;
+  --borde:2.5px solid #121212; --dura:4px 4px 0 #121212;
+  --serif:"Archivo Black",Impact,sans-serif; --sans:"Space Grotesk",system-ui,sans-serif;
+  --radio:16px;
+}
+[data-tema=audaz] h1,[data-tema=audaz] h2,[data-tema=audaz] h3{font-weight:400;text-transform:uppercase;letter-spacing:-.01em;line-height:.98}
+[data-tema=audaz] body{font-weight:500}
+
+/* Encabezado */
+[data-tema=audaz] .cab{background:var(--fondo);border-bottom:var(--borde);backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-tema=audaz] .marca img{border:var(--borde);width:40px;height:40px}
+[data-tema=audaz] .marca span{font-size:23px;text-transform:uppercase;font-weight:400}
+[data-tema=audaz] .icono{border:var(--borde);background:#fff;width:42px;height:42px;box-shadow:2px 2px 0 #121212}
+[data-tema=audaz] .icono:hover{background:var(--lima)}
+[data-tema=audaz] .burbuja{background:var(--tomate);border:2px solid #121212;top:-6px;right:-6px}
+
+/* Cinta en movimiento */
+[data-tema=audaz] .cinta-tema{background:#121212;color:var(--lima);overflow:hidden;border-bottom:var(--borde);font-family:var(--serif);font-size:14px;letter-spacing:.04em}
+[data-tema=audaz] .cinta-pista{display:flex;width:max-content;animation:cinta-audaz 26s linear infinite}
+[data-tema=audaz] .cinta-fila{display:flex;padding:10px 0}
+[data-tema=audaz] .cinta-fila span{flex:none;white-space:nowrap}
+[data-tema=audaz] .cinta-fila span::after{content:"✺";margin:0 22px;color:var(--tomate)}
+@keyframes cinta-audaz{to{transform:translateX(-50%)}}
+
+/* Portada con borde y sombra dura */
+[data-tema=audaz] .portada{width:min(1204px,calc(100% - 32px));margin:18px auto 0;border:var(--borde);border-radius:22px;overflow:hidden;box-shadow:6px 6px 0 #121212}
+[data-tema=audaz] .portada-puntos{background:#121212;border:2px solid #fff3df}
+[data-tema=audaz] .portada-puntos button{background:#fff3df88}
+[data-tema=audaz] .portada-puntos button[aria-selected=true]{background:var(--lima)}
+[data-tema=audaz] .portada-flecha{border:var(--borde);background:#fff;box-shadow:var(--dura)}
+
+/* Test: caja amarilla con opciones "botón de juego" */
+[data-tema=audaz] .elegir{padding-top:28px}
+[data-tema=audaz] .test{background:var(--amarillo);border:var(--borde);border-radius:22px;box-shadow:6px 6px 0 #121212}
+[data-tema=audaz] .test::before{background:var(--tomate);opacity:1;border:var(--borde);width:120px;height:120px;inset:auto -50px -60px auto}
+[data-tema=audaz] .novedad{background:var(--lima);border:var(--borde);color:#121212;transform:rotate(-3deg);box-shadow:2px 2px 0 #121212;font-family:var(--serif);font-weight:400}
+[data-tema=audaz] .novedad::before{background:#121212}
+[data-tema=audaz] .test h2{font-size:clamp(30px,8.4vw,48px)}
+[data-tema=audaz] .test .sub{color:#121212}
+[data-tema=audaz] .pasos-ini li,[data-tema=audaz] .op,[data-tema=audaz] .ganadora,[data-tema=audaz] .otra{background:#fff;border:var(--borde);box-shadow:var(--dura)}
+[data-tema=audaz] .pasos-ini i,[data-tema=audaz] .ruta li.hecho i,[data-tema=audaz] .ruta li.ahora i{background:#121212;border-color:#121212;color:var(--lima)}
+[data-tema=audaz] .op{font-weight:700}
+[data-tema=audaz] .op:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 #121212;border-color:#121212}
+[data-tema=audaz] .op b{background:var(--rosa);color:#121212;border:2px solid #121212}
+[data-tema=audaz] .op[aria-pressed=true]{background:var(--azul);color:#fff;border-color:#121212}
+[data-tema=audaz] .test h3{font-family:var(--serif);text-transform:uppercase}
+[data-tema=audaz] .ganadora h4,[data-tema=audaz] .otras h5{font-family:var(--serif);text-transform:uppercase}
+[data-tema=audaz] .test .enlace{color:#121212}
+
+/* Buscador y categorías como botones gruesos */
+[data-tema=audaz] .barra{background:transparent;border-bottom:0;padding:22px 0 6px}
+[data-tema=audaz] .filtros{grid-template-columns:1fr}
+[data-tema=audaz] .btn-filtro{display:none}
+[data-tema=audaz] .buscar input{border:var(--borde);border-radius:14px;box-shadow:var(--dura);font-weight:500}
+[data-tema=audaz] .buscar svg{color:#121212}
+[data-tema=audaz] .chips-cat{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;margin:14px -18px 0;padding:2px 18px 8px}
+[data-tema=audaz] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=audaz] .chip{flex:none;min-height:40px;padding:0 16px;border:var(--borde);border-radius:999px;background:#fff;font-weight:700;font-size:14px;color:#121212;cursor:pointer;white-space:nowrap;box-shadow:3px 3px 0 #121212;transition:transform .12s,box-shadow .12s}
+[data-tema=audaz] .chip:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #121212}
+[data-tema=audaz] .chip.oferta{background:var(--rosa)}
+[data-tema=audaz] .chip[aria-pressed=true]{background:#121212;color:var(--lima)}
+
+/* Títulos con resaltador */
+[data-tema=audaz] .seccion h2,[data-tema=audaz] .titulo-lista h2{font-size:clamp(30px,7.6vw,46px)}
+[data-tema=audaz] .seccion h2::after,[data-tema=audaz] .titulo-lista h2::after{content:"";display:block;height:10px;width:64px;margin-top:8px;background:var(--tomate);border:2px solid #121212}
+[data-tema=audaz] .limpiar{color:#121212}
+[data-tema=audaz] .flecha-c{border:var(--borde);box-shadow:var(--dura)}
+[data-tema=audaz] .riel::before{background:#12121230}
+[data-tema=audaz] .riel span{background:#121212}
+
+/* Tarjetas de producto */
+[data-tema=audaz] .tarjeta{background:#fff;border:var(--borde);border-radius:20px;padding:9px 9px 11px;box-shadow:5px 5px 0 #121212;margin-bottom:20px;transition:transform .15s,box-shadow .15s}
+[data-tema=audaz] .tarjeta:hover{transform:translate(-2px,-2px);box-shadow:7px 7px 0 #121212}
+[data-tema=audaz] .carrusel .tarjeta{margin:0 0 8px}
+[data-tema=audaz] .carrusel{padding:2px 8px 6px 2px}
+[data-tema=audaz] .tarjeta .foto{border:var(--borde);border-radius:14px}
+[data-tema=audaz] .tarjeta h3{font-size:clamp(15.5px,4vw,19px)}
+[data-tema=audaz] .tarjeta p{color:var(--suave)}
+[data-tema=audaz] .precio .final{font-family:var(--serif);font-weight:400;font-size:19px}
+[data-tema=audaz] .ahorro{color:var(--tomate);font-weight:700}
+[data-tema=audaz] .tarjeta .btn.claro{background:#121212;color:#fff;border-color:#121212;border-radius:12px;font-weight:700}
+[data-tema=audaz] .tarjeta .btn.claro:hover{background:var(--lima);color:#121212}
+[data-tema=audaz] .tarjeta .btn[disabled]{background:#e9e1d2;color:#6b645b}
+[data-tema=audaz] .insignia{background:var(--lima);color:#121212;border:var(--borde);transform:rotate(-12deg);box-shadow:2px 2px 0 #121212;width:62px;height:62px}
+[data-tema=audaz] .insignia b{font-family:var(--serif);font-weight:400}
+[data-tema=audaz] .cinta-nuevo{background:var(--rosa);color:#121212;border:var(--borde);transform:rotate(6deg);font-family:var(--serif);font-weight:400;letter-spacing:.04em;box-shadow:2px 2px 0 #121212}
+[data-tema=audaz] .tarjeta .mini{border:2px solid #121212;opacity:1}
+
+/* Botones */
+[data-tema=audaz] .btn{border:var(--borde);border-radius:14px;font-weight:700;box-shadow:var(--dura)}
+[data-tema=audaz] .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 #121212}
+[data-tema=audaz] .tarjeta .btn{box-shadow:none}
+[data-tema=audaz] .btn.claro{background:#fff}
+[data-tema=audaz] .btn.wsp{background:var(--lima);color:#121212;border-color:#121212}
+[data-tema=audaz] .campo input,[data-tema=audaz] .campo select,[data-tema=audaz] .campo textarea{border:var(--borde)}
+[data-tema=audaz] .pago-transf,[data-tema=audaz] .comprobante{border:var(--borde);background:#fff}
+[data-tema=audaz] .copiar{border:2px solid #121212;color:#121212}
+
+/* Carrito flotante */
+[data-tema=audaz] .flotante .btn{background:#121212;border:2.5px solid #121212;box-shadow:4px 4px 0 var(--tomate)}
+[data-tema=audaz] .flotante .bolsa b{background:var(--lima);color:#121212}
+[data-tema=audaz] .flotante .total{background:var(--lima);color:#121212}
+
+/* Hojas y ventana promo */
+[data-tema=audaz] .hoja{border:var(--borde);border-bottom:0}
+@media (min-width:760px){[data-tema=audaz] .hoja{border-bottom:var(--borde);box-shadow:8px 8px 0 #121212}}
+[data-tema=audaz] .hoja-cab{border-bottom:var(--borde)}
+[data-tema=audaz] .hoja-cab h2{text-transform:uppercase;font-size:24px}
+[data-tema=audaz] .tarjeta-promo{border:var(--borde);box-shadow:8px 8px 0 #121212}
+[data-tema=audaz] .promo-foto{border-bottom:var(--borde)}
+[data-tema=audaz] .promo-cinta{background:var(--rosa);color:#121212!important;border:var(--borde);transform:rotate(-4deg);font-family:var(--serif);font-weight:400}
+[data-tema=audaz] .promo-x{border:var(--borde)}
+[data-tema=audaz] .promo-cuerpo .lema{font-family:var(--sans);font-weight:700;color:var(--tomate)}
+[data-tema=audaz] .promo-trae{border-color:#121212}
+[data-tema=audaz] .promo-trae li{border-color:#121212}
+[data-tema=audaz] .promo-trae li span{color:#121212;background:var(--lima);padding:0 6px;border-radius:4px}
+[data-tema=audaz] .promo-precio b{font-family:var(--serif);font-weight:400}
+[data-tema=audaz] .promo-precio em{background:var(--tomate);color:#121212;border:2px solid #121212}
+
+/* Pie tomate */
+[data-tema=audaz] .pie{background:var(--tomate);color:#121212;border-top:var(--borde)}
+[data-tema=audaz] .pie h2{color:#121212;font-size:40px}
+[data-tema=audaz] .pie p,[data-tema=audaz] .pie a{color:#121212}
+
+/* ---------- Carrito: mismo lenguaje de bordes gruesos y stickers ---------- */
+[data-tema=audaz] #capaPedido .hoja{background:var(--fondo)}
+[data-tema=audaz] #capaPedido .hoja-cab{background:var(--amarillo)}
+[data-tema=audaz] #capaPedido .item{background:#fff;border:var(--borde);border-radius:16px;padding:10px;margin-bottom:12px;box-shadow:var(--dura);grid-template-columns:64px 1fr auto}
+[data-tema=audaz] #capaPedido .item img{width:64px;height:64px;border:2px solid #121212}
+[data-tema=audaz] #capaPedido .item h3{font-family:var(--serif);font-weight:400;text-transform:uppercase;font-size:14px}
+[data-tema=audaz] .cantidad{border:var(--borde);background:#fff}
+[data-tema=audaz] #capaPedido .totales{background:var(--lima);border:var(--borde);border-radius:16px;padding:12px 16px;box-shadow:var(--dura);transform:rotate(-1deg)}
+[data-tema=audaz] #capaPedido .totales .total{font-family:var(--serif);font-weight:400}
+[data-tema=audaz] #capaPedido .comp-zona{background:var(--rosa);border:2.5px dashed #121212}
+[data-tema=audaz] #capaPedido .comp-zona svg{stroke:#121212}
+[data-tema=audaz] #capaPedido .opciones label{border:var(--borde);background:#fff;font-weight:700}
+[data-tema=audaz] #capaPedido .opciones label:has(input:checked){background:var(--azul);color:#fff;border-color:#121212}
+[data-tema=audaz] #capaPedido .campo>span,[data-tema=audaz] #capaPedido legend{font-family:var(--serif);font-weight:400;text-transform:uppercase}

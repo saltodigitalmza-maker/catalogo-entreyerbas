@@ -1,0 +1,115 @@
+/* Tema TECNO — moderno y limpio, para tecnología, celulares, gaming, electro.
+   Gris claro, degradé azul-violeta, tarjetas con vidrio esmerilado, grilla tipo "bento" con un producto grande. */
+@font-face{font-family:"Sora";src:url(../fonts/sora-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Sora";src:url(../fonts/sora-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
+@font-face{font-family:"Inter";src:url(../fonts/inter-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Inter";src:url(../fonts/inter-500.woff2) format("woff2");font-weight:500;font-display:swap}
+@font-face{font-family:"Inter";src:url(../fonts/inter-600.woff2) format("woff2");font-weight:600 800;font-display:swap}
+
+[data-tema=tecno]{
+  --fondo:#f4f5f7; --crema:#eceef3; --crema2:#f0f1f5; --salvia:#9aa4ff; --oliva:#5b5bf7;
+  --tinta:#0b0d12; --suave:#5d6573; --linea:#e1e4ea; --wsp:#0b0d12;
+  --grad:linear-gradient(135deg,#5b5bf7,#18c8ff);
+  --serif:"Sora",system-ui,sans-serif; --sans:"Inter",system-ui,sans-serif;
+  --radio:22px;
+}
+[data-tema=tecno] h1,[data-tema=tecno] h2,[data-tema=tecno] h3{font-weight:600;letter-spacing:-.03em}
+
+/* Cinta oscura arriba y encabezado de vidrio */
+[data-tema=tecno] .cinta-tema{background:#0b0d12;color:#c5cbe0;font-size:12.5px;text-align:center;padding:8px 12px}
+[data-tema=tecno] .cinta-fila{display:flex;justify-content:center;gap:26px}
+[data-tema=tecno] .cinta-fila+.cinta-fila{display:none}
+@media (max-width:640px){[data-tema=tecno] .cinta-fila span+span{display:none}}
+[data-tema=tecno] .cab{background:#f4f5f7cc;border-bottom:1px solid var(--linea);backdrop-filter:blur(16px) saturate(1.6);-webkit-backdrop-filter:blur(16px) saturate(1.6)}
+[data-tema=tecno] .marca img{border-radius:10px;width:34px;height:34px}
+[data-tema=tecno] .marca span{font-size:21px;font-weight:700}
+[data-tema=tecno] .icono{background:#fff;border:1px solid var(--linea);border-radius:12px;width:42px;height:42px}
+[data-tema=tecno] .burbuja{background:var(--grad)}
+
+/* Portada */
+[data-tema=tecno] .portada{width:min(1204px,calc(100% - 28px));margin:14px auto 0;border-radius:28px;overflow:hidden}
+[data-tema=tecno] .portada-puntos{background:#ffffff26;border:1px solid #ffffff33}
+[data-tema=tecno] .portada-flecha{border-radius:14px;background:#ffffffd9}
+
+/* Buscador estilo "comando" y categorías segmentadas */
+[data-tema=tecno] .barra{background:transparent;border-bottom:0;padding-top:20px}
+[data-tema=tecno] .filtros{grid-template-columns:1fr}
+[data-tema=tecno] .btn-filtro{display:none}
+[data-tema=tecno] .buscar input{border:1px solid var(--linea);border-radius:16px;background:#fff;min-height:50px;box-shadow:0 1px 2px #0b0d120d}
+[data-tema=tecno] .buscar input:focus{border-color:var(--oliva);box-shadow:0 0 0 4px #5b5bf722}
+[data-tema=tecno] .chips-cat{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;margin-top:12px;padding:4px;background:#e8eaf0;border-radius:14px;width:fit-content;max-width:100%}
+[data-tema=tecno] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=tecno] .chip{flex:none;min-height:36px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:var(--suave);font-weight:600;font-size:13.5px;cursor:pointer;white-space:nowrap}
+[data-tema=tecno] .chip[aria-pressed=true]{background:#fff;color:var(--tinta);box-shadow:0 1px 3px #0b0d1222}
+[data-tema=tecno] .chip.oferta{color:var(--oliva)}
+
+/* Títulos */
+[data-tema=tecno] .seccion h2,[data-tema=tecno] .titulo-lista h2{font-size:clamp(26px,6vw,38px)}
+[data-tema=tecno] .limpiar{color:var(--oliva)}
+[data-tema=tecno] .riel span{background:var(--grad)}
+[data-tema=tecno] .flecha-c{border-radius:14px}
+
+/* Grilla "bento": el primer producto ocupa dos columnas en computadora */
+[data-tema=tecno] .grilla{column-gap:12px}
+@media (min-width:960px){[data-tema=tecno] .grilla{grid-template-columns:repeat(4,minmax(0,1fr));column-gap:16px}[data-tema=tecno] .grilla .tarjeta:first-child{grid-column:span 2}[data-tema=tecno] .grilla .tarjeta:first-child .foto{aspect-ratio:auto;height:100%;min-height:0}}
+[data-tema=tecno] .tarjeta{background:#fff;border:1px solid var(--linea);border-radius:24px;padding:8px 8px 14px;margin-bottom:12px;transition:box-shadow .2s,transform .2s}
+[data-tema=tecno] .tarjeta:hover{box-shadow:0 16px 40px #0b0d1214;transform:translateY(-2px)}
+[data-tema=tecno] .carrusel .tarjeta{margin:0}
+[data-tema=tecno] .tarjeta .foto{border-radius:18px;background:var(--crema)}
+[data-tema=tecno] .tarjeta .texto,[data-tema=tecno] .tarjeta .valor{padding:0 6px}
+[data-tema=tecno] .tarjeta h3{font-size:clamp(15.5px,4vw,18px)}
+[data-tema=tecno] .tarjeta p{color:var(--suave)}
+[data-tema=tecno] .precio .final{font-family:var(--serif);font-weight:700;font-size:19px}
+[data-tema=tecno] .ahorro{color:#16a34a}
+[data-tema=tecno] .tarjeta .btn.claro{margin:0 6px;border:0;background:#0b0d12;color:#fff;border-radius:14px}
+[data-tema=tecno] .tarjeta .btn.claro:hover{background:var(--grad)}
+[data-tema=tecno] .insignia{background:var(--grad);width:auto;height:auto;border-radius:10px;padding:5px 9px;display:flex;gap:3px;align-items:baseline;box-shadow:none}
+[data-tema=tecno] .insignia b{font-size:13px}
+[data-tema=tecno] .cinta-nuevo{background:#0b0d12;border-radius:10px;letter-spacing:.04em}
+
+/* Botones */
+[data-tema=tecno] .btn{border-radius:14px}
+[data-tema=tecno] .btn:not(.claro):not(.wsp){background:#0b0d12;border-color:#0b0d12}
+[data-tema=tecno] .btn.wsp{background:var(--grad);border:0}
+
+/* Carrito flotante como barra de vidrio oscuro */
+[data-tema=tecno] .flotante .btn{background:#0b0d12e6;border:1px solid #ffffff1a;border-radius:20px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[data-tema=tecno] .flotante .bolsa b{background:#18c8ff;color:#0b0d12}
+[data-tema=tecno] .flotante .total{background:var(--grad);border-radius:14px}
+
+/* Hojas, ventana y carrito de vidrio */
+[data-tema=tecno] .capa{background:#0b0d1255;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+[data-tema=tecno] .hoja{border-radius:28px 28px 0 0}
+@media (min-width:760px){[data-tema=tecno] .hoja{border-radius:28px}[data-tema=tecno] .capa.lateral{padding:12px}[data-tema=tecno] .capa.lateral .hoja{height:calc(100dvh - 24px);border-radius:28px}}
+[data-tema=tecno] .tarjeta-promo{border-radius:30px}
+[data-tema=tecno] .promo-cinta{background:var(--grad)}
+[data-tema=tecno] .promo-cuerpo .lema{font-family:var(--sans);color:var(--oliva)}
+[data-tema=tecno] .promo-trae{border:0;gap:6px}
+[data-tema=tecno] .promo-trae li{border:1px solid var(--linea);border-radius:14px}
+[data-tema=tecno] .promo-trae li span{background:var(--grad);-webkit-background-clip:text;color:transparent}
+[data-tema=tecno] .promo-precio em{background:var(--grad)}
+[data-tema=tecno] #capaPedido .hoja{background:var(--fondo)}
+[data-tema=tecno] #capaPedido .hoja-cab{background:#f4f5f7e6;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+[data-tema=tecno] #capaPedido .item{background:#fff;border:1px solid var(--linea);border-radius:18px;padding:8px;margin-bottom:8px;grid-template-columns:60px 1fr auto}
+[data-tema=tecno] #capaPedido .item img{width:60px;height:60px;border-radius:14px}
+[data-tema=tecno] #capaPedido .item h3{font-family:var(--serif);font-weight:600}
+[data-tema=tecno] .cantidad{border:1px solid var(--linea);border-radius:12px;background:var(--crema2)}
+[data-tema=tecno] #capaPedido .totales{background:#0b0d12;color:#fff;border-radius:18px;padding:14px 16px}
+[data-tema=tecno] #capaPedido .totales .total{font-family:var(--serif)}
+[data-tema=tecno] #capaPedido .totales .total span:last-child,[data-tema=tecno] #capaPedido .totales .total b{background:linear-gradient(90deg,#9aa4ff,#18c8ff);-webkit-background-clip:text;color:transparent}
+[data-tema=tecno] #capaPedido .pago-transf,[data-tema=tecno] #capaPedido .comprobante,[data-tema=tecno] #pedForm{background:#fff;border:1px solid var(--linea);border-radius:18px}
+[data-tema=tecno] #pedForm{padding:16px;margin-top:12px}
+[data-tema=tecno] #capaPedido .comp-zona{background:var(--crema2);border:1.5px dashed #9aa4ff;border-radius:14px}
+[data-tema=tecno] #capaPedido .comp-zona svg{stroke:var(--oliva)}
+[data-tema=tecno] #capaPedido .campo input,[data-tema=tecno] #capaPedido .campo textarea{border:1px solid var(--linea);border-radius:12px;background:var(--crema2)}
+[data-tema=tecno] #capaPedido .campo input:focus,[data-tema=tecno] #capaPedido .campo textarea:focus{border-color:var(--oliva);background:#fff;box-shadow:0 0 0 4px #5b5bf722}
+[data-tema=tecno] #capaPedido .opciones{background:#e8eaf0;padding:4px;border-radius:14px;gap:4px}
+[data-tema=tecno] #capaPedido .opciones label{border:0;border-radius:10px;min-height:42px;justify-content:center;font-weight:600;color:var(--suave)}
+[data-tema=tecno] #capaPedido .opciones label:has(input:checked){background:#fff;color:var(--tinta);box-shadow:0 1px 3px #0b0d1222}
+[data-tema=tecno] #capaPedido .opciones input{position:absolute;opacity:0}
+[data-tema=tecno] #capaPedido .copiar{border-color:var(--oliva);color:var(--oliva);border-radius:10px}
+[data-tema=tecno] #pedEnviar{min-height:54px}
+
+/* Pie */
+[data-tema=tecno] .pie{background:#0b0d12}
+[data-tema=tecno] .pie p{color:#9aa1b2}
