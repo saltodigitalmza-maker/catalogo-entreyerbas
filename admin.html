@@ -6,15 +6,15 @@
 <title>Entre Yerbas — Administrador</title>
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#fffdf8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src https://challenges.cloudflare.com https://www.google.com https://maps.google.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="no-referrer">
 <link rel="icon" href="img/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:wght@500;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261220c">
-<link rel="stylesheet" href="css/planes.css?v=20261220c">
+<link rel="stylesheet" href="css/estilos.css?v=20261222a">
+<link rel="stylesheet" href="css/planes.css?v=20261222a">
 <style>
 /* desplegable "Perfil para el test" */
 .desp{position:relative;margin-top:8px}
@@ -232,9 +232,12 @@
           </div>
         </div>
 
+        <h2 class="subt">Mi negocio</h2>
+        <label class="campo"><span>Dirección del local</span><input id="ajDir" maxlength="140" autocomplete="street-address" placeholder="Ej: Av. San Martín 1234, Ciudad, Mendoza"><span class="ayuda">Calle, número y ciudad. Aparece al pie del catálogo, en los pedidos con retiro y sirve para marcar tu local en el mapa.</span></label>
+        <div id="negocioUI"></div>
+
         <h2 class="subt">Datos de la tienda</h2>
         <label class="campo"><span>WhatsApp que recibe los pedidos</span><input id="ajWsp" inputmode="tel" placeholder="5492614123456"><span class="ayuda">549 + código de área sin 0 + número sin 15. Ej: 261 412-3456 → 5492614123456</span></label>
-        <label class="campo"><span>Dirección del local</span><input id="ajDir" maxlength="140" placeholder="Ej: Av. San Martín 1234, Ciudad, Mendoza"><span class="ayuda">Aparece al pie del catálogo con un link al mapa y en los pedidos con retiro.</span></label>
         <label class="campo"><span>Alias para transferencias</span><input id="ajAlias" maxlength="40" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="Ej: luna.mate.ey"><span class="ayuda">Se muestra en el carrito para que el cliente pueda pagar por transferencia. Dejalo vacío si no querés mostrarlo.</span></label>
         <label class="campo"><span>Titular de la cuenta</span><input id="ajTitular" maxlength="80" autocomplete="off" placeholder="Ej: Rosales Martín"><span class="ayuda">Así el cliente confirma que transfiere a la cuenta correcta.</span></label>
         <label class="campo"><span>Usuario de Instagram</span><input id="ajIg" placeholder="entreyerbas"></label>
@@ -342,17 +345,22 @@
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261220c"></script>
-<script src="js/supabase.min.js?v=20261220c"></script>
-<script src="js/datos.js?v=20261220c"></script>
-<script src="js/Sortable.min.js?v=20261220c"></script>
-<script src="js/jspdf.min.js?v=20261220c"></script>
-<script src="js/xlsx.mini.min.js?v=20261220c"></script>
-<script src="js/planes-base.js?v=20261220c"></script>
-<script src="js/planes-admin.js?v=20261220c"></script>
-<script src="js/admin.js?v=20261220c"></script>
-<script src="js/temas-lista.js?v=20261220c"></script>
-<script src="js/temas-admin.js?v=20261220c"></script>
-<script src="js/ajustes-menu.js?v=20261220c"></script>
+<script src="js/config.js?v=20261222a"></script>
+<script src="js/supabase.min.js?v=20261222a"></script>
+<script src="js/datos.js?v=20261222a"></script>
+<script src="js/Sortable.min.js?v=20261222a"></script>
+<script src="js/jspdf.min.js?v=20261222a"></script>
+<script src="js/xlsx.mini.min.js?v=20261222a"></script>
+<script src="js/planes-base.js?v=20261222a"></script>
+<script src="js/planes-admin.js?v=20261222a"></script>
+<script src="js/envio-base.js?v=20261222a"></script>
+<script src="js/negocio-admin.js?v=20261222a"></script>
+<script src="js/admin.js?v=20261222a"></script>
+<script src="js/temas-lista.js?v=20261222a"></script>
+<script src="js/temas-admin.js?v=20261222a"></script>
+<script src="js/logo-admin.js?v=20261222a"></script>
+<script src="js/cobros-base.js?v=20261222a"></script>
+<script src="js/cobros-admin.js?v=20261222a"></script>
+<script src="js/ajustes-menu.js?v=20261222a"></script>
 </body>
 </html>

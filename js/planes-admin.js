@@ -344,52 +344,10 @@
   }
 
   /* =========================================================
-     AJUSTES PRO: Mercado Pago y dominio propio
+     AJUSTES PRO: dominio propio
      ========================================================= */
-  const LINK_MP = "https://www.mercadopago.com.ar/herramientas-para-vender/link-de-pago";
   const pasos = (...items) => el("ol", { class: "pro-pasos" }, ...items.map((t) => el("li", {}, el("span", {}, ...(Array.isArray(t) ? t : [t])))));
   const linkExt = (href, texto) => el("a", { class: "btn claro", href, target: "_blank", rel: "noopener noreferrer", text: texto });
-  const validoLinkMp = (u) => /^https:\/\/(mpago\.la|mpago\.li|link\.mercadopago\.com\.ar|(www\.)?mercadopago\.com\.ar)\/\S+$/i.test(u.trim());
-
-  /* ---------- Mercado Pago ---------- */
-  function tarjetaMp() {
-    const mp = P.mp();
-    const estado = mp.checkout ? "Checkout conectado" : mp.link ? "Tu link cargado" : "Sin conectar";
-    const chk = el("input", { type: "checkbox" }); chk.checked = mp.activo !== false;
-    chk.onchange = () => { P.guardarMp({ ...P.mp(), activo: chk.checked }); A().avisar(chk.checked ? "“Pagar con Mercado Pago” visible en el carrito ✓" : "“Pagar con Mercado Pago” oculto en el carrito"); };
-    const campo = el("input", { type: "url", inputmode: "url", placeholder: "https://mpago.la/tunegocio", value: mp.link || "", "aria-label": "Tu link de Mercado Pago" });
-    const guardarLink = el("button", { type: "button", class: "btn salvia", text: "Guardar link" });
-    guardarLink.onclick = () => {
-      const v = campo.value.trim();
-      if (v && !validoLinkMp(v)) { A().avisar("Pegá el link tal cual te lo da Mercado Pago (empieza con https://mpago.la/ o https://link.mercadopago.com.ar/)."); campo.focus(); return; }
-      P.guardarMp({ ...P.mp(), link: v }); A().avisar(v ? "Link de Mercado Pago guardado ✓" : "Link de Mercado Pago quitado"); repintarCards();
-    };
-    const conectar = el("button", { type: "button", class: "btn mp-btn", text: mp.checkout ? "Desconectar" : "Conectar con Mercado Pago" });
-    conectar.onclick = () => {
-      if (P.mp().checkout) { P.guardarMp({ ...P.mp(), checkout: null }); A().avisar("Checkout desconectado"); return repintarCards(); }
-      P.guardarMp({ ...P.mp(), checkout: { cuenta: "Rosales Martín", fecha: new Date().toISOString() } });
-      A().avisar("Simulación: cuenta conectada ✓"); repintarCards();
-    };
-    return el("div", { class: "pro-card" },
-      el("div", { class: "pro-card-cab" }, el("b", { text: "Cobro con Mercado Pago" }), el("span", { class: mp.checkout || mp.link ? "pro-ok" : "pro-pend", text: estado })),
-      el("p", { class: "ayuda", text: "Hay dos formas de conectarlo. Podés empezar con la primera hoy mismo y pasar a la segunda cuando quieras." }),
-      el("details", { class: "pro-op", open: mp.checkout ? null : "" },
-        el("summary", {}, el("b", { text: "1. Tu link de Mercado Pago" }), el("span", { class: "pro-tag", text: "Sin programar" })),
-        el("p", { class: "ayuda", text: "Es el link único de tu negocio: el cliente lo abre, escribe el monto y paga con tarjeta, dinero en cuenta o transferencia. En el carrito le mostramos el total para que lo copie." }),
-        pasos("Abrí Mercado Pago (app o web) con la cuenta del negocio.", ["Entrá a ", el("b", { text: "Link de pago" }), " y elegí ", el("b", { text: "“Tu link”" }), "."],
-          "Poné el nombre del negocio y copiá el link que te da.", "Pegalo acá abajo y tocá “Guardar link”."),
-        el("div", { class: "pro-fila" }, linkExt(LINK_MP, "Abrir Link de pago ↗")),
-        el("label", { class: "campo" }, el("span", { text: "Tu link" }), campo),
-        guardarLink,
-        el("p", { class: "ayuda pro-nota", text: "Ojo: como el cliente escribe el monto, revisá que coincida con el total del pedido en el comprobante." })),
-      el("details", { class: "pro-op", open: mp.checkout ? "" : null },
-        el("summary", {}, el("b", { text: "2. Checkout automático" }), el("span", { class: "pro-tag", text: "Lo activa Salto Digital" })),
-        el("p", { class: "ayuda", text: "El cliente paga el total exacto sin escribir nada, y el pedido llega marcado como pagado. Tocás “Conectar”, se abre la página oficial de Mercado Pago, iniciás sesión y autorizás: tu contraseña nunca pasa por el catálogo." }),
-        mp.checkout ? el("p", { class: "pro-conectado", text: `Conectado con la cuenta de ${mp.checkout.cuenta}` }) : null,
-        conectar,
-        el("p", { class: "ayuda pro-nota", text: P.demo ? "En la demo es una simulación. En el catálogo real necesita el servidor que configura Salto Digital; Mercado Pago cobra su comisión por cada venta." : "Necesita el servidor que configura Salto Digital. Mercado Pago cobra su comisión por cada venta." })),
-      el("label", { class: "interruptor" }, el("span", { text: "Mostrar “Pagar con Mercado Pago” en el carrito" }), chk));
-  }
 
   /* ---------- dominio propio ---------- */
   const K_DOM = "ey_demo_dominio_v1";
@@ -435,10 +393,11 @@
   }
 
   // cada tarjeta en su propia caja, así Ajustes las ubica en su sección (Cobros / Dominio)
-  const cards = el("div", { class: "pro-cards", "data-sec": "cobros" }), cardsDom = el("div", { class: "pro-cards", "data-sec": "dominio" });
-  function repintarCards() { cards.replaceChildren(tarjetaMp()); cardsDom.replaceChildren(tarjetaDominio()); }
+  // Cobros (Mercado Pago y Openpay) se arma en cobros-admin.js
+  const cardsDom = el("div", { class: "pro-cards", "data-sec": "dominio" });
+  function repintarCards() { cardsDom.replaceChildren(tarjetaDominio()); }
   repintarCards();
-  $("panelAj").prepend(cards, cardsDom);
+  $("panelAj").prepend(cardsDom);
 
   /* =========================================================
      MAX: revendedores

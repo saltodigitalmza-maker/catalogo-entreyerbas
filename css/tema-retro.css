@@ -64,7 +64,7 @@
 [data-tema=retro] .ahorro{color:var(--teal);font-weight:700}
 [data-tema=retro] .tarjeta .btn.claro{background:var(--mostaza);border:3px solid var(--marron);color:var(--marron);font-weight:800;box-shadow:3px 3px 0 var(--marron)}
 [data-tema=retro] .tarjeta .btn.claro:hover{background:var(--oliva);color:#fff1d6}
-[data-tema=retro] .insignia{background:var(--rosa);color:var(--marron);border:3px solid var(--marron);box-shadow:none;transform:rotate(-10deg)}
+[data-tema=retro] .insignia{background:var(--rosa);color:var(--marron);border:2px solid var(--marron);box-shadow:none;transform:rotate(-4deg)}
 [data-tema=retro] .insignia b{font-family:var(--serif);font-weight:400}
 [data-tema=retro] .cinta-nuevo{background:var(--teal);border:2px solid var(--marron);font-family:var(--serif);font-weight:400;letter-spacing:.02em;text-transform:none;font-size:13px}
 
@@ -120,3 +120,4 @@
 [data-tema=retro] .pie{background:var(--oliva) repeating-conic-gradient(from 0deg at 80% 120%,#ffffff14 0 6deg,transparent 6deg 12deg);border-top:5px solid var(--marron)}
 [data-tema=retro] .pie h2{font-family:var(--serif);color:#fff1d6;text-shadow:3px 3px 0 var(--marron)}
 [data-tema=retro] .pie p{color:#ffe9c4}
+[data-tema=retro] .cinta-nuevo{top:auto;bottom:10px}

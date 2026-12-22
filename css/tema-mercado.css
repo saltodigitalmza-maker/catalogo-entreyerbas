@@ -90,7 +90,8 @@
 [data-tema=mercado] .insignia b{font-size:13px}
 [data-tema=mercado] .insignia small{font-size:9px;margin:0}
 [data-tema=mercado] .cinta-nuevo{top:auto;bottom:8px;right:auto;left:8px;background:var(--amarillo);color:var(--oliva);font-size:10.5px;padding:4px 8px;border-radius:7px}
-[data-tema=mercado] .grilla .tarjeta .cinta-nuevo{bottom:auto;top:8px;left:auto;right:8px}
+[data-tema=mercado] .grilla .tarjeta .cinta-nuevo{bottom:6px;top:auto;left:6px;right:auto;font-size:9.5px;padding:3px 6px}
+[data-tema=mercado] .grilla .tarjeta .insignia{top:6px;left:6px}
 
 /* Botones */
 [data-tema=mercado] .btn{border-radius:14px}

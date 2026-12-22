@@ -91,7 +91,7 @@
 [data-tema=audaz] .tarjeta .btn.claro{background:#121212;color:#fff;border-color:#121212;border-radius:12px;font-weight:700}
 [data-tema=audaz] .tarjeta .btn.claro:hover{background:var(--lima);color:#121212}
 [data-tema=audaz] .tarjeta .btn[disabled]{background:#e9e1d2;color:#6b645b}
-[data-tema=audaz] .insignia{background:var(--lima);color:#121212;border:var(--borde);transform:rotate(-12deg);box-shadow:2px 2px 0 #121212;width:62px;height:62px}
+[data-tema=audaz] .insignia{background:var(--lima);color:#121212;border:var(--borde);transform:rotate(-4deg);box-shadow:2px 2px 0 #121212;border-width:2px}
 [data-tema=audaz] .insignia b{font-family:var(--serif);font-weight:400}
 [data-tema=audaz] .cinta-nuevo{background:var(--rosa);color:#121212;border:var(--borde);transform:rotate(6deg);font-family:var(--serif);font-weight:400;letter-spacing:.04em;box-shadow:2px 2px 0 #121212}
 [data-tema=audaz] .tarjeta .mini{border:2px solid #121212;opacity:1}
@@ -146,3 +146,4 @@
 [data-tema=audaz] #capaPedido .opciones label{border:var(--borde);background:#fff;font-weight:700}
 [data-tema=audaz] #capaPedido .opciones label:has(input:checked){background:var(--azul);color:#fff;border-color:#121212}
 [data-tema=audaz] #capaPedido .campo>span,[data-tema=audaz] #capaPedido legend{font-family:var(--serif);font-weight:400;text-transform:uppercase}
+[data-tema=audaz] .cinta-nuevo{top:auto;bottom:10px}

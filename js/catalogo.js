@@ -427,8 +427,11 @@
         el("button", { type: "button", "aria-label": "Uno más", text: "+", onclick: () => { carrito.find((c) => c.id === l.id).cant++; guardarCarrito(); } }))
     )));
     const filas = [];
-    if (ahorroTot) filas.push(["Subtotal", plata(total + ahorroTot)], ["Descuentos", "−" + plata(ahorroTot)]);
-    const totalTxt = !total && aConfirmar ? "A confirmar" : plata(total);
+    const env = window.PlanEnvio ? window.PlanEnvio(total) : null, conEnvio = total + (env && env.monto || 0);
+    if (ahorroTot || env) filas.push(["Subtotal", plata(total + ahorroTot)]);
+    if (ahorroTot) filas.push(["Descuentos", "−" + plata(ahorroTot)]);
+    if (env) filas.push([env.etiqueta || "Envío", env.valor]);
+    const totalTxt = !total && aConfirmar ? "A confirmar" : plata(conEnvio);
     $("pedTotales").replaceChildren(...[...filas.map(([a, b]) => el("div", {}, el("span", { text: a }), el("span", { text: b }))),
       el("div", { class: "total" }, el("span", { text: "Total" }), el("span", { text: totalTxt })),
       aConfirmar && total ? el("div", { class: "ayuda" }, el("span", { text: "Más los productos con precio a confirmar." })) : null,
@@ -448,12 +451,13 @@
     const ahorroTot = ls.reduce((s, l) => s + ahorro(l.p) * l.cant, 0);
     const aConfirmar = ls.some((l) => sinPrecio(l.p));
     const envio = document.querySelector("input[name=entrega]:checked")?.value === "Envío";
+    const env = envio && window.PlanEnvio ? window.PlanEnvio(total) : null, conEnvio = total + (env && env.monto || 0);
     const base = armarMensaje(ajustes.mensaje_pedido, {
       productos: ls.map((l) => `• ${l.cant} x ${l.p.titulo} — ${sinPrecio(l.p) ? "precio a confirmar" : plata(precioFinal(l.p) * l.cant)}${tieneDescuento(l.p) ? ` (${porcentaje(l.p)}% OFF)` : ""}`).join("\n"),
-      total: total ? plata(total) + (aConfirmar ? " + productos con precio a confirmar" : "") : "a confirmar",
+      total: total ? plata(conEnvio) + (env && env.monto ? ` (envío ${plata(env.monto)} incluido)` : "") + (aConfirmar ? " + productos con precio a confirmar" : "") : "a confirmar",
       ahorro: ahorroTot ? plata(ahorroTot) : "",
       nombre: $("pedNombre").value.trim(),
-      entrega: envio ? "Envío a domicilio" : `Retiro en el local${ajustes.direccion ? ` (${ajustes.direccion})` : ""}`,
+      entrega: envio ? `Envío a domicilio${env && env.mensaje ? ` (${env.mensaje})` : ""}` : `Retiro en el local${ajustes.direccion ? ` (${ajustes.direccion})` : ""}`,
       direccion: envio ? direccionCliente() : "",
       comentario: $("pedNota").value.trim()
     });
@@ -511,6 +515,8 @@
   $("pedEnviar").addEventListener("click", (e) => {
     if (!$("pedNombre").value.trim()) { e.preventDefault(); $("pedNombre").focus(); avisar("Escribí tu nombre completo para enviar el pedido."); return; }
     if (document.querySelector("input[name=entrega]:checked")?.value === "Envío" && !$("pedDir").value.trim()) { e.preventDefault(); $("pedDir").focus(); avisar("Escribí la dirección para el envío."); return; }
+    const fueraZona = window.EnvioBloqueo ? window.EnvioBloqueo() : "";
+    if (fueraZona) { e.preventDefault(); avisar(fueraZona); return; }
     const bloqueo = window.PlanBloqueo ? window.PlanBloqueo() : "";
     if (bloqueo) { e.preventDefault(); avisar(bloqueo); return; }
     actualizarEnlace();
@@ -565,7 +571,9 @@
     $("avisoDemo").classList.toggle("oculto", Datos.modo !== "demo");
     try {
       const [lista, aj] = await Promise.all([Datos.productos(), Datos.ajustes()]);
-      productos = lista; ajustes = aj; if (window.Tema) Tema.desdeAjustes(aj);
+      productos = lista; ajustes = aj;
+      // avisa al tema (js/tema.js puede cargar antes o después que esto)
+      window.EY_AJUSTES = aj; document.dispatchEvent(new CustomEvent("ey:ajustes", { detail: aj }));
       const sacados = carrito.filter((c) => agotado(prod(c.id)));
       if (sacados.length) { carrito = carrito.filter((c) => !agotado(prod(c.id))); guardarCarrito(); setTimeout(() => avisar(sacados.length === 1 ? "Sacamos de tu pedido un producto que se agotó" : "Sacamos de tu pedido productos que se agotaron"), 600); }
     } catch (err) {
@@ -583,7 +591,7 @@
     $("pagoTitular").parentElement.hidden = !ajustes.titular_pago;
     if (ajustes.direccion) {
       $("direccion").hidden = false; $("linkDir").textContent = ajustes.direccion;
-      $("linkDir").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ajustes.direccion);
+      $("linkDir").href = window.Envio && window.Envio.valida(ajustes.ubicacion) ? window.Envio.linkMaps(ajustes.ubicacion) : "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(ajustes.direccion);
     }
     pintarPortadas();
     carrito = carrito.filter((c) => prod(c.id));
@@ -595,10 +603,14 @@
   /* ---------- API para los planes (Pro / Max) ---------- */
   window.Catalogo = {
     productos: () => productos, ajustes: () => ajustes, prod, lineas, avisar, abrir, cerrar, plata, precioFinal,
-    total: () => lineas().reduce((s, l) => s + precioFinal(l.p) * l.cant, 0),
+    // total a cobrar: productos + envío (si el cliente eligió envío y ya se calculó)
+    total: () => { const t = lineas().reduce((s, l) => s + precioFinal(l.p) * l.cant, 0); const e = window.PlanEnvio ? window.PlanEnvio(t) : null; return t + (e && e.monto || 0); },
+    subtotal: () => lineas().reduce((s, l) => s + precioFinal(l.p) * l.cant, 0),
+    pintarCarrito: () => pintarCarrito(),
     validarDatos() {
       if (!$("pedNombre").value.trim()) { $("pedNombre").focus(); avisar("Escribí tu nombre completo para continuar."); return false; }
       if (document.querySelector("input[name=entrega]:checked")?.value === "Envío" && !$("pedDir").value.trim()) { $("pedDir").focus(); avisar("Escribí la dirección para el envío."); return false; }
+      const fueraZona = window.EnvioBloqueo ? window.EnvioBloqueo() : ""; if (fueraZona) { avisar(fueraZona); return false; }
       return true;
     },
     mensaje: () => mensaje(), whatsapp: () => soloDigitos(ajustes.whatsapp),

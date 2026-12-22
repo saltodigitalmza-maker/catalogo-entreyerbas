@@ -22,7 +22,7 @@
     // deja cargada solo la hoja del tema activo
     document.querySelectorAll('link[href*="css/tema-"]').forEach((l) => { if (!l.getAttribute("href").includes("tema-" + id + ".css")) l.remove(); });
     if (id !== "natural" && !document.querySelector(`link[href*="css/tema-${id}.css"]`)) {
-      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `css/tema-${id}.css`; document.head.append(l);
+      const l = document.createElement("link"); l.rel = "stylesheet"; l.href = `css/tema-${id}.css`; l.onload = () => ajustarMarca(); document.head.append(l);
     }
   }
 
@@ -51,6 +51,7 @@
       if (C.CINTA_ARRIBA) cab.before(cinta); else cab.after(cinta);
     }
     if (id === "navidad") navidad(cab);
+    requestAnimationFrame(() => ajustarMarca());
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) { const f = getComputedStyle(cab || document.body).backgroundColor; if (f && f !== "rgba(0, 0, 0, 0)") meta.content = f; }
   }
@@ -106,6 +107,41 @@
     pintar(); reloj = setInterval(pintar, 30000);
   }
 
+  /* ---------- logo y nombre del encabezado ----------
+     ajustes.logo: logo subido desde el panel. ajustes.logo_modo: "ambos" | "logo" | "nombre". */
+  const imgBase = document.querySelector(".cab .marca img");
+  const srcBase = imgBase ? imgBase.getAttribute("src") : "";
+  function marca(aj) {
+    const m = document.querySelector(".cab .marca"); if (!m) return;
+    const img = m.querySelector("img");
+    m.dataset.logo = ["ambos", "logo", "nombre"].includes(aj && aj.logo_modo) ? aj.logo_modo : "ambos";
+    if (img) {
+      if (aj && aj.logo) { img.src = aj.logo; m.classList.add("propio"); }
+      else { if (srcBase) img.src = srcBase; m.classList.remove("propio"); }
+    }
+    ajustarMarca();
+  }
+  // El nombre va en UNA línea: si no entra, se achica (hasta el 70 % del tamaño del diseño).
+  // Si es tan largo que ni así entra (ej. "Entre Yerbas y Otras Yerbas"), pasa a dos renglones
+  // pegados y centrados, nunca con "…" ni bajando sobre la portada.
+  function ajustarMarca() {
+    const s = document.querySelector(".cab .marca span"); if (!s) return;
+    s.classList.remove("dos"); s.style.fontSize = "";
+    const base = parseFloat(getComputedStyle(s).fontSize) || 20, min = Math.max(15, Math.round(base * 0.7));
+    let f = base, n = 0;
+    const ancho = () => s.scrollWidth > s.clientWidth + 0.5;
+    while (ancho() && f > min && n++ < 40) { f -= 1; s.style.fontSize = f + "px"; }
+    if (ancho()) {
+      s.classList.add("dos"); f = Math.min(base, 20); s.style.fontSize = f + "px"; n = 0;
+      while ((ancho() || s.scrollHeight > s.clientHeight + 1) && f > 11 && n++ < 40) { f -= 1; s.style.fontSize = f + "px"; }
+    } else if (n) s.style.fontSize = (f - 0.5) + "px"; // un pelito de margen
+  }
+  if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(ajustarMarca); document.fonts.addEventListener?.("loadingdone", ajustarMarca); }
+  // la hoja del tema puede terminar de cargar después: se vuelve a medir
+  window.addEventListener("load", () => ajustarMarca());
+  document.querySelectorAll('link[href*="css/tema-"]').forEach((l) => l.addEventListener("load", () => ajustarMarca()));
+  let espera; window.addEventListener("resize", () => { clearTimeout(espera); espera = setTimeout(ajustarMarca, 150); });
+
   // Aviso de vista previa (cuando el dueño toca "Probar" en el panel)
   function avisoPrevia() {
     if (!previa) return;
@@ -120,7 +156,9 @@
   window.Tema = {
     aplicar,
     // la llama catalogo.js cuando llegan los ajustes guardados
+    marca,
     desdeAjustes(aj) {
+      marca(aj);
       if (previa) return;
       let id = valido(aj && aj.tema) ? aj.tema : (valido(C.TEMA) ? C.TEMA : (html.dataset.tema || "natural"));
       // "Fiestas automático": del 1/12 al 6/1 se usa el diseño navideño
@@ -132,4 +170,7 @@
   };
   aplicar(previa || html.dataset.tema || C.TEMA || "natural");
   avisoPrevia();
+  // ajustes guardados: pueden haber llegado antes de que cargue este archivo
+  if (window.EY_AJUSTES) window.Tema.desdeAjustes(window.EY_AJUSTES);
+  document.addEventListener("ey:ajustes", (e) => window.Tema.desdeAjustes(e.detail));
 })();

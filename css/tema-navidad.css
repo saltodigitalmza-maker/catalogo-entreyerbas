@@ -161,3 +161,4 @@
 [data-tema=navidad] #capaPedido .opciones label:has(input:checked){border-color:var(--rojo);background:#fde4df}
 [data-tema=navidad] #capaPedido .opciones input{accent-color:var(--rojo)}
 [data-tema=navidad] #pedEnviar{background:var(--pino);border-color:var(--pino)}
+[data-tema=navidad] .marca[data-logo=nombre] .gorro{left:-30px;top:-12px}

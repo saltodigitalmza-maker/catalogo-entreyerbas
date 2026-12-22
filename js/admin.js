@@ -146,7 +146,7 @@
     Datos.correo().then((m) => { $("ajCorreo").value = m && !m.endsWith("@" + ((window.CONFIG || {}).DOMINIO_USUARIO || "")) ? m : ""; $("ajCorreo").dataset.actual = m || ""; }).catch(() => {});
     await cargar();
     aj = await Datos.ajustes(); aj.portadas = Util.portadas(aj);
-    $("ajWsp").value = aj.whatsapp || ""; $("ajIg").value = aj.instagram || ""; $("ajEnvio").value = aj.texto_envio || ""; $("ajDir").value = aj.direccion || ""; $("ajAlias").value = aj.alias_pago || ""; $("ajTitular").value = aj.titular_pago || ""; $("ajAuto").checked = aj.orden_automatico !== false;
+    $("ajWsp").value = aj.whatsapp || ""; $("ajIg").value = aj.instagram || ""; $("ajEnvio").value = aj.texto_envio || ""; $("ajDir").value = aj.direccion || ""; if (window.Negocio) window.Negocio.cargar(aj); $("ajAlias").value = aj.alias_pago || ""; $("ajTitular").value = aj.titular_pago || ""; $("ajAuto").checked = aj.orden_automatico !== false;
     pintarPortadas();
     $("ajMensaje").value = aj.mensaje_pedido && aj.mensaje_pedido.trim() ? aj.mensaje_pedido : MENSAJE_PREDETERMINADO;
     const sec = Util.secciones(aj);
@@ -489,9 +489,11 @@
     const alias = $("ajAlias").value.trim().toLowerCase(), titular = $("ajTitular").value.trim().replace(/\s+/g, " ");
     if (alias && !/^[a-z0-9.\-]{6,20}$/.test(alias)) { avisar("El alias tiene que tener entre 6 y 20 caracteres: letras, números, puntos o guiones."); $("ajAlias").focus(); return; }
     if (alias && !titular) { avisar("Completá el titular de la cuenta."); $("ajTitular").focus(); return; }
+    let negocio = {};
+    try { negocio = window.Negocio ? window.Negocio.datos() : {}; } catch (er) { avisar(er.message); return; }
     $("btnGuardarAj").disabled = true;
     try {
-      aj = { ...aj, whatsapp: w, instagram: $("ajIg").value.trim().replace(/^@/, ""), texto_envio: $("ajEnvio").value.trim(), direccion: $("ajDir").value.trim(), alias_pago: alias, titular_pago: alias ? titular : "", orden_automatico: $("ajAuto").checked,
+      aj = { ...aj, whatsapp: w, instagram: $("ajIg").value.trim().replace(/^@/, ""), texto_envio: $("ajEnvio").value.trim(), direccion: $("ajDir").value.trim(), alias_pago: alias, titular_pago: alias ? titular : "", orden_automatico: $("ajAuto").checked, ...negocio,
         mensaje_pedido: $("ajMensaje").value.trim() === MENSAJE_PREDETERMINADO.trim() ? "" : $("ajMensaje").value.trim(),
         secciones: {
           test: { activo: $("ajTestActivo").checked, etiqueta: $("ajTestEtiqueta").value.trim(), titulo: $("ajTestTitulo").value.trim() || "¿No sabés cuál elegir?",

@@ -195,9 +195,12 @@
       const blob = await comprimir(file, Math.min(max, 1100), 0.72, cuadrada);
       return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
     },
+    // logo ya procesado en el panel (PNG con transparencia)
+    async subirLogo(blob) { return await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); }); },
     async borrarFoto() {},
     async ajustes() {
-      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "", alias_pago: "luna.mate.ey", titular_pago: "Rosales Martín", ...(C.DEMO_AJUSTES || {}), ...LS.leer(K_AJ, {}) };
+      const a = { orden_automatico: true, whatsapp: C.WHATSAPP, instagram: C.INSTAGRAM, texto_envio: "Envíos en Mendoza. Coordinamos día y horario por WhatsApp.", direccion: "Av. San Martín 1200, Ciudad, Mendoza",
+        ubicacion: { lat: -32.889459, lng: -68.845839, fuente: "manual" }, envio: { activo: true, tramos: [{ km: 3, precio: 1500 }, { km: 6, precio: 2500 }, { km: 10, precio: 3500 }], fuera: "coordinar", gratis_desde: 60000 }, alias_pago: "luna.mate.ey", titular_pago: "Rosales Martín", ...(C.DEMO_AJUSTES || {}), ...LS.leer(K_AJ, {}) };
       if (esEjemplo(a.portada_movil)) a.portada_movil = PORTADA_FIJA.movil;
       if (esEjemplo(a.portada_escritorio)) a.portada_escritorio = PORTADA_FIJA.escritorio;
       return a;
@@ -212,6 +215,7 @@
     },
     async salir() { try { localStorage.removeItem(K_SES); } catch {} },
     async sesion() { return LS.leer(K_SES, null); },
+    async token() { return ""; },
     async cambiarClave(actual, nueva) {
       if (actual !== LS.leer(K_CLAVE, "entreyerbas")) throw new Error("La contraseña actual no es correcta.");
       LS.guardar(K_CLAVE, nueva);
@@ -268,6 +272,11 @@
       ok(await cliente().storage.from(BUCKET).upload(ruta, blob, { contentType: "image/jpeg", cacheControl: "31536000" }));
       return cliente().storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
     },
+    async subirLogo(blob) {
+      const ruta = `logos/${crypto.randomUUID ? crypto.randomUUID() : Date.now() + "-" + Math.random().toString(36).slice(2)}.png`;
+      ok(await cliente().storage.from(BUCKET).upload(ruta, blob, { contentType: "image/png", cacheControl: "31536000" }));
+      return cliente().storage.from(BUCKET).getPublicUrl(ruta).data.publicUrl;
+    },
     async borrarFoto(url) { const r = rutaDe(url); if (r) await cliente().storage.from(BUCKET).remove([r]); },
     async ajustes() {
       const { data } = await cliente().from("ajustes").select("*").eq("id", 1).maybeSingle();
@@ -279,7 +288,9 @@
     async guardarAjustes(a) {
       return ok(await cliente().from("ajustes").upsert({ id: 1, whatsapp: soloDigitos(a.whatsapp), instagram: a.instagram, texto_envio: a.texto_envio,
         direccion: a.direccion, alias_pago: a.alias_pago || null, titular_pago: a.titular_pago || null, portada_movil: a.portada_movil || null, portada_escritorio: a.portada_escritorio || null,
-        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, tema: a.tema || null, tema_fiestas: !!a.tema_fiestas, portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null, categorias: Array.isArray(a.categorias) ? a.categorias.slice(0, 60) : null }).select().single());
+        orden_automatico: a.orden_automatico !== false, mensaje_pedido: a.mensaje_pedido || null, secciones: a.secciones || null, tema: a.tema || null, tema_fiestas: !!a.tema_fiestas, logo: a.logo || null, logo_modo: a.logo_modo || "ambos", portadas: Array.isArray(a.portadas) ? a.portadas.slice(0, MAX_PORTADAS) : null, categorias: Array.isArray(a.categorias) ? a.categorias.slice(0, 60) : null,
+        ubicacion: a.ubicacion && Number.isFinite(+a.ubicacion.lat) && Number.isFinite(+a.ubicacion.lng) ? { lat: +a.ubicacion.lat, lng: +a.ubicacion.lng, fuente: String(a.ubicacion.fuente || "manual").slice(0, 12) } : null,
+        envio: a.envio && window.Envio ? window.Envio.normalizar(a.envio) : (a.envio || null) }).select().single());
     },
     async ingresar(usuario, clave, captchaToken) {
       const email = usuario.includes("@") ? usuario.trim() : `${usuario.trim().toLowerCase()}@${C.DOMINIO_USUARIO}`;
@@ -320,7 +331,8 @@
       const { error: e2 } = await cliente().auth.updateUser({ password: nueva });
       if (e2) throw new Error(e2.message);
     },
-    async sesion() { const { data } = await cliente().auth.getSession(); return data.session ? { usuario: data.session.user.email } : null; }
+    async sesion() { const { data } = await cliente().auth.getSession(); return data.session ? { usuario: data.session.user.email } : null; },
+    async token() { const { data } = await cliente().auth.getSession(); return data.session?.access_token || ""; }
   };
 
   window.Datos = Object.assign(MODO === "supabase" ? nube : demo, { modo: MODO, MAX_FOTOS, PORTADA });

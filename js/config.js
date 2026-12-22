@@ -23,6 +23,11 @@ window.CONFIG = {
   DEMO_PLANES: true,
   PLAN: "esencial",
 
+  // Cobros online (Mercado Pago / Openpay) y Club vip: servidor PHP en Hostinger (carpeta api/).
+  // En el sitio real: API_COBROS: "api/". Vacío = demo simulada (no cobra nada).
+  API_COBROS: "",
+  DEMO_PREMIO: "1 yerba de 500 g de regalo",
+
   // Opcional (recomendado): protección anti-robots en el ingreso del administrador.
   // Clave de sitio de Cloudflare Turnstile (gratis). Ver LEEME.md → Seguridad. Dejar vacío para no usarla.
   TURNSTILE_SITE_KEY: "",

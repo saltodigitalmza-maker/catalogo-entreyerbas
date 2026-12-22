@@ -68,7 +68,7 @@
 [data-tema=pastel] .ahorro{color:#2fa57b}
 [data-tema=pastel] .tarjeta .btn.claro{background:var(--menta);border:0;color:var(--tinta);font-family:var(--serif);font-weight:600;font-size:16px;box-shadow:0 4px 0 #5fc3a5}
 [data-tema=pastel] .tarjeta .btn.claro:hover{background:var(--oliva);color:#fff;box-shadow:0 4px 0 #d9407a}
-[data-tema=pastel] .insignia{background:var(--manteca);color:var(--tinta);width:64px;height:64px;box-shadow:none;border-radius:42% 58% 55% 45%/50% 45% 55% 50%}
+[data-tema=pastel] .insignia{background:var(--manteca);color:var(--tinta);box-shadow:none}
 [data-tema=pastel] .insignia b{font-family:var(--serif)}
 [data-tema=pastel] .cinta-nuevo{background:var(--lila);font-family:var(--serif);font-weight:500;letter-spacing:.02em;text-transform:none;font-size:13px}
 

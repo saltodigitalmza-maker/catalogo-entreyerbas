@@ -8,7 +8,7 @@
 <meta name="description" content="Yerbas seleccionadas, orgánicas y de autor en Mendoza. Mirá el catálogo y pedí por WhatsApp.">
 <meta name="theme-color" content="#fffdf8">
 <!-- Seguridad: solo se cargan archivos de este sitio, de Google Fonts y de Supabase (ver LEEME.md, "Seguridad") -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://*.supabase.co; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://nominatim.openstreetmap.org; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <!-- Vista previa al compartir por WhatsApp, Instagram y redes.
      IMPORTANTE: reemplazá https://saltodigitalmza-maker.github.io/catalogo-entreyerbas/ por la dirección real del catálogo en las 3 líneas marcadas (ver LEEME.md) -->
@@ -31,9 +31,9 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/estilos.css?v=20261220c">
-<link rel="stylesheet" href="css/planes.css?v=20261220c">
-<script src="js/tema-inicio.js?v=20261220c"></script>
+<link rel="stylesheet" href="css/estilos.css?v=20261222a">
+<link rel="stylesheet" href="css/planes.css?v=20261222a">
+<script src="js/tema-inicio.js?v=20261222a"></script>
 </head>
 <body>
 
@@ -496,13 +496,17 @@ legend{font-size:14px;font-weight:600;margin-bottom:6px}
 
 <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
-<script src="js/config.js?v=20261220c"></script>
-<script src="js/supabase.min.js?v=20261220c"></script>
-<script src="js/datos.js?v=20261220c"></script>
-<script src="js/planes-base.js?v=20261220c"></script>
-<script src="js/planes-catalogo.js?v=20261220c"></script>
-<script src="js/catalogo.js?v=20261220c"></script>
-<script src="js/temas-lista.js?v=20261220c"></script>
-<script src="js/tema.js?v=20261220c"></script>
+<script src="js/config.js?v=20261222a"></script>
+<script src="js/supabase.min.js?v=20261222a"></script>
+<script src="js/datos.js?v=20261222a"></script>
+<script src="js/planes-base.js?v=20261222a"></script>
+<script src="js/planes-catalogo.js?v=20261222a"></script>
+<script src="js/cobros-base.js?v=20261222a"></script>
+<script src="js/cobros-catalogo.js?v=20261222a"></script>
+<script src="js/envio-base.js?v=20261222a"></script>
+<script src="js/envio-catalogo.js?v=20261222a"></script>
+<script src="js/catalogo.js?v=20261222a"></script>
+<script src="js/temas-lista.js?v=20261222a"></script>
+<script src="js/tema.js?v=20261222a"></script>
 </body>
 </html>

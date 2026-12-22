@@ -77,3 +77,18 @@ h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.08;margin:0}
 /* Vista previa de un diseño (desde el panel) */
 .aviso-previa{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(86px + env(safe-area-inset-bottom));z-index:60;display:flex;align-items:center;gap:12px;max-width:calc(100% - 24px);background:#111;color:#fff;padding:10px 10px 10px 16px;border-radius:14px;font:500 13.5px/1.35 system-ui,sans-serif;box-shadow:0 10px 30px #0005}
 .aviso-previa button{flex:none;border:0;border-radius:10px;background:#fff;color:#111;font:600 13px system-ui,sans-serif;padding:8px 12px;cursor:pointer}
+
+/* Logo y nombre del encabezado: siempre en una línea, centrados y dentro de la barra */
+.cab .marca{min-width:0;max-width:100%;justify-self:center}
+.cab .marca span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15}
+.cab .marca img{flex:none}
+.cab .marca.propio img{width:auto;height:40px;max-width:76px;border-radius:0;border:0;object-fit:contain;background:none;box-shadow:none;display:block}
+.cab .marca[data-logo=logo] span{display:none}
+.cab .marca[data-logo=logo] img{display:block}
+.cab .marca.propio[data-logo=logo] img{height:44px;max-width:190px}
+.cab .marca[data-logo=nombre] img{display:none}
+
+/* Etiqueta de descuento chica, en una esquina, sin tapar el producto */
+.insignia{top:8px;left:8px;width:auto;height:auto;border-radius:999px;padding:4px 9px;display:flex;align-items:baseline;gap:3px;place-content:normal;box-shadow:0 2px 6px #0002;z-index:2}
+.insignia b{font-size:13px;line-height:1}
+.insignia small{font-size:9px;margin:0;line-height:1}
