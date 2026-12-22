@@ -336,5 +336,5 @@
   };
 
   window.Datos = Object.assign(MODO === "supabase" ? nube : demo, { modo: MODO, MAX_FOTOS, PORTADA });
-  window.Util = { secciones, infoCategorias, portadas, MAX_PORTADAS, revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
+  window.Util = { poner: (nodo, ...h) => nodo.replaceChildren(...h.flat().filter((x) => x != null && x !== false)), secciones, infoCategorias, portadas, MAX_PORTADAS, revisarClave, claveSegura, plata, precioFinal, tieneDescuento, porcentaje, ahorro, soloDigitos, el, sinPrecio, agotado, puntaje, armarMensaje, MENSAJE_PREDETERMINADO, DATOS_MENSAJE };
 })();

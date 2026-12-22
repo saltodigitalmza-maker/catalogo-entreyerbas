@@ -461,7 +461,7 @@
       direccion: envio ? direccionCliente() : "",
       comentario: $("pedNota").value.trim()
     });
-    const extra = window.PlanMensaje ? window.PlanMensaje({ total, lineas: ls }) : "";
+    const extra = [window.PedidoNumero ? `🧾 Pedido #${window.PedidoNumero()}` : "", window.PlanMensaje ? window.PlanMensaje({ total, lineas: ls }) : ""].filter(Boolean).join("\n");
     const conComp = comprobante ? `${base}\n\n📎 Te mando el comprobante de pago en el próximo mensaje.` : base;
     return extra ? `${extra}\n\n${conComp}` : conComp;
   }
@@ -552,6 +552,8 @@
   $("buscador").addEventListener("input", (e) => { clearTimeout(tBus); tBus = setTimeout(() => { filtro.texto = e.target.value; pintarLista(); }, 150); });
 
   /* ---------- enlace directo a un producto (#producto-ID) ---------- */
+  // ?producto=ID: link para Instagram y anuncios de Meta (que ignoran lo que va después de #)
+  function revisarLink() { const q = new URLSearchParams(location.search), id = q.get("producto"); if (!id) return false; q.delete("producto"); const p = prod(id); try { history.replaceState(null, "", location.pathname + (q.toString() ? "?" + q : "") + (p ? "#producto-" + p.id : "")); } catch {} if (p) abrirProducto(p.id, true); return !!p; }
   function revisarHash() { const m = location.hash.match(/^#producto-(.+)$/); if (m && prod(decodeURIComponent(m[1]))) abrirProducto(decodeURIComponent(m[1]), true); }
   window.addEventListener("hashchange", revisarHash);
 
@@ -595,7 +597,7 @@
     }
     pintarPortadas();
     carrito = carrito.filter((c) => prod(c.id));
-    pintarCategorias(); pintarLista(); pintarCarrito(); revisarHash();
+    pintarCategorias(); pintarLista(); pintarCarrito(); const porLink = revisarLink(); if (!porLink) revisarHash();
     emitir("listo", {});
     setTimeout(mostrarPromo, 700);
   })();

@@ -2,7 +2,7 @@
    (botón "Sumate", celular del socio, sellos y premio al volver del pago). Ver cobros-base.js. */
 (() => {
   const K = window.Cobros; if (!K) return;
-  const { el, plata, sinPrecio } = window.Util;
+  const { poner, el, plata, sinPrecio } = window.Util;
   const $ = (id) => document.getElementById(id);
   const C = () => window.Catalogo;
   const K_FORM = "ey_pedido_en_pago", K_TEL = "ey_club_tel";
@@ -40,15 +40,14 @@
     const cuerpo = $("capaClubDemo") ? $("capaClubDemo").querySelector(".hoja-cuerpo") : capa("capaClubDemo", "Sumate al club vip");
     const meta = cfg.club.meta || 8;
     const nom = el("input", { autocomplete: "name", placeholder: "Tu nombre" }), tel = el("input", { type: "tel", inputmode: "tel", autocomplete: "tel", placeholder: "Tu celular" });
-    cuerpo.replaceChildren(
-      el("p", { class: "mp-sim", text: "Demo: así se ve el alta. En tu catálogo se abre la página de tu tarjeta de fidelización." }),
+    poner(cuerpo, el("p", { class: "mp-sim", text: "Demo: así se ve el alta. En tu catálogo se abre la página de tu tarjeta de fidelización." }),
       el("div", { class: "club-tarjeta" }, el("small", { text: (window.CONFIG || {}).NOMBRE || "Tu negocio" }), el("b", { text: "Club vip" }),
         el("div", { class: "club-puntos" }, ...Array.from({ length: meta }, () => el("i"))), el("span", { text: `Premio: ${cfg.club.premio || "sorpresa"}` })),
       el("label", { class: "campo" }, el("span", { text: "Nombre" }), nom), el("label", { class: "campo" }, el("span", { text: "Celular" }), tel),
       el("button", { type: "button", class: "btn ancho cta", onclick: () => {
         const t = tel.value.replace(/\D/g, ""); if (t.length < 8) { tel.focus(); C().avisar("Escribí tu celular con código de área."); return; }
         escribir(localStorage, K_TEL, tel.value.trim()); if ($("pedClub")) $("pedClub").value = tel.value.trim();
-        cuerpo.replaceChildren(el("div", { class: "mp-ok" }, el("div", { class: "mp-check", text: "★" }), el("h3", { text: "¡Ya sos del club!" }),
+        poner(cuerpo, el("div", { class: "mp-ok" }, el("div", { class: "mp-check", text: "★" }), el("h3", { text: "¡Ya sos del club!" }),
           el("p", { class: "ayuda", text: "Simulación: la tarjeta queda guardada en tu celular. Cuando pagues online con tu celular del club, se suman los sellos solos." })),
           el("button", { type: "button", class: "btn ancho cta", onclick: () => C().cerrar("capaClubDemo"), text: "Seguir comprando" }));
       } }, "Guardar mi tarjeta (simulación)"));
@@ -70,7 +69,7 @@
       el("label", { class: "campo" }, el("span", {}, "★ Tu celular o código de la tarjeta del club ", el("small", { class: "ayuda", text: "(opcional)" })), tel),
       el("p", { class: "ayuda", text: c.automatico ? "Si pagás online con Mercado Pago u Openpay, el sello se suma solo." : "Lo mandamos con el pedido para sumarte el sello." }),
       el("a", { href: c.link, target: "_blank", rel: "noopener", class: "club-link", text: "¿Todavía no sos socio? Sumate gratis ↗", onclick: abrirAlta }));
-    const nombre = $("pedNombre")?.closest(".campo"); if (nombre) nombre.after(caja);
+    const nombre = document.querySelector(".tel-caja") || $("pedNombre")?.closest(".campo"); if (nombre) nombre.after(caja);
     const prev = window.PlanMensaje;
     window.PlanMensaje = (d) => [prev ? prev(d) : "", clubDato() ? `★ Socio del club vip: ${clubEscrito()}` : ""].filter(Boolean).join("\n");
   }
@@ -97,11 +96,11 @@
     const total = C().total();
     if (!cfg[p].checkout) return p === "mp" ? pagarConLink(total) : openpayManual(total);
     const cuerpo = abrirHoja("Pagar con " + NOMBRE[p]);
-    cuerpo.replaceChildren(el("div", { class: "pago-espera" }, el("span", { class: "giro" }), el("b", { text: `Te llevamos a ${NOMBRE[p]}…` }), el("p", { class: "ayuda", text: "Pagás en su página segura y volvés solo al catálogo." })));
+    poner(cuerpo, el("div", { class: "pago-espera" }, el("span", { class: "giro" }), el("b", { text: `Te llevamos a ${NOMBRE[p]}…` }), el("p", { class: "ayuda", text: "Pagás en su página segura y volvés solo al catálogo." })));
     guardarForm();
     try {
       const ent = window.EnvioPedido ? window.EnvioPedido() : { entrega: "retiro" };
-      const r = await K.pagar(p, { items: C().lineas().map((l) => ({ id: l.id, cant: l.cant })), total, entrega: ent.entrega, ubicacion: ent.ubicacion || null, cliente: { nombre: $("pedNombre").value.trim(), club: tel, direccion: ent.direccion || "" } });
+      const r = await K.pagar(p, { items: C().lineas().map((l) => ({ id: l.id, cant: l.cant })), total, entrega: ent.entrega, ubicacion: ent.ubicacion || null, cliente: { nombre: $("pedNombre").value.trim(), club: tel, direccion: ent.direccion || "", ...(window.PedidoExtra ? window.PedidoExtra() : {}) }, ...(window.PedidoExtra ? (({ fbp, fbc }) => ({ fbp, fbc }))(window.PedidoExtra()) : {}) });
       location.href = r.url;
     } catch (e) { C().cerrar("capaPago"); C().abrir("capaPedido"); C().avisar(e.message || "No se pudo iniciar el pago."); }
   }
@@ -110,8 +109,7 @@
     const cuerpo = abrirHoja("Pagar con Mercado Pago"), monto = String(Math.round(total));
     const copiar = el("button", { type: "button", class: "btn claro ancho", style: "margin-bottom:10px", text: "Copiar monto" });
     copiar.onclick = async () => { try { await navigator.clipboard.writeText(monto); copiar.textContent = "Monto copiado ✓"; } catch { copiar.textContent = `Monto: ${monto}`; } };
-    cuerpo.replaceChildren(
-      el("div", { class: "mp-total" }, el("span", { text: "Total a pagar" }), el("b", { text: plata(total) })),
+    poner(cuerpo, el("div", { class: "mp-total" }, el("span", { text: "Total a pagar" }), el("b", { text: plata(total) })),
       el("ol", { class: "mp-pasos" }, el("li", { text: "Copiá el monto." }), el("li", { text: "Pagá en Mercado Pago (tarjeta, dinero en cuenta o transferencia)." }), el("li", { text: "Volvé y enviá el pedido con el comprobante." })),
       copiar,
       el("a", { class: "btn ancho mp", href: cfg.mp.link, target: "_blank", rel: "noopener noreferrer", onclick: () => C().emitir("mp_link", { total }) }, "Ir a pagar a Mercado Pago ↗"),
@@ -121,15 +119,14 @@
   function openpayManual(total) {
     const cuerpo = abrirHoja("Pagar con Openpay");
     const msj = `💳 Quiero pagar con tarjeta (Openpay): mandame el link de pago por el total, por favor.\n\n${C().mensaje()}`;
-    cuerpo.replaceChildren(
-      el("div", { class: "mp-total" }, el("span", { text: "Total a pagar" }), el("b", { text: plata(total) })),
+    poner(cuerpo, el("div", { class: "mp-total" }, el("span", { text: "Total a pagar" }), el("b", { text: plata(total) })),
       el("ol", { class: "mp-pasos" }, el("li", { text: "Enviá el pedido por WhatsApp." }), el("li", { text: "Te respondemos con el link de pago de Openpay por el total." }), el("li", { text: "Pagás con tarjeta de crédito o débito, desde el celular." })),
       el("a", { class: "btn wsp ancho", href: `https://wa.me/${C().whatsapp()}?text=${encodeURIComponent(msj)}`, target: "_blank", rel: "noopener",
         onclick: () => { C().emitir("pedido", { items: C().lineas().map((l) => ({ id: l.id, cant: l.cant })), total, via: "openpay" }); setTimeout(() => { C().vaciar(); C().cerrar("capaPago"); C().avisar("¡Listo! Te mandamos el link de pago por WhatsApp."); }, 400); } }, "Enviar pedido y pedir el link"));
   }
 
   /* ---------- datos del formulario: se guardan antes de ir a pagar y vuelven al regresar ---------- */
-  const CAMPOS = ["pedNombre", "pedDir", "pedPiso", "pedDepto", "pedNota", "pedClub"];
+  const CAMPOS = ["pedNombre", "pedTel", "pedDir", "pedPiso", "pedDepto", "pedNota", "pedClub"];
   function guardarForm() {
     const d = { entrega: document.querySelector("input[name=entrega]:checked")?.value || "Retiro" };
     CAMPOS.forEach((id) => { if ($(id)) d[id] = $(id).value; });
@@ -144,15 +141,16 @@
 
   /* ---------- resultado del pago ---------- */
   async function volver({ id, pago }) {
+    C().emitir("pagoid", { id });
     recuperarForm();
     const cuerpo = abrirHoja("Tu pago");
     if (pago === "sim") return simulacion(id, cuerpo);
     if (pago === "error") return fallo(cuerpo);
-    cuerpo.replaceChildren(el("div", { class: "pago-espera" }, el("span", { class: "giro" }), el("b", { text: "Confirmando tu pago…" }), el("p", { class: "ayuda", text: "Le estamos preguntando a la pasarela. Tarda unos segundos." })));
+    poner(cuerpo, el("div", { class: "pago-espera" }, el("span", { class: "giro" }), el("b", { text: "Confirmando tu pago…" }), el("p", { class: "ayuda", text: "Le estamos preguntando a la pasarela. Tarda unos segundos." })));
     let p = null;
     for (let i = 0; i < 8; i++) {
-      try { p = await K.pedido(id); } catch (e) { cuerpo.replaceChildren(el("p", { class: "aj-bloqueado", text: e.message })); return; }
-      if (p.estado === "pagado") return resultado(p, cuerpo);
+      try { p = await K.pedido(id); } catch (e) { poner(cuerpo, el("p", { class: "aj-bloqueado", text: e.message })); return; }
+      if (p.estado === "pagado") return resultado({ ...p, id }, cuerpo);
       await new Promise((r) => setTimeout(r, 2500));
     }
     if (p && p.estado === "sin_pago") return fallo(cuerpo);
@@ -162,30 +160,30 @@
     const p = await K.pedido(id).catch(() => null);
     if (!p) return fallo(cuerpo);
     if (p.estado === "pagado") return resultado(p, cuerpo);
-    cuerpo.replaceChildren(
-      el("p", { class: "mp-sim", text: `Simulación para la demo: acá se abre la página segura de ${NOMBRE[p.pasarela]}. No se cobra nada.` }),
+    poner(cuerpo, el("p", { class: "mp-sim", text: `Simulación para la demo: acá se abre la página segura de ${NOMBRE[p.pasarela]}. No se cobra nada.` }),
       el("div", { class: "mp-total" }, el("span", { text: "Total a pagar" }), el("b", { text: plata(p.total) })),
       p.club_tel ? el("p", { class: "ayuda", text: `★ Celular del club: ${p.club_tel}` }) : null,
       el("button", { type: "button", class: "btn ancho mp", onclick: () => resultado(K.demoResolver(id, true), cuerpo) }, "Simular pago aprobado"),
       el("button", { type: "button", class: "btn claro ancho", style: "margin-top:10px", onclick: () => { K.demoResolver(id, false); fallo(cuerpo); } }, "Simular pago rechazado"));
   }
   function fallo(cuerpo) {
-    cuerpo.replaceChildren(el("div", { class: "mp-ok" }, el("div", { class: "mp-check mal", text: "!" }), el("h3", { text: "El pago no se completó" }), el("p", { class: "ayuda", text: "No se te cobró nada. Podés probar de nuevo o enviar el pedido por WhatsApp." })),
+    poner(cuerpo, el("div", { class: "mp-ok" }, el("div", { class: "mp-check mal", text: "!" }), el("h3", { text: "El pago no se completó" }), el("p", { class: "ayuda", text: "No se te cobró nada. Podés probar de nuevo o enviar el pedido por WhatsApp." })),
       el("button", { type: "button", class: "btn ancho cta", onclick: () => { C().cerrar("capaPago"); C().abrir("capaPedido"); } }, "Volver al pedido"));
   }
   function enProceso(p, cuerpo) {
     const total = p ? p.total : C().total();
     const msj = `⏳ Pago en proceso con ${NOMBRE[p?.pasarela] || "la pasarela"} — ${plata(total)}\n\n${C().mensaje()}`;
-    cuerpo.replaceChildren(el("div", { class: "mp-ok" }, el("div", { class: "mp-check", text: "…" }), el("h3", { text: "Tu pago está en proceso" }),
+    poner(cuerpo, el("div", { class: "mp-ok" }, el("div", { class: "mp-check", text: "…" }), el("h3", { text: "Tu pago está en proceso" }),
       el("p", { class: "ayuda", text: "Algunos medios (efectivo o transferencia) tardan en acreditarse. Mandanos el pedido y te confirmamos apenas se acredite; si sos del club, el sello se suma solo en ese momento." })),
       enviar(msj, total, p?.pasarela, "Enviar pedido por WhatsApp"));
   }
   function enviar(msj, total, via, texto) {
     return el("a", { class: "btn wsp ancho", href: `https://wa.me/${C().whatsapp()}?text=${encodeURIComponent(msj)}`, target: "_blank", rel: "noopener",
-      onclick: () => { C().emitir("pedido", { items: C().lineas().map((l) => ({ id: l.id, cant: l.cant })), total, via: via === "openpay" ? "openpay" : "mercadopago" }); escribir(sessionStorage, K_FORM, null); setTimeout(() => { C().vaciar(); C().cerrar("capaPago"); C().avisar("¡Listo! Pedido pagado y enviado."); }, 400); } }, texto);
+      onclick: () => { C().emitir("pedido", { items: C().lineas().map((l) => ({ id: l.id, cant: l.cant })), total, via: via === "openpay" ? "openpay" : "mercadopago", pagado: true }); escribir(sessionStorage, K_FORM, null); setTimeout(() => { C().vaciar(); C().cerrar("capaPago"); C().avisar("¡Listo! Pedido pagado y enviado."); }, 400); } }, texto);
   }
   function resultado(p, cuerpo) {
     if (!C().lineas().length && Array.isArray(p.items)) C().cargarPedido(p.items);
+    C().emitir("pagado", { id: p.id, total: p.total, ref: p.ref || "", pasarela: p.pasarela });
     const cl = p.club, nombre = NOMBRE[p.pasarela] || "la pasarela";
     const lineas = [`✅ PAGADO con ${nombre} — ${plata(p.total)}${p.ref ? ` (operación ${p.ref})` : ""}`];
     let clubBox = null;
@@ -206,8 +204,7 @@
         cfg.club?.link ? el("a", { class: "club-link", href: cfg.club.link, target: "_blank", rel: "noopener", text: "Sumarme al club ↗", onclick: abrirAlta }) : null);
     } else if (cl && cl.motivo === "limite_tiempo") clubBox = el("p", { class: "ayuda", text: "Ya sumaste un sello hace poco: el negocio permite uno cada cierto tiempo." });
     else if (cl && cl.motivo === "minimo") clubBox = el("p", { class: "ayuda", text: "Esta compra no llegó al mínimo para sumar sellos del club." });
-    cuerpo.replaceChildren(
-      el("div", { class: "mp-ok" }, el("div", { class: "mp-check", text: "✓" }), el("h3", { text: "¡Pago aprobado!" }), el("p", { text: `${nombre} · ${plata(p.total)}` })),
+    poner(cuerpo, el("div", { class: "mp-ok" }, el("div", { class: "mp-check", text: "✓" }), el("h3", { text: "¡Pago aprobado!" }), el("p", { text: `${nombre} · ${plata(p.total)}` })),
       clubBox,
       el("p", { class: "ayuda", style: "text-align:center", text: "Último paso: mandanos el pedido para coordinar la entrega." }),
       enviar(`${lineas.join("\n")}\n\n${C().mensaje()}`, p.total, p.pasarela, "Enviar pedido por WhatsApp"));

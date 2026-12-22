@@ -53,12 +53,12 @@
   }
 
   /* ---------------- servidor real ---------------- */
-  async function pedirApi(ruta, { metodo = "GET", cuerpo, admin = false } = {}) {
+  async function pedirApi(ruta, { metodo = "GET", cuerpo, admin = false, vivo = false } = {}) {
     const h = { Accept: "application/json" };
     if (cuerpo) h["Content-Type"] = "application/json";
     if (admin) { const t = window.Datos && window.Datos.token ? await window.Datos.token() : ""; if (t) h.Authorization = "Bearer " + t; }
     let r, j = {};
-    try { r = await fetch(API + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined, cache: "no-store", credentials: "same-origin" }); }
+    try { r = await fetch(API + ruta, { method: metodo, headers: h, body: cuerpo ? JSON.stringify(cuerpo) : undefined, cache: "no-store", credentials: "same-origin", keepalive: vivo }); }
     catch { throw new Error("No hay conexión con el servidor. Revisá internet y probá de nuevo."); }
     try { j = await r.json(); } catch {}
     if (!r.ok) throw new Error(j.error || "El servidor no respondió. Probá de nuevo.");
@@ -129,7 +129,7 @@
   }
 
   window.Cobros = {
-    demo,
+    demo, api: pedirApi,
     /* catálogo */
     async publico() { if (demo) return publicoDe(st(), licDemo()); try { return await pedirApi("publico.php"); } catch { return { mp: {}, openpay: {}, club: null }; } },
     async pagar(pasarela, datos) { if (demo) { await espera(600); return pagarDemo(pasarela, datos); } return pedirApi("pagar.php", { metodo: "POST", cuerpo: { pasarela, ...datos } }); },

@@ -4,7 +4,7 @@
 (() => {
   const K = window.Cobros, P = window.Planes, panel = document.getElementById("panelAj");
   if (!K || !panel) return;
-  const { el } = window.Util;
+  const { poner, el } = window.Util;
   const avisar = (t) => (window.Admin ? window.Admin.avisar(t) : alert(t));
   const pro = !P || P.tiene("pro");
   const boxCobros = el("div", { class: "cob-zona", "data-sec": "cobros" });
@@ -35,11 +35,10 @@
   }
   async function cargar() {
     try { E = await K.estado(); pintar(); }
-    catch (e) { const m = el("p", { class: "aj-bloqueado", text: e.message || "No se pudo leer la configuración de cobros." }); boxCobros.replaceChildren(m.cloneNode(true)); boxClub.replaceChildren(m); }
+    catch (e) { const m = el("p", { class: "aj-bloqueado", text: e.message || "No se pudo leer la configuración de cobros." }); poner(boxCobros, m.cloneNode(true)); boxClub.replaceChildren(m); }
   }
   function pintar() {
-    if (pro) boxCobros.replaceChildren(
-      el("p", { class: "ayuda cob-intro", text: "Elegí con qué cobrar desde el carrito: Mercado Pago, Openpay o los dos. Con el cobro automático el cliente paga el total exacto y el pedido te llega marcado como pagado." }),
+    if (pro) poner(boxCobros, el("p", { class: "ayuda cob-intro", text: "Elegí con qué cobrar desde el carrito: Mercado Pago, Openpay o los dos. Con el cobro automático el cliente paga el total exacto y el pedido te llega marcado como pagado." }),
       K.demo ? el("p", { class: "cob-demo", text: "Demo: es una simulación. No se cobra nada y las claves que pegues no se guardan." }) : null,
       tarjetaMp(), tarjetaOp());
     boxClub.replaceChildren(...club());

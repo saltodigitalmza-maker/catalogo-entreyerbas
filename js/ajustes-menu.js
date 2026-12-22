@@ -22,6 +22,7 @@
     cobros: "M3 6h18v12H3zM3 10h18M7 15h3",
     dominio: "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.5 3.5 5.5 3.5 9s-1 6.5-3.5 9c-2.5-2.5-3.5-5.5-3.5-9s1-6.5 3.5-9z",
     club: "M3.5 8.5l4.5 3.5L12 5l4 7 4.5-3.5L18.5 18h-13zM6 21h12",
+    meta: "M4 10v4h3l8 4V6l-8 4zM18.5 9.5a4 4 0 0 1 0 5M8 14l1.5 5H12l-1.3-4.2",
     cuenta: "M6 10V8a6 6 0 0 1 12 0v2M5 10h14v11H5zM12 14v3"
   };
   const GRUPOS = [
@@ -39,6 +40,7 @@
       { id: "agotados", titulo: "Productos agotados", desc: "Marcá lo que no tenés en stock." },
       { id: "cobros", titulo: "Cobros online", desc: "Mercado Pago y Openpay: tus clientes pagan desde el carrito.", plan: "pro" },
       { id: "club", titulo: "Tu club vip", desc: "Tarjeta de fidelización: sellos y premios automáticos." },
+      { id: "meta", titulo: "Meta Ads", desc: "Medí tus anuncios de Instagram y Facebook y sincronizá tus productos.", plan: "max" },
       { id: "dominio", titulo: "Dominio propio", desc: "Tu catálogo con dirección propia, por ejemplo tutienda.com.ar.", plan: "pro" } ] },
     { titulo: "Tu cuenta", secciones: [
       { id: "cuenta", titulo: "Cuenta y seguridad", desc: "Correo para recuperar el acceso y contraseña." } ] }
@@ -130,7 +132,7 @@
     if (!tieneAlgo && s.plan) {
       const n = el("div", "aj-bloqueado");
       n.append(el("b", "", `Disponible en el plan ${nombrePlan[s.plan]}`),
-        el("p", "", s.plan === "max" ? "Con el plan Max editás nombres, orden y explicación de las categorías, y movés productos entre ellas." :
+        el("p", "", s.id === "meta" ? "Con el plan Max conectás tu cuenta de Meta: se miden visitas, carritos y compras de tus anuncios, y tus productos se sincronizan solos para mostrarlos en Instagram y Facebook." : s.plan === "max" ? "Con el plan Max editás nombres, orden y explicación de las categorías, y movés productos entre ellas." :
           s.id === "cobros" ? "Con el plan Pro tus clientes pagan con Mercado Pago u Openpay desde el carrito, y el pedido llega marcado como pagado." : "Con el plan Pro conectás tu propio dominio (.com.ar) al catálogo."),
         el("p", "ayuda", "Escribile a Salto Digital para cambiar de plan."));
       box.append(n);

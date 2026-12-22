@@ -21,12 +21,12 @@
     Est: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
     Rev: '<path d="M16 20v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 18.5V20"/><circle cx="10" cy="8" r="3.5"/><path d="M20 20v-1.5a3.5 3.5 0 0 0-2.5-3.3M15.5 4.7a3.5 3.5 0 0 1 0 6.6"/>'
   };
-  function nuevaPestana(id, texto, pintar) {
+  function nuevaPestana(id, texto, pintar, icono, antesDe) {
     const b = el("button", { class: "pestana", role: "tab", id: "tab" + id, "aria-selected": "false" });
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg"); svg.setAttribute("viewBox", "0 0 24 24"); svg.setAttribute("aria-hidden", "true");
-    svg.innerHTML = ICONOS[id] || ""; b.append(svg, el("span", { text: texto }));
+    svg.innerHTML = icono || ICONOS[id] || ""; b.append(svg, el("span", { text: texto }));
     const sec = el("section", { id: "panel" + id, hidden: "" });
-    tabs.insertBefore(b, $("tabAj")); $("panelAj").after(sec);
+    tabs.insertBefore(b, $(antesDe || "tabAj")); $("panelAj").after(sec);
     extra.push({ b, sec });
     b.addEventListener("click", () => {
       ["tabProd", "tabAj"].forEach((t) => $(t).setAttribute("aria-selected", "false"));
@@ -89,6 +89,7 @@
     el("button", { type: "button", class: "btn claro", onclick: () => importar(), text: "Importar Excel" }),
     el("button", { type: "button", class: "btn claro", onclick: (e) => listaPdf(e.currentTarget), text: "Lista de precios PDF" }));
   document.querySelector("#panelProd .herr").after(herr);
+  window.PlanesAdmin = { nuevaPestana, hoja, cerrar, herr }; // lo usa integra-admin.js
 
   /* ---------- aumento masivo ---------- */
   function subirPrecios() {

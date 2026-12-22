@@ -412,3 +412,56 @@ html[data-tema=boutique] .cab .con-rev .marca span{letter-spacing:.14em;padding-
 @media (max-width:420px){html[data-tema] .cab .con-rev .marca{gap:7px}html[data-tema] .cab .con-rev .marca:not(.propio) img{width:32px;height:32px}html[data-tema=botanico] .cab .con-rev .marca:not(.propio) img{width:29px;height:36px}}
 /* 5) En computadora, los diseños con buscador sin fondo no lo dejan fijo (tapaba los productos al bajar) */
 @media (min-width:700px){html:is([data-tema=audaz],[data-tema=botanico],[data-tema=navidad],[data-tema=pastel],[data-tema=retro],[data-tema=tecno],[data-tema=cancha],[data-tema=costa],[data-tema=recreo]) .barra{position:static}}
+
+/* ---------- Pedidos con estado (panel) ---------- */
+#panelPed{display:grid;gap:14px}#panelPed[hidden]{display:none}
+.pestana{position:relative}
+.tab-globo{position:absolute;top:5px;left:calc(50% + 7px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#b3261e;color:#fff;font:700 11px/18px var(--sans);text-align:center}
+.tab-globo[hidden]{display:none}
+@media (min-width:700px){.tab-globo{position:static}}
+.ped-barra{display:grid;gap:10px}
+.ped-filtros{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}
+.ped-filtros button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--linea);background:#fff;font:inherit;font-size:14px;cursor:pointer;color:var(--tinta)}
+.ped-filtros button[aria-pressed=true]{background:var(--tinta);border-color:var(--tinta);color:#fff}
+.ped-filtros small{opacity:.7}
+.ped-bus{display:flex;gap:8px}.ped-bus input{flex:1;min-width:0}.ped-bus .btn{width:auto;flex:none}
+.ped-lista{display:grid;gap:12px;align-items:start}
+@media (min-width:760px){.ped-lista{grid-template-columns:1fr 1fr}.ped-barra{grid-template-columns:auto minmax(240px,1fr);align-items:center}}
+.ped{border:1px solid var(--linea);border-radius:16px;background:#fff;padding:14px 16px;display:grid;gap:10px}
+.ped[data-g=nuevo]{border-color:var(--oliva)}
+.ped[data-g=entregado],.ped[data-g=cancelado]{background:var(--crema2)}
+.ped header{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.ped h3{font:600 17px/1.25 var(--sans);margin:0}.ped header p{margin:2px 0 0}
+.ped-total{font-size:18px;white-space:nowrap}
+.ped-lineas{list-style:none;margin:0;padding:9px 0;border-block:1px solid var(--linea);display:grid;gap:5px;font-size:14.5px}
+.ped-lineas li{display:grid;grid-template-columns:30px 1fr auto;gap:6px}.ped-lineas i{font-style:normal;color:var(--suave)}
+.ped-datos{margin:0;font-size:14.5px;overflow-wrap:anywhere}
+.ped-controles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ped-controles select{min-height:46px;width:100%;min-width:0}
+.ped-pago{min-height:46px;border-radius:12px;border:1px solid var(--linea);background:#fff;font:inherit;font-weight:600;cursor:pointer;color:var(--tinta)}
+.ped-pago.si{background:#e4f3ea;border-color:#9fd0b3;color:#14613a}.ped-pago[disabled]{cursor:default}
+.ped-avisar{width:100%;min-height:48px}
+.ped-sintel{display:grid;gap:6px}.ped-sintel div{display:flex;gap:8px}.ped-sintel input{flex:1;min-width:0}.ped-sintel .btn{width:auto;flex:none}
+.ped footer{display:flex;justify-content:space-between;align-items:center}
+.ped-borrar{border:0;background:none;font:inherit;font-size:14px;color:#9b2c22;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:40px;padding:0 4px}
+.ped-vacio{text-align:center;padding:34px 16px;border:1px dashed var(--linea);border-radius:16px;color:var(--suave);margin:0}
+.ped-msj{border:1px solid var(--linea);border-radius:16px;padding:4px 16px;background:#fff}.ped-msj summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.ped-msj .btn{margin-bottom:14px}
+/* ---------- Imagen para historias ---------- */
+.hist{display:grid;gap:18px}@media (min-width:760px){.hist{grid-template-columns:300px 1fr}}
+.hist-marco{display:grid;place-items:center;background:var(--crema2);border-radius:16px;padding:14px;align-self:start}
+.hist-vista{max-width:100%;max-height:min(56vh,520px);width:auto;height:auto;border-radius:12px;box-shadow:0 6px 20px #0002}
+.hist-link{display:flex;gap:8px}.hist-link input{flex:1;min-width:0;font-size:14px}.hist-link .btn{width:auto;flex:none}
+.hist .btn.ancho{margin-bottom:10px}
+/* ---------- Meta Ads ---------- */
+.meta-ev{list-style:none;margin:8px 0 0;padding:0}
+.meta-ev li{display:grid;grid-template-columns:1fr auto;gap:0 12px;padding:9px 0;border-bottom:1px solid var(--linea);font-size:15px}
+.meta-ev small{grid-row:2;color:var(--suave)}.meta-ev b{grid-column:2;grid-row:1/3;align-self:center}.meta-ev li:not(.on) b{color:var(--suave);font-weight:400}
+/* ---------- Carrito: WhatsApp del cliente ---------- */
+.tel-error{color:#b3261e;margin:-6px 0 12px}
+.pie-meta{font-size:12.5px;opacity:.75;margin-top:14px}
+/* cinco pestañas en el celular: cada una ocupa lo que necesita */
+@media (max-width:699px){.pestanas:has(#tabPed){grid-auto-columns:minmax(max-content,1fr);gap:2px;padding:4px;overflow-x:auto;scrollbar-width:none}.pestanas:has(#tabRev) .pestana{padding:6px 2px;font-size:11.5px;letter-spacing:-.02em}}
+@media (max-width:379px){.pestanas:has(#tabRev) .pestana{font-size:11px;letter-spacing:-.035em}}
+.ped-bus input,.ped-controles select,.ped-sintel input,.hist-link input{min-height:46px;border:1px solid var(--linea);border-radius:12px;padding:0 12px;background:#fff;color:var(--tinta);font:inherit;font-size:16px}
+.ped-bus input:focus,.ped-controles select:focus,.ped-sintel input:focus,.hist-link input:focus{outline:2px solid var(--oliva);outline-offset:1px}

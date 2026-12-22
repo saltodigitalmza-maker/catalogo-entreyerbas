@@ -104,8 +104,8 @@
     link: (archivo, p) => `${archivo}?plan=${p}`,
     AYUDA: {
       esencial: "Catálogo, pedido por WhatsApp, alias para transferir y agotados.",
-      pro: "Probá “Pagar con Mercado Pago” en el pedido. En el panel: Estadísticas, aumento de precios, lista en PDF e importar Excel.",
-      max: "Tocá el ícono de revendedor (arriba a la derecha) y entrá con usuario almacen y clave 1234. En el panel: pestaña Revendedores."
+      pro: "Probá “Pagar con Mercado Pago” en el pedido. En el panel: Pedidos con avisos por WhatsApp, imagen para historias, Estadísticas, aumento de precios, lista en PDF e importar Excel.",
+      max: "Tocá el ícono de revendedor (arriba a la derecha) y entrá con usuario almacen y clave 1234. En el panel: pestaña Revendedores y Ajustes → Meta Ads."
     }
   };
 })();
