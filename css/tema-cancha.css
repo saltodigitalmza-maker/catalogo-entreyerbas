@@ -1,0 +1,98 @@
+/* Tema CANCHA — tribuna y figuritas: bastones celestes, letra inclinada y productos como figuritas de álbum. */
+@font-face{font-family:"Barlow Condensed";src:url(../fonts/barlow-condensed-800i.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Barlow";src:url(../fonts/barlow-600.woff2) format("woff2");font-weight:500 900;font-display:swap}
+
+[data-tema=cancha]{
+  --fondo:#eaf3fa; --crema:#d5e8f6; --crema2:#f3f8fc; --salvia:#6cb8ee; --oliva:#0b1f4b;
+  --tinta:#0b1f4b; --suave:#4d5d7f; --linea:#c4d8e8; --wsp:#0b1f4b; --amarillo:#ffd400; --celeste:#6cb8ee;
+  --serif:"Barlow Condensed","Arial Narrow",sans-serif; --sans:"Barlow",system-ui,sans-serif; --radio:0px;
+  --bastones:repeating-linear-gradient(105deg,#6cb8ee 0 22px,#fff 22px 44px);
+}
+[data-tema=cancha] h1,[data-tema=cancha] h2,[data-tema=cancha] h3{font-weight:800;text-transform:uppercase;letter-spacing:0;line-height:.98}
+[data-tema=cancha] .cab{background:var(--tinta);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-tema=cancha] .cab::after{content:"";display:block;height:8px;background:var(--bastones)}
+[data-tema=cancha] .cab .icono{color:#fff}[data-tema=cancha] .cab .icono:hover{background:#ffffff1f}
+[data-tema=cancha] .marca span{color:#fff;font-size:29px;text-transform:uppercase}
+[data-tema=cancha] .marca img{border-radius:0;clip-path:polygon(50% 0,100% 14%,100% 66%,50% 100%,0 66%,0 14%)}
+[data-tema=cancha] .burbuja{background:var(--amarillo);color:var(--tinta)}
+[data-tema=cancha] .cinta-tema{background:var(--amarillo);color:var(--tinta);font-weight:600;font-size:14px;overflow:hidden;white-space:nowrap}
+[data-tema=cancha] .cinta-pista{display:flex;width:max-content;animation:cancha 26s linear infinite}
+[data-tema=cancha] .cinta-fila{display:flex}[data-tema=cancha] .cinta-fila span{padding:8px 26px}
+@keyframes cancha{to{transform:translateX(-50%)}}
+[data-tema=cancha] .portada-puntos{background:#0b1f4b88}
+
+[data-tema=cancha] .test{background:var(--tinta);color:#fff;border:0;border-radius:0}
+[data-tema=cancha] .test::before{inset:0 auto 0 -20px;width:70px;height:auto;border-radius:0;background:var(--bastones);opacity:.35}
+[data-tema=cancha] .novedad{color:var(--amarillo);border-color:var(--amarillo);border-radius:0}[data-tema=cancha] .novedad::before{background:var(--amarillo)}
+[data-tema=cancha] .test .sub,[data-tema=cancha] .test .nota,[data-tema=cancha] .pasos-ini span,[data-tema=cancha] .ruta li span{color:#c4d8e8}[data-tema=cancha] .test h3{color:#fff}
+[data-tema=cancha] .pasos-ini li,[data-tema=cancha] .op{background:#17316b;border-color:#2f4c8c;color:#fff;border-radius:0}
+[data-tema=cancha] .pasos-ini i,[data-tema=cancha] .op b,[data-tema=cancha] .ruta li.hecho i,[data-tema=cancha] .ruta li.ahora i{background:var(--amarillo);border-color:var(--amarillo);color:var(--tinta)}
+[data-tema=cancha] .test .btn.cta{background:var(--amarillo);border-color:var(--amarillo);color:var(--tinta)}[data-tema=cancha] .test .enlace{color:var(--amarillo)}
+[data-tema=cancha] .ganadora,[data-tema=cancha] .otra{color:var(--tinta)}
+
+[data-tema=cancha] .barra{background:transparent;border:0;padding-top:24px}
+[data-tema=cancha] .buscar input{border-radius:0;border:2px solid var(--tinta);background:#fff}
+[data-tema=cancha] .chip{border:0;background:#fff;color:var(--tinta);font-weight:600;transform:skewX(-10deg);border-radius:0}
+[data-tema=cancha] .chip[aria-pressed=true]{background:var(--tinta);color:#fff}
+[data-tema=cancha] .chip.oferta{background:var(--amarillo);color:var(--tinta)}
+[data-tema=cancha] .chip.oferta[aria-pressed=true]{background:var(--tinta);color:var(--amarillo)}
+
+[data-tema=cancha] .seccion h2,[data-tema=cancha] .titulo-lista h2{font-size:clamp(40px,10.5vw,68px)}
+[data-tema=cancha] .limpiar{color:var(--tinta)}
+[data-tema=cancha] .riel span{background:var(--tinta)}
+[data-tema=cancha] .flecha-c{border-radius:0}
+
+/* Figuritas: marco blanco, foto grande, nombre en la placa azul y número de figurita */
+[data-tema=cancha] .grilla{counter-reset:figu;column-gap:12px;row-gap:0}[data-tema=cancha] .carrusel{counter-reset:figu}
+@media (min-width:700px){[data-tema=cancha] .grilla{column-gap:18px}}
+[data-tema=cancha] .tarjeta{counter-increment:figu;background:#fff;padding:7px 7px 10px;row-gap:0;margin-bottom:14px;box-shadow:0 2px 0 #a9c5da;transition:transform .18s}
+[data-tema=cancha] .tarjeta:hover{transform:translateY(-4px) rotate(-.6deg)}
+[data-tema=cancha] .tarjeta .foto{border-radius:0;aspect-ratio:1}
+[data-tema=cancha] .tarjeta .foto::after{content:counter(figu,decimal-leading-zero);position:absolute;right:0;bottom:0;background:var(--amarillo);color:var(--tinta);font:800 24px/1 var(--serif);padding:5px 9px 5px 14px;clip-path:polygon(9px 0,100% 0,100% 100%,0 100%)}
+[data-tema=cancha] .tarjeta .texto{background:var(--tinta);color:#fff;padding:10px 10px 11px;align-self:stretch}
+[data-tema=cancha] .tarjeta h3{font-size:clamp(20px,5.2vw,25px)}
+[data-tema=cancha] .tarjeta p{color:#c4d8e8;font-size:13px}
+[data-tema=cancha] .tarjeta .valor{padding:10px 4px 8px}
+[data-tema=cancha] .precio .final{font-family:var(--serif);font-weight:800;font-size:26px;line-height:1}
+[data-tema=cancha] .ahorro{color:#0a6a3c}
+[data-tema=cancha] .tarjeta .btn.claro{background:var(--celeste);border-color:var(--celeste);color:var(--tinta);font-weight:700}
+[data-tema=cancha] .tarjeta .btn.claro:hover{background:var(--amarillo);border-color:var(--amarillo)}
+[data-tema=cancha] .insignia{background:#d8232f;border-radius:0;box-shadow:none;top:0;left:0}
+[data-tema=cancha] .cinta-nuevo{border-radius:0;top:0;right:0;background:var(--tinta)}
+[data-tema=cancha] .tarjeta .puntos{display:none}
+
+[data-tema=cancha] .btn{border-radius:0;font-weight:700}
+[data-tema=cancha] .btn:not(.claro):not(.wsp){background:var(--tinta);border-color:var(--tinta)}
+[data-tema=cancha] .flotante .btn{background:var(--tinta);border-radius:0;clip-path:polygon(14px 0,100% 0,calc(100% - 14px) 100%,0 100%);padding:0 24px 0 32px}
+[data-tema=cancha] .flotante .bolsa b{background:var(--amarillo);color:var(--tinta)}
+[data-tema=cancha] .flotante .total{background:var(--amarillo);color:var(--tinta);border-radius:0;font:800 22px/1 var(--serif)}
+[data-tema=cancha] .hoja{border-radius:0}[data-tema=cancha] .hoja-cab h2{font-size:32px}
+[data-tema=cancha] .tarjeta-promo{border-radius:0;border:7px solid #fff}
+[data-tema=cancha] .promo-cinta{background:#d8232f;border-radius:0}
+[data-tema=cancha] .promo-cuerpo .lema{font-family:var(--sans);font-weight:600;font-size:17px;color:var(--suave)}
+[data-tema=cancha] .promo-precio b{font-family:var(--serif);font-size:38px}[data-tema=cancha] .promo-precio em{background:#d8232f;border-radius:0}
+[data-tema=cancha] .promo-trae li span{color:#d8232f}
+
+/* Carrito: planilla del partido */
+[data-tema=cancha] #capaPedido .hoja{background:var(--fondo)}
+[data-tema=cancha] #capaPedido .hoja-cab{background:var(--tinta);border-bottom:8px solid var(--celeste)}
+[data-tema=cancha] #capaPedido .hoja-cab h2,[data-tema=cancha] #capaPedido .hoja-cab .icono{color:#fff}[data-tema=cancha] #capaPedido .hoja-cab .icono:hover{background:#ffffff1f}
+[data-tema=cancha] #capaPedido .item{background:#fff;border:0;padding:8px;margin-bottom:8px;grid-template-columns:60px 1fr auto}
+[data-tema=cancha] #capaPedido .item img{width:60px;height:60px;border-radius:0}
+[data-tema=cancha] #capaPedido .item h3{font:800 20px/1 var(--serif)}
+[data-tema=cancha] .cantidad{border-radius:0;border-color:var(--tinta)}[data-tema=cancha] .cantidad output{font:800 22px/1 var(--serif)}
+[data-tema=cancha] #capaPedido .totales{background:var(--tinta);color:#fff;padding:14px 16px}
+[data-tema=cancha] #capaPedido .totales .total{font:800 32px/1 var(--serif);color:var(--amarillo);text-transform:uppercase}
+[data-tema=cancha] #capaPedido .pago-transf,[data-tema=cancha] #capaPedido .comprobante{background:#fff;border-radius:0}
+[data-tema=cancha] #capaPedido .comp-zona,[data-tema=cancha] #capaPedido .campo input,[data-tema=cancha] #capaPedido .campo textarea,[data-tema=cancha] #capaPedido .opciones label,[data-tema=cancha] .copiar{border-radius:0}
+[data-tema=cancha] #capaPedido .opciones label{background:#fff}
+[data-tema=cancha] #capaPedido .opciones label:has(input:checked){background:var(--amarillo);border-color:var(--tinta)}
+[data-tema=cancha] .pie{background:var(--tinta);position:relative;padding-top:60px}
+[data-tema=cancha] .pie::before{content:"";position:absolute;inset:0 0 auto;height:22px;background:var(--bastones)}[data-tema=cancha] .pie p{color:#c4d8e8}
+[data-tema=cancha] .filtros{grid-template-columns:1fr}
+[data-tema=cancha] .btn-filtro{display:none}
+[data-tema=cancha] .chips-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:2px 18px 6px;scroll-padding-inline:18px}
+[data-tema=cancha] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=cancha] .chip{flex:none;min-height:40px;padding:0 16px;font-size:14.5px;cursor:pointer;white-space:nowrap}
+[data-tema=cancha] #pedEnviar{min-height:54px}

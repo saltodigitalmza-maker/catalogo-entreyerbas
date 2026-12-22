@@ -1,0 +1,90 @@
+/* Tema TALLER — catálogo de ferretería: grilla técnica con líneas compartidas, códigos y franja de seguridad. */
+@font-face{font-family:"Saira Stencil One";src:url(../fonts/saira-stencil-one-400.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../fonts/ibm-plex-sans-condensed-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../fonts/ibm-plex-sans-condensed-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"IBM Plex Sans Condensed";src:url(../fonts/ibm-plex-sans-condensed-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+
+[data-tema=taller]{
+  --fondo:#e4e7e8; --crema:#eceeee; --crema2:#f2f4f4; --salvia:#8d969c; --oliva:#1d2024;
+  --tinta:#1d2024; --suave:#555d63; --linea:#b4bbbf; --wsp:#1d2024; --ama:#ffc400;
+  --serif:"Saira Stencil One",Impact,sans-serif; --sans:"IBM Plex Sans Condensed","Arial Narrow",sans-serif; --radio:0px;
+  --franja:repeating-linear-gradient(-45deg,#1d2024 0 12px,#ffc400 12px 24px);
+}
+[data-tema=taller] body{font-size:17px}
+[data-tema=taller] h1,[data-tema=taller] h2,[data-tema=taller] h3{font-weight:400;letter-spacing:0;line-height:1.02}
+[data-tema=taller] .cab{background:var(--ama);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-tema=taller] .cab::after{content:"";display:block;height:10px;background:var(--franja)}
+[data-tema=taller] .cab .icono:hover{background:#1d20241a}[data-tema=taller] .icono{border-radius:3px}
+[data-tema=taller] .marca img{border-radius:3px;width:38px;height:38px}
+[data-tema=taller] .marca span{font-size:24px;text-transform:uppercase}
+[data-tema=taller] .burbuja{background:var(--tinta);border-radius:3px;color:var(--ama)}
+[data-tema=taller] .cinta-tema{background:var(--tinta);color:#fff;font-size:15px;text-align:center;padding:8px 14px}
+[data-tema=taller] .cinta-fila{display:flex;justify-content:center;gap:34px}[data-tema=taller] .cinta-fila+.cinta-fila{display:none}
+@media (max-width:640px){[data-tema=taller] .cinta-fila span+span{display:none}}
+[data-tema=taller] .portada-puntos{border-radius:3px;background:#1d2024aa;bottom:22px}[data-tema=taller] .portada-puntos button{border-radius:0}[data-tema=taller] .portada-puntos button[aria-selected=true]{background:var(--ama)}
+
+[data-tema=taller] .test{background:#fff;border:2px solid var(--tinta);border-radius:0}[data-tema=taller] .test::before{inset:0 0 auto 0;width:auto;height:8px;border-radius:0;background:var(--franja);opacity:1}
+[data-tema=taller] .novedad{border-radius:0;background:var(--ama);border-color:var(--ama);color:var(--tinta)}[data-tema=taller] .novedad::before{border-radius:0;background:var(--tinta)}
+[data-tema=taller] .pasos-ini li,[data-tema=taller] .op{border-radius:0;border-color:var(--tinta)}[data-tema=taller] .pasos-ini i,[data-tema=taller] .op b,[data-tema=taller] .ruta i{border-radius:0}
+
+[data-tema=taller] .barra{background:var(--fondo);border:0;padding-top:22px}
+[data-tema=taller] .buscar input{border:2px solid var(--tinta);border-radius:0;background:#fff}[data-tema=taller] .buscar input:focus{box-shadow:0 0 0 3px var(--ama)}
+[data-tema=taller] .chips-cat{gap:0}
+[data-tema=taller] .chip{border:2px solid var(--tinta);margin-right:-2px;border-radius:0;background:#fff;color:var(--tinta);font-weight:600;font-size:15.5px}
+[data-tema=taller] .chip[aria-pressed=true]{background:var(--tinta);color:var(--ama)}
+[data-tema=taller] .chip.oferta{background:var(--ama)}[data-tema=taller] .chip.oferta[aria-pressed=true]{background:var(--tinta)}
+
+[data-tema=taller] .seccion h2,[data-tema=taller] .titulo-lista h2{font-size:clamp(30px,7.6vw,46px);text-transform:uppercase}
+[data-tema=taller] .limpiar{color:var(--tinta)}
+[data-tema=taller] .riel::before{border-radius:0}[data-tema=taller] .riel span{border-radius:0;background:var(--tinta)}[data-tema=taller] .flecha-c{border-radius:0}
+
+/* Celdas pegadas que comparten líneas, como un catálogo técnico impreso */
+[data-tema=taller] .grilla,[data-tema=taller] .carrusel{counter-reset:cod;column-gap:0;row-gap:0;border:2px solid var(--tinta);background:#fff}
+@media (min-width:700px){[data-tema=taller] .carrusel{grid-auto-columns:calc(100% / 3)}}@media (min-width:1000px){[data-tema=taller] .carrusel{grid-auto-columns:25%}}
+@media (max-width:699px){[data-tema=taller] .carrusel{grid-auto-columns:50%}}
+[data-tema=taller] .tarjeta{counter-increment:cod;margin:0;padding:10px 10px 12px;background:#fff;border-right:1px solid var(--salvia);border-bottom:1px solid var(--salvia);row-gap:7px}
+[data-tema=taller] .tarjeta:hover{background:#fffbe8}
+[data-tema=taller] .tarjeta .foto{border-radius:0;background:var(--crema)}
+[data-tema=taller] .tarjeta .texto::before{content:"Cód. " counter(cod,decimal-leading-zero);justify-self:start;font-size:13px;font-weight:600;color:var(--suave);border-bottom:2px solid var(--ama);line-height:1.35}
+[data-tema=taller] .tarjeta h3{font-family:var(--sans);font-weight:700;font-size:clamp(17px,4.5vw,20px);line-height:1.15}
+[data-tema=taller] .tarjeta p{font-size:14.5px;line-height:1.35}
+[data-tema=taller] .precio .final{font-family:var(--serif);font-weight:400;font-size:23px;line-height:1}
+[data-tema=taller] .precio s{font-size:14px}[data-tema=taller] .ahorro{color:#a02c12;font-size:14px}
+[data-tema=taller] .tarjeta .btn.claro{background:var(--ama);border:0;color:var(--tinta);font-weight:700;font-size:15.5px;border-radius:0}
+[data-tema=taller] .tarjeta .btn.claro:hover{background:var(--tinta);color:var(--ama)}
+[data-tema=taller] .insignia{background:#a02c12;border-radius:0;box-shadow:none;top:0;left:0}
+[data-tema=taller] .cinta-nuevo{top:0;right:0;border-radius:0;background:var(--tinta);color:var(--ama);letter-spacing:.02em}
+[data-tema=taller] .cinta-agotado{top:0;left:0;border-radius:0}
+
+[data-tema=taller] .btn{border-radius:0;font-weight:700}
+[data-tema=taller] .btn:not(.claro):not(.wsp){background:var(--tinta);border-color:var(--tinta)}
+[data-tema=taller] .flotante .btn{background:var(--tinta);border-radius:3px;border:0}
+[data-tema=taller] .flotante .total{background:var(--ama);color:var(--tinta);border-radius:0;font:400 19px/1 var(--serif)}[data-tema=taller] .flotante .bolsa b{background:var(--ama);border-radius:3px}
+[data-tema=taller] .hoja{border-radius:0}[data-tema=taller] .hoja-cab h2{font-size:26px;text-transform:uppercase}
+[data-tema=taller] .promo-x,[data-tema=taller] .miniaturas button{border-radius:0}
+[data-tema=taller] .tarjeta-promo{border-radius:0;border:2px solid var(--tinta)}[data-tema=taller] .promo-foto{border-bottom:10px solid;border-image:var(--franja) 10}
+[data-tema=taller] .promo-cuerpo .lema{font-family:var(--sans);font-size:19px;color:var(--suave)}[data-tema=taller] .promo-cuerpo h2{font-size:clamp(27px,7.6vw,34px)}
+[data-tema=taller] .promo-cinta{border-radius:0;background:var(--tinta);color:var(--ama)!important}
+[data-tema=taller] .promo-precio b{font-family:var(--serif);font-weight:400}[data-tema=taller] .promo-precio em{background:#a02c12;border-radius:0}
+
+/* Carrito: remito */
+[data-tema=taller] #capaPedido .hoja{background:#fff}
+[data-tema=taller] #capaPedido .hoja-cab{background:var(--ama);border:0;border-bottom:2px solid var(--tinta)}
+[data-tema=taller] #capaPedido #pedItems{border:2px solid var(--tinta);border-bottom:0}
+[data-tema=taller] #capaPedido #pedItems:empty{display:none}
+[data-tema=taller] #capaPedido .item{grid-template-columns:54px 1fr auto;padding:9px;border-bottom:1px solid var(--tinta)}
+[data-tema=taller] #capaPedido .item img{width:54px;height:54px;border-radius:0}
+[data-tema=taller] .cantidad{border-radius:0;border-color:var(--tinta)}
+[data-tema=taller] #capaPedido .totales{margin-top:0;border:2px solid var(--tinta);padding:12px;background:var(--crema2)}
+[data-tema=taller] #capaPedido .totales .total{font:400 25px/1.1 var(--serif)}
+[data-tema=taller] #capaPedido .pago-transf,[data-tema=taller] #capaPedido .comprobante,[data-tema=taller] #capaPedido .comp-zona,[data-tema=taller] #capaPedido .campo input,[data-tema=taller] #capaPedido .campo textarea,[data-tema=taller] #capaPedido .opciones label,[data-tema=taller] .copiar{border-radius:0}
+[data-tema=taller] #capaPedido .campo input,[data-tema=taller] #capaPedido .campo textarea{border-color:var(--salvia)}
+[data-tema=taller] #capaPedido .opciones label:has(input:checked){background:var(--ama);border-color:var(--tinta)}
+[data-tema=taller] .club-banner,[data-tema=taller] .envio-calc{border-radius:0}
+[data-tema=taller] .pie{background:var(--tinta);position:relative;padding-top:54px}[data-tema=taller] .pie::before{content:"";position:absolute;inset:0 0 auto;height:14px;background:var(--franja)}[data-tema=taller] .pie p{color:#d7dadb}[data-tema=taller] .pie h2{text-transform:uppercase}
+[data-tema=taller] .filtros{grid-template-columns:1fr}
+[data-tema=taller] .btn-filtro{display:none}
+[data-tema=taller] .chips-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:2px 18px 6px;scroll-padding-inline:18px}
+[data-tema=taller] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=taller] .chip{flex:none;min-height:40px;padding:0 16px;font-size:14.5px;cursor:pointer;white-space:nowrap}
+[data-tema=taller] #pedEnviar{min-height:54px}

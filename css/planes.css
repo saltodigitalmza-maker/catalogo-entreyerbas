@@ -353,7 +353,7 @@
 
 /* ---------- Ajustes comunes a todos los diseños (van al final y ganan a los temas) ----------
    1) El nombre del encabezado: siempre en una línea, centrado y sin bajar sobre la portada. */
-html[data-tema] .cab .marca{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;max-width:100%;justify-self:center;overflow:hidden}
+html[data-tema] .cab .marca{display:flex;align-items:center;justify-content:center;gap:9px;min-width:0;max-width:100%;justify-self:center}
 html[data-tema] .cab .marca span{display:block;white-space:nowrap !important;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.15;word-spacing:normal}
 html[data-tema] .cab .envoltura{align-items:center}
 /* 2) La etiqueta de descuento: chica, en la esquina, sin tapar la foto */
@@ -400,3 +400,15 @@ html[data-tema] .cab .marca span.dos{white-space:normal !important;display:-webk
 .envio-gps{flex:none;white-space:nowrap}
 .envio-zonas{margin:0;font-size:12.5px}
 @media (max-width:420px){.envio-fila{flex-direction:column;align-items:stretch}.envio-gps{align-self:flex-start}}
+
+/* 4) Encabezado simétrico: misma cantidad de íconos a cada lado y el logo justo en el medio */
+.cab-izq{display:flex;justify-content:flex-start;gap:4px}
+html[data-tema] .cab .envoltura{grid-template-columns:44px minmax(0,1fr) 44px;column-gap:8px}
+html[data-tema] .cab .envoltura.con-rev{grid-template-columns:92px minmax(0,1fr) 92px;column-gap:6px}
+html[data-tema] .cab .marca span{padding:2px 4px;margin:0 -4px} /* que no se corten sombras ni cursivas */
+#productos{scroll-margin-top:72px}
+html[data-tema=boutique] .cab .marca span{padding-left:calc(4px + .34em)}
+html[data-tema=boutique] .cab .con-rev .marca span{letter-spacing:.14em;padding-left:calc(4px + .14em)}
+@media (max-width:420px){html[data-tema] .cab .con-rev .marca{gap:7px}html[data-tema] .cab .con-rev .marca:not(.propio) img{width:32px;height:32px}html[data-tema=botanico] .cab .con-rev .marca:not(.propio) img{width:29px;height:36px}}
+/* 5) En computadora, los diseños con buscador sin fondo no lo dejan fijo (tapaba los productos al bajar) */
+@media (min-width:700px){html:is([data-tema=audaz],[data-tema=botanico],[data-tema=navidad],[data-tema=pastel],[data-tema=retro],[data-tema=tecno],[data-tema=cancha],[data-tema=costa],[data-tema=recreo]) .barra{position:static}}

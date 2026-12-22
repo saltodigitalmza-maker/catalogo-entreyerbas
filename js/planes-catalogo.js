@@ -68,6 +68,11 @@
   const der = el("div", { class: "cab-der" });
   const btnRev = el("button", { class: "icono", id: "btnRev", "aria-label": "Revendedores" }, svg('<path d="M3 9.5L4.6 4h14.8L21 9.5M3 9.5h18M3 9.5c0 1.6 1.3 2.8 3 2.8s3-1.2 3-2.8c0 1.6 1.3 2.8 3 2.8s3-1.2 3-2.8c0 1.6 1.3 2.8 3 2.8s3-1.2 3-2.8M4.5 12v8.5h15V12"/><path d="M10 20.5v-4.5h4v4.5"/>'));
   $("btnPedido").before(der); der.append(btnRev, $("btnPedido"));
+  // a la izquierda también van dos íconos (compartir y buscar): así el logo queda centrado, con el mismo espacio a cada lado
+  const izq = el("div", { class: "cab-izq" });
+  const btnBus = el("button", { class: "icono", id: "btnBuscar", type: "button", "aria-label": "Buscar productos" }, svg('<circle cx="11" cy="11" r="6.6"/><path d="M20.2 20.2l-4.4-4.4"/>'));
+  btnBus.onclick = () => { const b = $("buscador"); if (!b) return; b.focus({ preventScroll: true }); (b.closest(".barra") || b).scrollIntoView({ behavior: "smooth", block: "start" }); };
+  $("btnCompartir").before(izq); izq.append($("btnCompartir"), btnBus);
 
   // Banda de precios mayoristas
   const banda = el("div", { class: "rev-banda", hidden: "" });

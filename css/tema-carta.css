@@ -1,0 +1,100 @@
+/* Tema CARTA (Bodegón) — la carta impresa de una cantina: mantel a cuadros, platos en lista con puntitos hasta el precio. */
+@font-face{font-family:"Oleo Script";src:url(../fonts/oleo-script-700.woff2) format("woff2");font-weight:400 800;font-display:swap}
+@font-face{font-family:"Cabin";src:url(../fonts/cabin-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Cabin";src:url(../fonts/cabin-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Cabin";src:url(../fonts/cabin-700.woff2) format("woff2");font-weight:700 800;font-display:swap}
+
+[data-tema=carta]{
+  --fondo:#fffdf9; --crema:#f4efe7; --crema2:#f8f4ec; --salvia:#d98a8c; --oliva:#c3272b;
+  --tinta:#221c19; --suave:#6e6460; --linea:#e4dbd0; --wsp:#1f5c3a; --verde:#1f5c3a;
+  --serif:"Oleo Script",Georgia,serif; --sans:"Cabin",system-ui,sans-serif; --radio:8px;
+  --mantel:repeating-linear-gradient(90deg,#c3272b80 0 12px,transparent 12px 24px),repeating-linear-gradient(0deg,#c3272b80 0 12px,#fff 12px 24px);
+}
+[data-tema=carta] h1,[data-tema=carta] h2,[data-tema=carta] h3{font-weight:700}
+[data-tema=carta] .cab{background:#fffdf9;border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-tema=carta] .cab::after{content:"";display:block;height:12px;background:var(--mantel);background-size:24px 24px;background-position:0 0}
+[data-tema=carta] .marca span{color:var(--oliva);font-size:27px}
+[data-tema=carta] .cinta-tema{background:var(--verde);color:#fff;font-size:14px;text-align:center;padding:8px 14px}
+[data-tema=carta] .cinta-fila{display:flex;justify-content:center;gap:28px;flex-wrap:wrap}
+[data-tema=carta] .cinta-fila+.cinta-fila{display:none}
+@media (max-width:640px){[data-tema=carta] .cinta-fila span+span{display:none}}
+[data-tema=carta] .portada-puntos{background:#221c1966}
+
+[data-tema=carta] .test{background:#fff;border:2px solid var(--verde);border-radius:8px;outline:1px solid var(--verde);outline-offset:-8px}
+[data-tema=carta] .test::before{display:none}
+[data-tema=carta] .novedad{color:var(--verde);border-color:var(--verde);border-radius:4px}[data-tema=carta] .novedad::before{background:var(--verde)}
+
+[data-tema=carta] .barra{background:var(--fondo);border-bottom:0;padding:18px 0 4px}
+[data-tema=carta] .buscar input{border-radius:6px;border-color:var(--tinta);background:#fff}
+[data-tema=carta] .chip{border:0;border-bottom:3px solid transparent;background:none;color:var(--tinta);font-weight:700;font-size:16px;padding:0 6px}
+[data-tema=carta] .chips-cat{gap:14px;border-bottom:1px solid var(--linea)}
+[data-tema=carta] .chip[aria-pressed=true]{color:var(--oliva);border-bottom-color:var(--oliva)}
+[data-tema=carta] .chip.oferta{color:var(--verde)}
+
+[data-tema=carta] .seccion h2,[data-tema=carta] .titulo-lista h2{font-size:clamp(32px,8vw,46px);color:var(--oliva)}
+[data-tema=carta] .limpiar{color:var(--verde)}
+
+/* Los más pedidos: platos sin marco */
+[data-tema=carta] .carrusel .tarjeta{text-align:center}
+[data-tema=carta] .carrusel .tarjeta .foto{border-radius:8px}
+[data-tema=carta] .carrusel .tarjeta h3{font-size:20px}
+[data-tema=carta] .carrusel .valor,[data-tema=carta] .carrusel .precio{justify-content:center;justify-items:center}
+[data-tema=carta] .carrusel .tarjeta .btn{border:2px solid var(--oliva);color:var(--oliva);border-radius:6px;font-weight:700}
+[data-tema=carta] .carrusel .tarjeta .btn:hover{background:var(--oliva);color:#fff}
+
+/* La carta: una hoja con doble filete y los platos en renglones */
+[data-tema=carta] .grilla{grid-template-columns:1fr;row-gap:0;column-gap:56px;background:#fff;border:2px solid var(--verde);outline:1px solid var(--verde);outline-offset:-8px;border-radius:8px;padding:16px 20px}
+@media (min-width:860px){[data-tema=carta] .grilla{grid-template-columns:1fr 1fr;padding:26px 40px}}
+[data-tema=carta] .grilla .tarjeta{grid-row:auto;grid-template-columns:68px minmax(0,1fr) auto;grid-template-rows:auto auto;grid-template-areas:"foto texto texto" "foto valor btn";column-gap:14px;row-gap:4px;margin:0;padding:16px 0;border-bottom:1px solid var(--linea)}
+[data-tema=carta] .grilla .tarjeta:last-child{border-bottom:0}
+[data-tema=carta] .grilla .tarjeta .foto{grid-area:foto;width:68px;height:68px;aspect-ratio:auto;border-radius:8px;overflow:visible}
+[data-tema=carta] .grilla .tarjeta .pista{border-radius:8px}
+[data-tema=carta] .grilla .tarjeta .texto{grid-area:texto;gap:3px}
+[data-tema=carta] .grilla .tarjeta h3{font-family:var(--sans);font-weight:700;font-size:16.5px;line-height:1.22}
+[data-tema=carta] .grilla .tarjeta p{font-size:14px;line-height:1.35}
+[data-tema=carta] .grilla .tarjeta .valor{grid-area:valor;align-self:center;display:flex;align-items:baseline;gap:8px}
+[data-tema=carta] .grilla .tarjeta .valor::after{content:"";flex:1;border-bottom:2px dotted #a89d94}
+[data-tema=carta] .grilla .precio{flex-wrap:nowrap}
+[data-tema=carta] .grilla .precio .final{font-size:18px}
+[data-tema=carta] .grilla .ahorro{display:none}
+[data-tema=carta] .grilla .tarjeta .btn{grid-area:btn;justify-self:end;align-self:end;width:auto;min-height:40px;padding:0;border:0;background:none;color:var(--oliva);font-weight:700;font-size:15.5px;text-decoration:underline;text-underline-offset:4px}
+[data-tema=carta] .grilla .tarjeta .mini,[data-tema=carta] .grilla .puntos{display:none}
+[data-tema=carta] .insignia{background:var(--verde);border-radius:4px;box-shadow:none}
+[data-tema=carta] .grilla .insignia{top:-7px;left:-7px}[data-tema=carta] .grilla .insignia small{display:none}
+[data-tema=carta] .cinta-nuevo{background:var(--oliva);border-radius:4px}
+[data-tema=carta] .grilla .cinta-nuevo{top:auto;bottom:-9px;right:50%;transform:translateX(50%);font-size:10px;padding:2px 7px;letter-spacing:.03em}
+[data-tema=carta] .grilla .cinta-agotado{font-size:9.5px;padding:3px 5px;left:-4px;top:-6px}
+
+[data-tema=carta] .btn{border-radius:6px;font-weight:700}
+[data-tema=carta] .btn:not(.claro):not(.wsp){background:var(--oliva);border-color:var(--oliva)}
+[data-tema=carta] .flotante .btn{background:var(--oliva);border-radius:10px}
+[data-tema=carta] .flotante .total{background:#fff;color:var(--oliva);border-radius:6px}
+[data-tema=carta] .flotante .bolsa b{background:#ffd98a;color:var(--tinta)}
+[data-tema=carta] .hoja{border-radius:12px 12px 0 0}@media (min-width:760px){[data-tema=carta] .hoja{border-radius:12px}}
+[data-tema=carta] .hoja-cab h2{color:var(--oliva);font-size:28px}
+[data-tema=carta] .tarjeta-promo{border-radius:10px;border:10px solid transparent;background:linear-gradient(var(--fondo),var(--fondo)) padding-box,#c3272b border-box}
+[data-tema=carta] .promo-cuerpo{text-align:center}[data-tema=carta] .promo-cuerpo h2{color:var(--oliva)}
+[data-tema=carta] .promo-cuerpo .lema{font-family:var(--sans);color:var(--verde);font-weight:600;font-size:18px}
+[data-tema=carta] .promo-trae li span{color:var(--verde)}
+
+/* La comanda del mozo */
+[data-tema=carta] #capaPedido .hoja{background:#fff}
+[data-tema=carta] #capaPedido .hoja-cab{background:var(--verde);border:0}
+[data-tema=carta] #capaPedido .hoja-cab h2,[data-tema=carta] #capaPedido .hoja-cab .icono{color:#fff}
+[data-tema=carta] #capaPedido .hoja-cab .icono:hover{background:#ffffff22}
+[data-tema=carta] #capaPedido .item{grid-template-columns:52px 1fr auto;border-bottom:1px solid #b9cfc2}
+[data-tema=carta] #capaPedido .item img{width:52px;height:52px;border-radius:6px}
+[data-tema=carta] .cantidad{border:1.5px solid var(--verde);border-radius:6px}[data-tema=carta] .cantidad button{color:var(--verde)}
+[data-tema=carta] #capaPedido .totales{border-top:3px double var(--verde);padding-top:12px}
+[data-tema=carta] #capaPedido .totales .total{font-size:23px;color:var(--oliva)}
+[data-tema=carta] #capaPedido .pago-transf,[data-tema=carta] #capaPedido .comprobante{border-radius:8px}
+[data-tema=carta] #capaPedido .campo input,[data-tema=carta] #capaPedido .campo textarea,[data-tema=carta] #capaPedido .opciones label{border-radius:6px}
+[data-tema=carta] .copiar{border-radius:6px}
+[data-tema=carta] .pie{background:var(--verde);position:relative;padding-top:58px}
+[data-tema=carta] .pie::before{content:"";position:absolute;top:0;left:0;right:0;height:24px;background:var(--mantel);background-size:24px 24px}
+[data-tema=carta] .filtros{grid-template-columns:1fr}
+[data-tema=carta] .btn-filtro{display:none}
+[data-tema=carta] .chips-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:2px 18px 6px;scroll-padding-inline:18px}
+[data-tema=carta] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=carta] .chip{flex:none;min-height:40px;padding:0 16px;font-size:14.5px;cursor:pointer;white-space:nowrap}
+[data-tema=carta] #pedEnviar{min-height:54px}

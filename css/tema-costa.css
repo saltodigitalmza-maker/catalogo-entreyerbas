@@ -1,0 +1,96 @@
+/* Tema COSTA — verano: cielo, olas y arena; fotos redondas como pelotas de playa y botón + que flota. */
+@font-face{font-family:"Unbounded";src:url(../fonts/unbounded-700.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../fonts/figtree-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../fonts/figtree-600.woff2) format("woff2");font-weight:500 600;font-display:swap}
+@font-face{font-family:"Figtree";src:url(../fonts/figtree-700.woff2) format("woff2");font-weight:700 900;font-display:swap}
+
+[data-tema=costa]{
+  --fondo:#ffffff; --crema:#c9f2f0; --crema2:#eefafa; --salvia:#7fd4d4; --oliva:#08777c;
+  --tinta:#0b4f63; --suave:#4d7480; --linea:#cfe9ea; --wsp:#0b4f63; --coral:#ff6a55; --arena:#ffe7bd; --mar:#12b3b6;
+  --serif:"Unbounded",system-ui,sans-serif; --sans:"Figtree",system-ui,sans-serif; --radio:999px;
+}
+[data-tema=costa],[data-tema=costa] body{background:linear-gradient(#d9f6f6,#ffffff 1100px) no-repeat #fff}
+[data-tema=costa] h1,[data-tema=costa] h2,[data-tema=costa] h3{font-weight:700;letter-spacing:-.045em;line-height:1.12}
+[data-tema=costa] .cab{background:var(--mar);border-bottom:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+[data-tema=costa] .cab::after{content:"";position:absolute;left:0;right:0;top:calc(100% - 1px);height:14px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q15 0 30 12 T60 12 T90 12 T120 12 V24 H0z' fill='%2312b3b6'/%3E%3C/svg%3E") 0 0/90px 14px repeat-x;transform:scaleY(-1);pointer-events:none}
+[data-tema=costa] .cab .icono{color:#fff}[data-tema=costa] .cab .icono:hover{background:#ffffff2e}
+[data-tema=costa] .marca span{color:#fff;font-size:21px}
+[data-tema=costa] .burbuja{background:var(--coral);color:#3b0f08}
+[data-tema=costa] .cinta-tema{background:var(--arena);color:var(--tinta);font-weight:600;font-size:14px;text-align:center;padding:20px 14px 9px}
+[data-tema=costa] .cinta-fila{display:flex;justify-content:center;gap:28px}[data-tema=costa] .cinta-fila+.cinta-fila{display:none}
+@media (max-width:640px){[data-tema=costa] .cinta-fila span+span{display:none}}
+[data-tema=costa] .portada{background:none}
+[data-tema=costa] .portada::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:26px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q15 0 30 12 T60 12 T90 12 T120 12 V24 H0z' fill='%23f0fbfb'/%3E%3C/svg%3E") 0 0/170px 26px repeat-x;pointer-events:none}
+[data-tema=costa] .portada-puntos{bottom:34px;background:#0b4f6366}
+
+[data-tema=costa] .test{background:var(--arena);border:0;border-radius:44px}
+[data-tema=costa] .test::before{background:#ffc94d;opacity:1;inset:-90px -70px auto auto}
+[data-tema=costa] .novedad{color:var(--tinta);border-color:var(--tinta)}[data-tema=costa] .novedad::before{background:var(--coral)}
+[data-tema=costa] .test .sub,[data-tema=costa] .test .nota{color:#5a5335}
+[data-tema=costa] .pasos-ini li,[data-tema=costa] .op{border-color:transparent;background:#fff;border-radius:26px}
+
+[data-tema=costa] .barra{background:transparent;border:0;padding-top:20px}
+[data-tema=costa] .buscar input{border:0;background:#fff;box-shadow:0 0 0 2px var(--mar)}
+[data-tema=costa] .chip{border:0;border-radius:999px;background:var(--crema);color:var(--tinta);font-weight:600}
+[data-tema=costa] .chip[aria-pressed=true]{background:var(--tinta);color:#fff}
+[data-tema=costa] .chip.oferta{background:var(--coral);color:#3b0f08}
+
+[data-tema=costa] .seccion h2,[data-tema=costa] .titulo-lista h2{font-size:clamp(25px,6.6vw,40px)}
+[data-tema=costa] .limpiar{color:var(--oliva)}
+[data-tema=costa] .riel span{background:var(--coral)}
+
+/* Fotos redondas, texto centrado y botón "+" montado sobre el círculo */
+[data-tema=costa] .grilla{column-gap:18px}
+[data-tema=costa] .tarjeta{position:relative;text-align:center;margin-bottom:34px;row-gap:6px}
+[data-tema=costa] .tarjeta .foto{border-radius:50%;overflow:visible;background:var(--crema);transition:transform .3s}
+[data-tema=costa] .tarjeta .pista{border-radius:50%}
+[data-tema=costa] .tarjeta:hover .foto{transform:rotate(-4deg) scale(1.02)}
+[data-tema=costa] .tarjeta .texto{padding:8px 2px 0}
+[data-tema=costa] .tarjeta h3{font-size:clamp(14.5px,3.9vw,18px);line-height:1.25}
+[data-tema=costa] .tarjeta p{font-size:14px}
+[data-tema=costa] .tarjeta .valor{justify-items:center}[data-tema=costa] .tarjeta .precio{justify-content:center}
+[data-tema=costa] .precio .final{font-size:18px}
+[data-tema=costa] .ahorro{color:#b2341f}
+[data-tema=costa] .tarjeta .btn.claro{border:0;background:var(--tinta);color:#fff;border-radius:999px;justify-self:center;padding:0 24px;font-weight:700}
+[data-tema=costa] .tarjeta .btn.claro:hover{background:var(--oliva)}
+[data-tema=costa] .tarjeta.agotada .btn[disabled]{background:#e3eeee;color:#5c7178}
+[data-tema=costa] .insignia{background:var(--coral);color:#3b0f08;top:4%;left:0;box-shadow:0 0 0 3px #fff}
+[data-tema=costa] .cinta-nuevo{background:#ffc94d;color:var(--tinta);top:auto;bottom:0;right:50%;transform:translateX(50%);box-shadow:0 0 0 3px #fff}
+[data-tema=costa] .cinta-agotado{top:42%;left:50%;transform:translateX(-50%)}
+[data-tema=costa] .tarjeta .puntos{bottom:-14px}[data-tema=costa] .tarjeta .puntos i{background:var(--salvia);box-shadow:none}[data-tema=costa] .tarjeta .puntos i.activo{background:var(--tinta)}
+
+[data-tema=costa] .btn{font-weight:700}
+[data-tema=costa] .btn:not(.claro):not(.wsp){background:var(--tinta);border-color:var(--tinta)}
+[data-tema=costa] .flotante .btn{background:var(--coral);border-color:var(--coral);color:#3b0f08}
+[data-tema=costa] .flotante .total{background:#fff;color:var(--tinta)}[data-tema=costa] .flotante .bolsa b{background:var(--tinta);color:#fff}
+[data-tema=costa] .hoja{border-radius:36px 36px 0 0}@media (min-width:760px){[data-tema=costa] .hoja{border-radius:36px}[data-tema=costa] .capa.lateral .hoja{border-radius:36px 0 0 36px}}
+[data-tema=costa] .hoja-cab h2{font-size:20px}[data-tema=costa] .detalle h2{font-size:24px}
+[data-tema=costa] .tarjeta-promo{border-radius:44px}
+[data-tema=costa] .promo-foto{border-radius:0 0 50% 50%/0 0 26% 26%}
+[data-tema=costa] .promo-cuerpo{text-align:center}[data-tema=costa] .promo-cuerpo h2{font-size:clamp(23px,6.8vw,30px);line-height:1.12}
+[data-tema=costa] .promo-cuerpo .lema{font-family:var(--sans);font-weight:600;font-size:18px}
+[data-tema=costa] .promo-cinta{background:#ffc94d;color:var(--tinta)!important}
+[data-tema=costa] .promo-trae{border:0;gap:8px}[data-tema=costa] .promo-trae li{border:0;background:var(--crema2);border-radius:20px}
+[data-tema=costa] .promo-precio em{background:var(--coral);color:#3b0f08}
+
+[data-tema=costa] #capaPedido .hoja{background:linear-gradient(#ffffff 40%,#fff3da)}
+[data-tema=costa] #capaPedido .hoja-cab{background:var(--mar);border:0}
+[data-tema=costa] #capaPedido .hoja-cab h2,[data-tema=costa] #capaPedido .hoja-cab .icono{color:#fff}[data-tema=costa] #capaPedido .hoja-cab .icono:hover{background:#ffffff2e}
+[data-tema=costa] #capaPedido .item{grid-template-columns:62px 1fr auto;border-bottom:2px dotted var(--salvia)}
+[data-tema=costa] #capaPedido .item img{width:62px;height:62px;border-radius:50%}
+[data-tema=costa] #capaPedido .item h3{font-weight:700}
+[data-tema=costa] .cantidad{border-color:var(--mar);background:#fff}
+[data-tema=costa] #capaPedido .totales{background:var(--tinta);color:#fff;border-radius:28px;padding:16px 20px}
+[data-tema=costa] #capaPedido .totales .total{font-family:var(--serif);font-size:18px;letter-spacing:-.04em}
+[data-tema=costa] #capaPedido .pago-transf,[data-tema=costa] #capaPedido .comprobante{background:#fff;border-radius:26px}
+[data-tema=costa] #capaPedido .comp-zona{border-radius:20px}
+[data-tema=costa] #capaPedido .campo input,[data-tema=costa] #capaPedido .campo textarea{border-radius:20px}
+[data-tema=costa] #capaPedido .opciones label{border-radius:999px;background:#fff}[data-tema=costa] #capaPedido .opciones label:has(input:checked){background:var(--crema);border-color:var(--mar)}
+[data-tema=costa] .pie{background:var(--tinta);position:relative;padding-top:70px;margin-top:70px}
+[data-tema=costa] .pie::before{content:"";position:absolute;left:0;right:0;bottom:calc(100% - 1px);height:30px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 24' preserveAspectRatio='none'%3E%3Cpath d='M0 12 Q15 0 30 12 T60 12 T90 12 T120 12 V24 H0z' fill='%230b4f63'/%3E%3C/svg%3E") 0 0/200px 30px repeat-x}[data-tema=costa] .pie p{color:#d5eef0}[data-tema=costa] .pie h2{font-size:22px}
+[data-tema=costa] .filtros{grid-template-columns:1fr}
+[data-tema=costa] .btn-filtro{display:none}
+[data-tema=costa] .chips-cat{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:12px -18px 0;padding:2px 18px 6px;scroll-padding-inline:18px}
+[data-tema=costa] .chips-cat::-webkit-scrollbar{display:none}
+[data-tema=costa] .chip{flex:none;min-height:40px;padding:0 16px;font-size:14.5px;cursor:pointer;white-space:nowrap}
+[data-tema=costa] #pedEnviar{min-height:54px}

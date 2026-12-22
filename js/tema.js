@@ -121,19 +121,24 @@
     }
     ajustarMarca();
   }
-  // El nombre va en UNA línea: si no entra, se achica (hasta el 70 % del tamaño del diseño).
+  // El nombre va en UNA línea: si no entra, se achica (hasta 15 px).
   // Si es tan largo que ni así entra (ej. "Entre Yerbas y Otras Yerbas"), pasa a dos renglones
   // pegados y centrados, nunca con "…" ni bajando sobre la portada.
   function ajustarMarca() {
     const s = document.querySelector(".cab .marca span"); if (!s) return;
-    s.classList.remove("dos"); s.style.fontSize = "";
-    const base = parseFloat(getComputedStyle(s).fontSize) || 20, min = Math.max(15, Math.round(base * 0.7));
+    s.classList.remove("dos"); s.style.fontSize = ""; s.style.width = "";
+    const base = parseFloat(getComputedStyle(s).fontSize) || 20, min = Math.min(base, 15);
     let f = base, n = 0;
-    const ancho = () => s.scrollWidth > s.clientWidth + 0.5;
+    const cs = getComputedStyle(s), aire = () => (parseFloat(cs.paddingLeft) || 0) + (parseFloat(cs.paddingRight) || 0);
+    const r = document.createRange(); r.selectNodeContents(s);
+    const lineas = () => Math.max(0, ...[...r.getClientRects()].map((x) => x.width)); // medida exacta, con decimales
+    const ancho = () => lineas() > s.getBoundingClientRect().width - aire() + 0.05;
     while (ancho() && f > min && n++ < 40) { f -= 1; s.style.fontSize = f + "px"; }
     if (ancho()) {
       s.classList.add("dos"); f = Math.min(base, 20); s.style.fontSize = f + "px"; n = 0;
       while ((ancho() || s.scrollHeight > s.clientHeight + 1) && f > 11 && n++ < 40) { f -= 1; s.style.fontSize = f + "px"; }
+      // en dos renglones la caja se ajusta al texto: si no, sobra aire solo del lado derecho
+      const w = lineas(); if (w) s.style.width = Math.ceil(w + aire()) + 1 + "px";
     } else if (n) s.style.fontSize = (f - 0.5) + "px"; // un pelito de margen
   }
   if (document.fonts) { if (document.fonts.ready) document.fonts.ready.then(ajustarMarca); document.fonts.addEventListener?.("loadingdone", ajustarMarca); }
