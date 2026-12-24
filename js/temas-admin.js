@@ -51,7 +51,7 @@
       el("p", { class: "ayuda temas-intro" }, "Elegí entre los ", el("b", { text: `${LISTA.length} Diseños Salto` }), ". Tocá ", el("b", { text: "Probar" }),
         " para ver tu catálogo con ese diseño (con tus productos) antes de elegirlo. Tus productos, precios y datos no cambian."),
       el("p", { class: "temas-actual" }, "Diseño actual: ", el("b", { text: actual.nombre })),
-      ok ? null : el("p", { class: "temas-plan" }, el("b", { text: "Tu plan Esencial incluye un diseño." }),
+      ok ? "" : el("p", { class: "temas-plan" }, el("b", { text: "Tu plan Esencial incluye un diseño." }),
         " Lo elegimos con vos al armar el catálogo. Con el plan Pro o Max lo cambiás vos cuando quieras, desde acá."),
       el("div", { class: "temas-grilla", role: "list" }, ...LISTA.map((t) => {
         const activo = t.id === enUso;
